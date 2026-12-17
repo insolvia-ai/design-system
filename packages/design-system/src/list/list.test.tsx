@@ -146,4 +146,27 @@ describe('List', () => {
     expect(item.querySelector('[aria-hidden="true"]')).toHaveTextContent('*');
     expect(screen.getByText('›')).not.toHaveAttribute('aria-hidden');
   });
+
+  it("names a group's rows by its header, and a linked row is a link", () => {
+    render(
+      <List.Root>
+        <List.Group label="Backlog" count={2}>
+          <List.Item href="/a">
+            <List.Text primary="Fix login" />
+            <List.Trailing>
+              <List.Meta>ENG-1</List.Meta>
+            </List.Trailing>
+          </List.Item>
+          <List.Item href="/b">
+            <List.Text primary="Add search" />
+          </List.Item>
+        </List.Group>
+      </List.Root>,
+    );
+
+    const group = screen.getByRole('list', { name: /Backlog/ });
+    expect(group.querySelectorAll('[role="link"], a')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Fix login/ })).toBeInTheDocument();
+    expect(screen.getByText('ENG-1')).toBeInTheDocument();
+  });
 });

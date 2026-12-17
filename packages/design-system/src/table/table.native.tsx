@@ -196,6 +196,7 @@ const TableHeaderCell = ({ style, width, children, ...props }: TableCellProps) =
       {...props}
     >
       <Text
+        numberOfLines={compact ? 1 : undefined}
         style={[
           styles.headerText,
           compact ? styles.headerTextCompact : null,
@@ -224,6 +225,7 @@ const TableCell = ({ style, width, children, ...props }: TableCellProps) => {
           that owns its own colour. */}
       {typeof children === 'string' || typeof children === 'number' ? (
         <Text
+          numberOfLines={compact ? 1 : undefined}
           style={[compact ? textScale.ui : styles.cellText, { fontFamily: body }, { color: c.ink }]}
         >
           {children}

@@ -18,6 +18,38 @@ the PR is why, what was rejected, and how it was verified.
 > the merge — which is why there is no 0.8.0–0.8.2, no 0.9.x, and no
 > 0.10.0–0.10.1.
 
+## 0.25.0 — minor
+
+**Widen your range to take this:** `^0.24.x` will not resolve it.
+
+**Breaking, visually:** compact Tabs, pressed Toggles and narrow Table columns
+look different. Pin `~0.24.0` to keep the 0.24.0 look.
+
+- **`List.Group`** is new. It draws a 36px header bar on `raised`, with a 13px
+  label and a muted `count`, 6px above its own rows. Those rows are a nested
+  list that the header names for a screen reader. **`List.Meta`** is new too:
+  a single-line muted text for an id, a date or a detail. Put it in
+  `List.Trailing` to right-align it. Both leaves.
+- **A native `List.Item` with `href` is now a `link`**, matching the web
+  leaf's `<a>`. It used to be a `button`.
+- **Table cells stay on one line under compact density** and end in an
+  ellipsis, so a row stays 36px however narrow its column. The web table is
+  `table-fixed` under compact, so a column takes the width its header cell is
+  given (`w-*`); native already sized columns by `width`.
+- **Compact Tabs are 28px pills**, with 10px padding at 12px/500. Idle tabs are
+  filled faintly with `raised` in `muted` text; the active tab is filled with
+  `control` in `ink`. Each sits inside a transparent hairline so the box does
+  not move between states.
+- **A pressed Toggle is quiet**: a `control` fill, `ink` text and a `line`
+  hairline, no longer a `primary` fill. This applies to ToggleGroup items too.
+  It is a state, not a call to action, and `aria-pressed` still carries it.
+- **The native scrim is a separate layer at 40% opacity.** Dialog,
+  AlertDialog, Drawer and Backdrop used to append a hex alpha to
+  `overlayScrim`, which only worked for a 6-digit hex. An `overlayScrim` given
+  as `rgb()` or a named colour now works.
+
+[#37](https://github.com/insolvia-ai/design-system/pull/37)
+
 ## 0.24.0 — minor
 
 **Widen your range to take this:** `^0.23.x` will not resolve it.

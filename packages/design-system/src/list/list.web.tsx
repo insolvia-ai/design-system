@@ -213,6 +213,56 @@ const ListSubheader = React.forwardRef<HTMLLIElement, React.ComponentPropsWithou
 );
 ListSubheader.displayName = 'List.Subheader';
 
+/**
+ * Quiet single-line text for a row's trailing details — an id, a date, a
+ * count. Put it inside `List.Trailing` to right-align it, or beside
+ * `List.Text` to sit after the label.
+ */
+const ListMeta = React.forwardRef<HTMLSpanElement, React.ComponentPropsWithoutRef<'span'>>(
+  ({ className, ...props }, ref) => (
+    <span
+      ref={ref}
+      className={cn('shrink-0 truncate whitespace-nowrap font-body text-xs text-muted', className)}
+      {...props}
+    />
+  ),
+);
+ListMeta.displayName = 'List.Meta';
+
+export interface ListGroupProps extends Omit<React.ComponentPropsWithoutRef<'li'>, 'children'> {
+  /** The group's name, shown in its header bar and naming its rows' list. */
+  label: React.ReactNode;
+  /** A muted figure beside the label — usually how many rows the group holds. */
+  count?: React.ReactNode | undefined;
+  /** The group's `List.Item`s. */
+  children?: React.ReactNode;
+}
+
+// A group is a list item holding its own header and a nested list, which the
+// header names through `aria-labelledby`. A screen reader then announces the
+// group's name and size on entering it, which a flat run of rows under a
+// `Subheader` cannot do.
+const ListGroup = React.forwardRef<HTMLLIElement, ListGroupProps>(
+  ({ className, label, count, children, ...props }, ref) => {
+    const id = React.useId();
+    return (
+      <li ref={ref} className={cn('flex flex-col gap-1.5', className)} {...props}>
+        <div
+          id={id}
+          className="flex min-h-12 items-center gap-sm rounded-md bg-raised px-md font-body text-sm font-medium text-ink compact:min-h-9 compact:text-[13px]/[18px]"
+        >
+          <span className="truncate">{label}</span>
+          {count !== undefined ? <span className="font-normal text-muted">{count}</span> : null}
+        </div>
+        <ul role="list" aria-labelledby={id} className="m-0 flex list-none flex-col p-0">
+          {children}
+        </ul>
+      </li>
+    );
+  },
+);
+ListGroup.displayName = 'List.Group';
+
 export interface ListDividerProps extends React.ComponentPropsWithoutRef<'li'> {
   /** Starts the rule under the text column instead of the left edge, so it
    *  reads as separating ROWS rather than crossing the icon column too. */
@@ -247,6 +297,8 @@ export const List = {
   Leading: ListLeading,
   Trailing: ListTrailing,
   Text: ListTextPart,
+  Meta: ListMeta,
+  Group: ListGroup,
   Subheader: ListSubheader,
   Divider: ListDivider,
 };

@@ -97,9 +97,14 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
           focusRing,
           'touch-manipulation',
           disabledStyles,
+          // Pressed is a quiet fill with a hairline edge rather than the brand
+          // colour: a segmented choice or a toolbar toggle is a state, not a
+          // call to action. The edge keeps it apart from a hovered idle toggle,
+          // whose fill is close to `control` in the light scheme.
+          'border-hairline',
           state.pressed
-            ? 'bg-primary text-primary-text hover:bg-primary-hover active:bg-primary-active'
-            : 'bg-transparent text-ink hover:bg-surface-alt active:bg-line',
+            ? 'border-line bg-control text-ink hover:bg-surface-alt active:bg-line'
+            : 'border-transparent bg-transparent text-ink hover:bg-surface-alt active:bg-line',
           className,
         )}
         {...props}

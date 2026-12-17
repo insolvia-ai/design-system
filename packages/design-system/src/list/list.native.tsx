@@ -119,7 +119,9 @@ const ListItem = ({
   return (
     <View role="listitem">
       <Pressable
-        accessibilityRole="button"
+        // A row with an `href` is a destination, so it is a link, as the web
+        // leaf's `<a>` is.
+        accessibilityRole={href !== undefined ? 'link' : 'button'}
         // `accessibilityState` for the real native platforms — react-native-
         // web's DOM translation does NOT flatten it into an `aria-*`
         // attribute on its own (`disabled` is the one exception, derived
@@ -257,6 +259,70 @@ const ListSubheader = ({ style, children, ...props }: TextProps) => {
   );
 };
 
+/** Quiet single-line text for a row's trailing details — see the web leaf. */
+const ListMeta = ({ style, children, ...props }: TextProps) => {
+  const c = useNativeColors();
+  const body = useNativeBodyFamily();
+  return (
+    <Text
+      numberOfLines={1}
+      style={[textScale.xs, styles.meta, { fontFamily: body, color: c.muted }, style]}
+      {...props}
+    >
+      {children}
+    </Text>
+  );
+};
+
+export interface ListGroupProps {
+  /** The group's name, shown in its header bar and naming its rows' list. */
+  label: React.ReactNode;
+  /** A muted figure beside the label — usually how many rows the group holds. */
+  count?: React.ReactNode | undefined;
+  /** The group's `List.Item`s. */
+  children?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}
+
+// Same structure as the web leaf: a list item holding a header and a nested
+// list, which the header names.
+const ListGroup = ({ label, count, children, style }: ListGroupProps) => {
+  const c = useNativeColors();
+  const r = useNativeRadii();
+  const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const id = React.useId();
+  const size = compact ? textScale.ui : textScale.sm;
+  return (
+    <View role="listitem" style={[styles.group, style]}>
+      <View
+        nativeID={id}
+        style={[
+          styles.groupHeader,
+          {
+            minHeight: compact ? ROW_HEIGHT_COMPACT.normal : ROW_HEIGHT.normal,
+            backgroundColor: c.raised,
+            borderRadius: r.md,
+          },
+        ]}
+      >
+        <Text
+          numberOfLines={1}
+          style={[size, styles.groupLabel, { fontFamily: body, color: c.ink }]}
+        >
+          {label}
+        </Text>
+        {count !== undefined ? (
+          <Text style={[size, { fontFamily: body, color: c.muted }]}>{count}</Text>
+        ) : null}
+      </View>
+      <View accessibilityRole="list" aria-labelledby={id} style={styles.root}>
+        {children}
+      </View>
+    </View>
+  );
+};
+
 export interface ListDividerProps extends ViewProps {
   inset?: boolean | undefined;
 }
@@ -290,6 +356,8 @@ export const List = {
   Leading: ListLeading,
   Trailing: ListTrailing,
   Text: ListTextPart,
+  Meta: ListMeta,
+  Group: ListGroup,
   Subheader: ListSubheader,
   Divider: ListDivider,
 };
@@ -315,6 +383,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  meta: { flexShrink: 0 },
+  group: { flexDirection: 'column', gap: 6 },
+  groupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  groupLabel: { fontWeight: '500', flexShrink: 1 },
   divider: { marginVertical: spacing.xs },
   dividerInset: { marginLeft: DIVIDER_INSET_PX },
 });

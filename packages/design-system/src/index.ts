@@ -80,6 +80,7 @@ export type { LinkProps, LinkTone, LinkUnderline } from './link';
 export { List } from './list';
 export type {
   ListDividerProps,
+  ListGroupProps,
   ListItemOwnProps,
   ListItemProps,
   ListRootContextValue,

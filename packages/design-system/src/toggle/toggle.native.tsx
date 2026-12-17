@@ -27,7 +27,12 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
-import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { useToggleState, type ToggleOwnProps, type ToggleSize } from './toggle.props';
 
@@ -91,6 +96,7 @@ export function Toggle({
   // Colors resolve per render so the leaf follows the OS scheme; only the
   // scheme-independent layout lives at module level in StyleSheet.create.
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   const r = useNativeRadii();
   // This package's ring rather than the browser's default blue one, which is
   // what react-native-web paints on an unringed Pressable — see
@@ -135,16 +141,15 @@ export function Toggle({
               paddingHorizontal: (compact ? compactPadX : sizePadX)[state.size],
             },
         {
-          backgroundColor: state.pressed
-            ? pressableState.pressed
-              ? c.primaryActive
-              : hovered
-                ? c.primaryHover
-                : c.primary
-            : pressableState.pressed
-              ? c.line
-              : hovered
-                ? c.surfaceAlt
+          // Quiet pressed state with a hairline edge — see the web leaf.
+          borderWidth: bw.hairline,
+          borderColor: state.pressed ? c.line : 'transparent',
+          backgroundColor: pressableState.pressed
+            ? c.line
+            : hovered
+              ? c.surfaceAlt
+              : state.pressed
+                ? c.control
                 : 'transparent',
           opacity: state.disabled ? 0.5 : 1,
         },
@@ -154,14 +159,7 @@ export function Toggle({
       {...props}
       {...hoverProps}
     >
-      <Text
-        style={[
-          styles.label,
-          compact && textScale.ui,
-          { fontFamily: body },
-          { color: state.pressed ? c.primaryText : c.ink },
-        ]}
-      >
+      <Text style={[styles.label, compact && textScale.ui, { fontFamily: body }, { color: c.ink }]}>
         {children}
       </Text>
     </Pressable>

@@ -78,7 +78,7 @@ describe('Toggle (native leaf)', () => {
     // The pointer is still over it, which paints the hover fill.
     await user.unhover(toggle);
 
-    expect(rgb(toggle.style.backgroundColor)).toEqual(rgb(colors.light.primary));
+    expect(rgb(toggle.style.backgroundColor)).toEqual(rgb(colors.light.control));
   });
 
   // The 0.2.1 regression: every native leaf baked in `colors.light` at module
@@ -95,7 +95,7 @@ describe('Toggle (native leaf)', () => {
     // The pointer is still over it, which paints the hover fill.
     await user.unhover(toggle);
 
-    expect(rgb(toggle.style.backgroundColor)).toEqual(rgb(colors.dark.primary));
+    expect(rgb(toggle.style.backgroundColor)).toEqual(rgb(colors.dark.control));
   });
 
   // lib/native-focus.native.ts exists because an unringed native control falls

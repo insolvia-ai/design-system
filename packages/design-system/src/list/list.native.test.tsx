@@ -83,7 +83,7 @@ describe('List (native leaf)', () => {
       </List.Root>,
     );
 
-    expect(screen.getByRole('button', { name: 'Inbox' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('wraps every direct child of Root in a listitem, including Subheader and Divider', () => {
@@ -151,5 +151,28 @@ describe('List (native leaf)', () => {
     expect(screen.getByText('Today').style.fontFamily).toBe('BrandSans');
     expect(screen.getByText('Inbox').style.fontFamily).toBe('BrandSans');
     expect(screen.getByText('3 unread').style.fontFamily).toBe('BrandSans');
+  });
+
+  it("names a group's rows by its header, and a linked row is a link", () => {
+    render(
+      <List.Root>
+        <List.Group label="Backlog" count={2}>
+          <List.Item href="/a">
+            <List.Text primary="Fix login" />
+            <List.Trailing>
+              <List.Meta>ENG-1</List.Meta>
+            </List.Trailing>
+          </List.Item>
+          <List.Item href="/b">
+            <List.Text primary="Add search" />
+          </List.Item>
+        </List.Group>
+      </List.Root>,
+    );
+
+    const group = screen.getByRole('list', { name: /Backlog/ });
+    expect(group.querySelectorAll('[role="link"], a')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Fix login/ })).toBeInTheDocument();
+    expect(screen.getByText('ENG-1')).toBeInTheDocument();
   });
 });

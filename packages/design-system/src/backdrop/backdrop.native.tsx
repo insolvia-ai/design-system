@@ -43,19 +43,20 @@ export function Backdrop({ open, onDismiss, invisible = false, children, style }
       // conditional one.
       aria-label="Overlay"
     >
-      <View
-        // `testID` (RNW: `data-testid`) rather than a role, because this View
-        // carries no accessible role of its own to query by — the Pressable
-        // below is the one with a name, and this is the layer the scrim COLOR
-        // actually lives on. Internal-only, same idea as the web leaf's
-        // `data-state` hook, just RN's own mechanism for it.
-        testID="backdrop-scrim"
-        style={[
-          styles.overlay,
-          { backgroundColor: invisible ? 'transparent' : `${c.overlayScrim}66` },
-          style,
-        ]}
-      >
+      <View style={[styles.overlay, style]}>
+        {/* The scrim colour at 40%, on its own layer with `opacity` so any colour
+            format a theme gives `overlayScrim` works — a hex alpha suffix only
+            worked for a 6-digit hex. The `testID` lives here because this is
+            the layer the colour does: a `testID` (RNW: `data-testid`) because
+            the layer has no accessible role to query by. */}
+        <View
+          testID="backdrop-scrim"
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: invisible ? 'transparent' : c.overlayScrim, opacity: 0.4 },
+          ]}
+        />
         {onDismiss ? (
           <Pressable
             accessibilityRole="button"
