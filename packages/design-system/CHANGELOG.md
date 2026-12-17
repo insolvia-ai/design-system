@@ -121,7 +121,7 @@ throughout; what changes is behaviour.
   no longer log React warnings; the package typechecks under
   `noUnusedLocals` / `noUnusedParameters`.
 
-[#41](https://github.com/insolvia-ai/design-system/pull/41)
+[#42](https://github.com/insolvia-ai/design-system/pull/42)
 
 ## 0.26.0 — minor
 
