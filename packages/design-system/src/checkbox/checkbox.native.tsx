@@ -20,12 +20,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import {
-  useNativeColors,
-  useNativeDensity,
-  useNativeRadii,
-  useNativeBorderWidths,
-} from '../lib/native-theme';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { useNativeHover } from '../lib/native-hover';
 import {
   CheckboxRootContext,
@@ -64,7 +59,6 @@ const CheckboxRoot = ({
   );
   const c = useNativeColors();
   const r = useNativeRadii();
-  const bw = useNativeBorderWidths();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
 
@@ -94,9 +88,10 @@ const CheckboxRoot = ({
         style={(pressState) => [
           styles.base,
           compact && styles.baseCompact,
-          { borderRadius: r.xs, borderWidth: bw.hairline },
+          // 1 in fieldLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
+          { borderRadius: r.xs, borderWidth: 1 },
           {
-            borderColor: active ? c.primary : c.line,
+            borderColor: active ? c.primary : c.fieldLine,
             backgroundColor: active
               ? c.primary
               : (hovered || pressState.pressed) && !state.disabled

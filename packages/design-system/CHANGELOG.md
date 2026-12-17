@@ -42,6 +42,12 @@ nothing existing changes unless you pass a new prop.
   other.
 - **`Dropdown.Item` `checked`** — a defined `checked` makes the row a choice
   (`menuitemradio` with `aria-checked`) with a trailing check when true.
+- **Fix: unchecked Checkbox, Radio and an off Switch are visible again.**
+  Their outline or track was `line`, about 1.2:1 against the page and panels
+  in both schemes, so only checked controls showed. It is now `fieldLine`,
+  with the outline at 1px instead of a hairline: 3.2–3.4:1 on `bg`, `card`
+  and `raised`, light and dark, above WCAG 1.4.11's 3:1. A new Checkbox story,
+  `UncheckedOnSurfaces`, measures it on both leaves.
 - **Native `Dropdown` keyboard, under react-native-web**: opening focuses
   the first row, Up/Down/Home/End move between rows, a focused row is
   highlighted, and closing returns focus to the trigger, as on web. The

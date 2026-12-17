@@ -48,7 +48,8 @@ const SwitchRoot = ({
         style={(pressState) => [
           styles.track,
           {
-            backgroundColor: state.checked ? c.primary : c.line,
+            // fieldLine, not line: the off track must meet 3:1 against its surface.
+            backgroundColor: state.checked ? c.primary : c.fieldLine,
             opacity: state.disabled ? 0.5 : pressState.pressed ? 0.9 : 1,
           },
           typeof style === 'function' ? style(pressState) : style,
