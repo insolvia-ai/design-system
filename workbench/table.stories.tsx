@@ -128,3 +128,55 @@ export const Dense: Story = {
 export const Plain: Story = {
   args: { striped: false },
 };
+
+/**
+ * A 90px column holding text longer than it: under compact density each cell
+ * stays on one line and ends in an ellipsis, so every row stays 36px. Web
+ * sizes the column with a `w-*` class on its header cell (the table is
+ * `table-fixed` under compact); native with the cell's `width`.
+ */
+export const NarrowColumn: Story = {
+  render: () => (
+    <LeafPair
+      minPaneWidth={380}
+      web={
+        <TableWeb.Root caption="Departures today">
+          <TableWeb.Head>
+            <TableWeb.Row>
+              <TableWeb.HeaderCell className="w-[90px]">Ship</TableWeb.HeaderCell>
+              <TableWeb.HeaderCell>Notes</TableWeb.HeaderCell>
+            </TableWeb.Row>
+          </TableWeb.Head>
+          <TableWeb.Body>
+            {FLEET.map((row) => (
+              <TableWeb.Row key={row.ship}>
+                <TableWeb.Cell>{`${row.ship} out of ${row.route} dock`}</TableWeb.Cell>
+                <TableWeb.Cell>{`Departs ${row.departs}, boarding closes ten minutes before`}</TableWeb.Cell>
+              </TableWeb.Row>
+            ))}
+          </TableWeb.Body>
+        </TableWeb.Root>
+      }
+      native={
+        <TableNative.Root caption="Departures today">
+          <TableNative.Head>
+            <TableNative.Row>
+              <TableNative.HeaderCell width={90}>Ship</TableNative.HeaderCell>
+              <TableNative.HeaderCell>Notes</TableNative.HeaderCell>
+            </TableNative.Row>
+          </TableNative.Head>
+          <TableNative.Body>
+            {FLEET.map((row) => (
+              <TableNative.Row key={row.ship}>
+                <TableNative.Cell
+                  width={90}
+                >{`${row.ship} out of ${row.route} dock`}</TableNative.Cell>
+                <TableNative.Cell>{`Departs ${row.departs}, boarding closes ten minutes before`}</TableNative.Cell>
+              </TableNative.Row>
+            ))}
+          </TableNative.Body>
+        </TableNative.Root>
+      }
+    />
+  ),
+};

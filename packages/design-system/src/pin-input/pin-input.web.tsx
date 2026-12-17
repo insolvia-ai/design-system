@@ -171,7 +171,7 @@ export const PinInput = React.forwardRef<HTMLDivElement, PinInputProps>(
               onKeyDown={(event) => handleKeyDown(index, event)}
               onPaste={(event) => handlePaste(index, event)}
               className={cn(
-                'size-10 rounded-md border-hairline border-line bg-card text-center font-mono text-lg tabular-nums text-ink compact:size-8 compact:text-base hover:bg-surface-alt',
+                'size-10 rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover text-center font-mono text-lg tabular-nums text-ink-strong compact:size-8 compact:text-base hover:bg-surface-alt',
                 'touch-manipulation',
                 focusRing,
                 mask && '[-webkit-text-security:disc]',

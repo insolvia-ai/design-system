@@ -48,7 +48,13 @@ const TableRoot = React.forwardRef<HTMLTableElement, TableRootProps>(
         <div className="w-full overflow-x-auto">
           <table
             ref={ref}
-            className={cn('w-full border-collapse font-body text-sm text-ink', className)}
+            // Fixed layout under compact: a column takes the width it is given, and a
+            // cell too long for it ends in an ellipsis instead of wrapping the row
+            // taller than 36px.
+            className={cn(
+              'w-full border-collapse font-body text-sm text-ink compact:table-fixed',
+              className,
+            )}
             {...props}
           >
             {caption === undefined ? null : (
@@ -132,7 +138,7 @@ const TableHeaderCell = React.forwardRef<
       // header passes `scope="row"`.
       scope={scope}
       className={cn(
-        'bg-raised px-sm text-left align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:text-xs compact:font-medium',
+        'bg-header px-sm text-left align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:truncate compact:text-xs compact:font-medium',
         dense ? 'h-9' : 'h-12 compact:h-9',
         className,
       )}
@@ -149,7 +155,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.ComponentPropsWit
       <td
         ref={ref}
         className={cn(
-          'px-sm align-middle compact:text-[13px]/[18px]',
+          'px-sm align-middle compact:truncate compact:text-[13px]/[18px]',
           dense ? 'h-9' : 'h-12 compact:h-9',
           className,
         )}

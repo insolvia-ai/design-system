@@ -63,4 +63,15 @@ describe('Alert (native leaf)', () => {
       rgb(colors.dark.ink),
     );
   });
+
+  it('renders title and description as one text block', () => {
+    render(
+      <Alert.Root intent="warning">
+        <Alert.Title>Low fuel</Alert.Title>
+        <Alert.Description>Reserve only.</Alert.Description>
+      </Alert.Root>,
+    );
+
+    expect(screen.getByText('Low fuel').parentElement).toHaveTextContent('Low fuel Reserve only.');
+  });
 });

@@ -102,12 +102,14 @@ const Tab = React.forwardRef<HTMLButtonElement, TabProps>(
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          'flex cursor-pointer items-center gap-sm border-b-2 px-md py-sm font-body text-sm font-medium hover:bg-surface-alt active:bg-surface-alt',
-          // Compact: 24px pill, no underline — the active tab is a filled pill.
-          'compact:h-6 compact:rounded-pill compact:border-b-0 compact:px-sm compact:py-0 compact:text-xs',
+          'flex cursor-pointer items-center gap-sm border-b-2 px-md py-sm font-body text-sm font-medium',
+          // Compact: 28px pills, no underline. Every tab is filled — idle ones
+          // faintly with `raised`, the active one with `control` — inside a
+          // transparent hairline, so the box does not move between states.
+          'compact:h-7 compact:rounded-pill compact:border-hairline compact:border-transparent compact:px-2.5 compact:py-0 compact:text-xs',
           active
-            ? 'border-primary text-ink compact:bg-surface-alt'
-            : 'border-transparent text-muted',
+            ? 'border-primary text-ink compact:bg-control'
+            : 'border-transparent text-muted hover:bg-surface-alt active:bg-surface-alt compact:bg-raised compact:hover:bg-surface-alt',
           focusRing,
           'touch-manipulation',
           disabledStyles,

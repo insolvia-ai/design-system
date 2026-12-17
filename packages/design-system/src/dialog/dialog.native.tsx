@@ -92,9 +92,14 @@ const DialogPopup = ({ children, style, ...props }: DialogPopupProps) => {
       aria-labelledby={hasTitle ? titleId : undefined}
       {...modalAria}
     >
-      {/* `${c.overlayScrim}66` is the scrim token at 40% alpha (#rrggbbaa) — the scrim
-          stays scheme-aware without inventing a new token. */}
-      <View style={[styles.overlay, { backgroundColor: `${c.overlayScrim}66` }]}>
+      <View style={styles.overlay}>
+        {/* The scrim colour at 40%, painted as its own layer with `opacity` so any
+          colour format a theme gives `overlayScrim` works. Appending a hex
+          alpha suffix broke for anything but a 6-digit hex. */}
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: c.overlayScrim, opacity: 0.4 }]}
+        />
         <Pressable
           accessible={false}
           style={StyleSheet.absoluteFill}

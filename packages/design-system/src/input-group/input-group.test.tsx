@@ -25,7 +25,7 @@ describe('InputGroup', () => {
     render(<Input aria-label="Domain" data-testid="input" />);
 
     const input = screen.getByTestId('input');
-    expect(input).toHaveClass('border-line');
+    expect(input).toHaveClass('border-field-line');
     expect(input).not.toHaveClass('border-0');
   });
 

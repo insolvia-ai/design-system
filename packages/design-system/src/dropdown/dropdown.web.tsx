@@ -23,6 +23,7 @@ import {
   useDropdownState,
   useDropdownSubContext,
   useDropdownSubState,
+  type DropdownIconOwnProps,
   type DropdownItemOwnProps,
   type DropdownRootOwnProps,
   type DropdownSubOwnProps,
@@ -100,16 +101,33 @@ function useMergedRef<T>(
   return [inner, set];
 }
 
-// `compact:` (see `[data-density]` in theme.css) insets the rows by `xs` and
-// rounds their highlight at `md` inside a surface rounded at `lg`, so the two
-// corners stay concentric. The shadow is NOT here: the root and the sub-menu
+// `compact:` (see `[data-density]` in theme.css) is the measured menu: 7px
+// above the first row, each row's highlight an inset pill 6px in from either
+// panel edge, rounded at `md` inside a surface rounded at `lg` so the corners
+// stay concentric, and the label 14px in (38px behind an icon). The shadow is NOT here: the root and the sub-menu
 // each name their own, and two shadow utilities would be settled by stylesheet
 // order rather than by which one the menu asked for.
 const menuSurface =
-  'z-20 flex w-max min-w-[12rem] flex-col rounded-md border-hairline border-popover-line bg-popover py-xs font-body text-sm text-ink compact:rounded-lg compact:p-xs';
+  'z-20 flex w-max min-w-[12rem] flex-col rounded-md border-hairline border-popover-line bg-popover py-xs font-body text-sm text-ink compact:rounded-lg compact:px-0 compact:py-[7px]';
 
 const itemSurface =
-  'flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center gap-sm px-sm py-xs text-left hover:bg-popover-hover focus:bg-popover-hover focus:outline-none compact:min-h-8 compact:rounded-md compact:py-0 compact:text-[13px]';
+  'group flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center gap-sm px-sm py-xs text-left hover:bg-popover-hover focus:bg-popover-hover focus:outline-none compact:mx-[6px] compact:w-[calc(100%-12px)] compact:min-h-8 compact:rounded-md compact:py-0 compact:pl-sm compact:pr-[12px] compact:text-[13px]';
+
+/** The leading icon: a 16px box, `ink` whenever its row is highlighted. */
+function RowIcon({ icon, inert = false }: { icon: React.ReactNode; inert?: boolean }) {
+  if (icon === undefined || icon === null) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-4 shrink-0 items-center justify-center text-muted',
+        !inert && 'group-hover:text-ink group-focus:text-ink group-aria-expanded:text-ink',
+      )}
+    >
+      {icon}
+    </span>
+  );
+}
 
 export interface DropdownRootProps extends DropdownRootOwnProps {
   children?: React.ReactNode;
@@ -236,7 +254,7 @@ export interface DropdownItemProps
   extends Omit<React.ComponentPropsWithoutRef<'button'>, 'onSelect'>, DropdownItemOwnProps {}
 
 const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
-  ({ className, children, disabled = false, onSelect, onClick, shortcut, ...props }, ref) => {
+  ({ className, children, disabled = false, onSelect, onClick, shortcut, icon, ...props }, ref) => {
     const { setOpen } = useDropdownContext('Item');
     return (
       <button
@@ -270,6 +288,7 @@ const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
         )}
         {...props}
       >
+        <RowIcon icon={icon} inert={disabled} />
         {children}
         {shortcut !== undefined && (
           <span aria-hidden="true" className="ml-auto pl-md text-[11px] font-medium text-muted">
@@ -296,7 +315,10 @@ const DropdownLabel = React.forwardRef<HTMLDivElement, React.ComponentPropsWitho
     <div
       ref={ref}
       role="presentation"
-      className={cn('px-sm py-xs font-body text-xs font-semibold text-muted', className)}
+      className={cn(
+        'px-sm py-xs font-body text-xs font-semibold text-muted compact:px-[14px]',
+        className,
+      )}
       {...props}
     />
   ),
@@ -342,17 +364,28 @@ const DropdownSub = ({ open, defaultOpen, onOpenChange, children }: DropdownSubP
   );
 };
 
-export type DropdownSubTriggerProps = React.ComponentPropsWithoutRef<'button'>;
+export interface DropdownSubTriggerProps
+  extends React.ComponentPropsWithoutRef<'button'>, DropdownIconOwnProps {}
+
+// Long enough that a pointer passing over the row on its way down the menu
+// does not flash the flyout open, short enough not to feel like waiting.
+const HOVER_OPEN_DELAY_MS = 100;
 
 /**
  * A menu item that opens a flyout instead of running a command. Hover opens
- * it; so do ArrowRight, Enter and Space, which also move focus into it — the
- * pointer user can see the flyout, the keyboard user has to be put there.
+ * it after a short delay; so do ArrowRight, Enter and Space, which also move
+ * focus into it — the pointer user can see the flyout, the keyboard user has
+ * to be put there.
  */
 const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTriggerProps>(
-  ({ className, children, onClick, onKeyDown, onPointerEnter, ...props }, ref) => {
+  (
+    { className, children, icon, onClick, onKeyDown, onPointerEnter, onPointerLeave, ...props },
+    ref,
+  ) => {
     const { open, setOpen, subMenuId, subTriggerId, focusOnOpen } =
       useDropdownSubContext('SubTrigger');
+    const hoverTimer = React.useRef<number | undefined>(undefined);
+    React.useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
 
     const openAndFocus = () => {
       // The flyout mounts on the next commit; its own effect focuses the
@@ -375,8 +408,15 @@ const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTrigge
         onPointerEnter={(event) => {
           onPointerEnter?.(event);
           if (event.defaultPrevented) return;
-          focusOnOpen.current = false;
-          setOpen(true);
+          window.clearTimeout(hoverTimer.current);
+          hoverTimer.current = window.setTimeout(() => {
+            focusOnOpen.current = false;
+            setOpen(true);
+          }, HOVER_OPEN_DELAY_MS);
+        }}
+        onPointerLeave={(event) => {
+          onPointerLeave?.(event);
+          window.clearTimeout(hoverTimer.current);
         }}
         onClick={(event) => {
           onClick?.(event);
@@ -393,13 +433,25 @@ const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTrigge
           }
           // Enter and Space fall through to the button's native click.
         }}
-        className={cn(itemSurface, 'justify-between gap-sm', className)}
+        // An open flyout keeps its trigger highlighted; the chevron sits 13px
+        // from the panel edge, so this row's trailing padding is the pill's 7.
+        className={cn(itemSurface, 'aria-expanded:bg-popover-hover compact:pr-[7px]', className)}
         {...props}
       >
+        <RowIcon icon={icon} />
         {children}
-        <span aria-hidden="true" className="text-muted">
-          ›
-        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="ml-auto size-4 shrink-0 text-muted"
+        >
+          <path d="M6 4l4 4-4 4" />
+        </svg>
       </button>
     );
   },
@@ -414,6 +466,20 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
     const { open, setOpen, subMenuId, subTriggerId, focusOnOpen } =
       useDropdownSubContext('SubContent');
     const [menuRef, setRefs] = useMergedRef(ref);
+    // Flies out to the right unless that would cross the viewport's edge, in
+    // which case it mirrors to the left. Measured once per open, before paint.
+    const [flip, setFlip] = React.useState(false);
+    React.useLayoutEffect(() => {
+      const menu = menuRef.current;
+      if (!open || !menu) {
+        setFlip(false);
+        return;
+      }
+      const rect = menu.getBoundingClientRect();
+      const parent = menu.parentElement?.getBoundingClientRect();
+      const viewport = document.documentElement.clientWidth;
+      setFlip(rect.right > viewport && (parent?.left ?? 0) - rect.width >= 0);
+    }, [open, menuRef]);
 
     // Same in-and-out leg as Content, ONE difference: focus moves in only
     // when a key or a press opened the flyout. A hover-opened flyout must not
@@ -464,12 +530,14 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
         role="menu"
         aria-labelledby={subTriggerId}
         onKeyDown={handleKeyDown}
-        // Flush against the trigger's right edge, its first row level with
-        // the trigger (`-top-xs` cancels the surface's own padding). No gap on
-        // purpose: a gap is a place the pointer can be that is neither on the
-        // trigger nor in the flyout, and the wrapper would close it mid-crossing.
+        // Overlapping the parent panel's edge by 2px, its first row level with
+        // the trigger (the negative top cancels the surface's own padding). No
+        // gap on purpose: a gap is a place the pointer can be that is neither
+        // on the trigger nor in the flyout, and the wrapper would close it
+        // mid-crossing.
         className={cn(
-          'absolute -top-xs left-full',
+          'absolute -top-xs compact:-top-[7px]',
+          flip ? 'right-[calc(100%-2px)]' : 'left-[calc(100%-2px)]',
           menuSurface,
           'shadow-popover-nested',
           className,

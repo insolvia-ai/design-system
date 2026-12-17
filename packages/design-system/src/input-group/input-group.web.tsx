@@ -24,7 +24,7 @@ const InputGroupRoot = React.forwardRef<HTMLDivElement, InputGroupRootProps>(
         <div
           ref={ref}
           className={cn(
-            'flex w-full items-stretch overflow-hidden rounded-md border-hairline border-line bg-card',
+            'flex w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
             'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
             // The same 40px every plain text control draws; see input.props.ts.
             'h-10 compact:h-8',

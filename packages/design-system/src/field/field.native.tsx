@@ -195,9 +195,9 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
       compact && { height: 32, ...textScale.ui },
       { borderRadius: r.md, borderWidth: bw.hairline },
       {
-        borderColor: invalid ? c.danger : c.line,
-        backgroundColor: readOnly ? c.surfaceAlt : c.card,
-        color: readOnly ? c.muted : c.ink,
+        borderColor: invalid ? c.danger : c.fieldLine,
+        backgroundColor: readOnly ? c.surfaceAlt : c.field,
+        color: readOnly ? c.muted : c.inkStrong,
       },
       // A control nobody can edit should not advertise a focus ring either.
       // The web leaf gets that free — a disabled <input> cannot take focus at

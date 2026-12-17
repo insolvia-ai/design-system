@@ -94,7 +94,7 @@ describe('ToggleGroup (native leaf)', () => {
     render(<AlignGroup />);
 
     const left = screen.getByRole('button', { name: 'Left' });
-    expect(rgb(left.style.backgroundColor)).toEqual(rgb(colors.dark.primary));
+    expect(rgb(left.style.backgroundColor)).toEqual(rgb(colors.dark.control));
   });
 
   // A React Native parent defaults to `alignItems: 'stretch'`, so a group in an

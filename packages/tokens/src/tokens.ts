@@ -48,8 +48,26 @@ export interface ColorScheme {
   /** A surface one step above [card]: Dialog, AlertDialog and Drawer panels, and the group header row of a List or Table. [ink] is 13.7:1 on it (dark), 15.3:1 (light); [muted] 5.82:1 and 5.36:1. */
   readonly raised: string;
 
+  /** The band behind a group header or a table header row. Light it is a grey step below the page, where [raised] (white) would vanish against a card; dark it matches [raised]. [muted] on it is 4.58:1 light and 5.82:1 dark. */
+  readonly header: string;
+
   /** The filled resting surface of a small control — a Chip at rest. [muted] on it is 4.74:1 (dark) and 4.71:1 (light). */
   readonly control: string;
+
+  /** Text-field fill: Input, Textarea, and every control drawn like one. */
+  readonly field: string;
+
+  /** Text-field border, at the 3:1 non-text floor against [field] and [bg] in both schemes. */
+  readonly fieldLine: string;
+
+  /** Hovered text-field border. */
+  readonly fieldLineHover: string;
+
+  /** Secondary Button fill. [ink] on it is 13.5:1 in both schemes. */
+  readonly secondary: string;
+
+  /** Hovered secondary Button fill. */
+  readonly secondaryHover: string;
 
   /** Floating surface behind menus, listboxes, popovers, hover cards and tooltips. Dark: one step above [card] so a menu lifts off the page; light: white like [card], raised by [popoverLine] and `shadow-popover` instead. */
   readonly popover: string;
@@ -65,6 +83,9 @@ export interface ColorScheme {
 
   /** Body text on [bg]. 14.7:1 dark, 14.6:1 light. */
   readonly ink: string;
+
+  /** The strongest text: what a user typed into a field. Light it is [ink]; dark it is white (16.45:1 on [field]). */
+  readonly inkStrong: string;
 
   /** The brand ink used by headers and the wordmark. */
   readonly brand: string;
@@ -95,6 +116,12 @@ export interface ColorScheme {
 
   /** Error/destructive state. Clears 4.5:1 on bg, card and surfaceAlt in both schemes (4.51:1 on dark surfaceAlt is the tightest). */
   readonly danger: string;
+
+  /** Informational accent — an Alert's icon and tint. Light 4.45:1 on [bg], dark 7.65:1. */
+  readonly info: string;
+
+  /** Cautionary accent, warmer than [warning] — an Alert's icon and tint for a warning. Light 4.55:1 on [bg], dark 8.41:1. */
+  readonly caution: string;
 
   /** Text/icon color that sits on top of [danger]: 5.39:1 light (white on red), 5.38:1 dark (night1 on redBright). The foreground flips with the scheme because white on the lifted dark red fails. */
   readonly dangerText: string;
@@ -216,12 +243,19 @@ export const colors = {
     bg: '#F9F9FA',
     card: '#FFFFFF',
     raised: '#FFFFFF',
+    header: '#EDEDEF',
     control: '#F0F0F2',
+    field: '#FFFFFF',
+    fieldLine: '#8A8C91',
+    fieldLineHover: '#74767E',
+    secondary: '#F0F0F2',
+    secondaryHover: '#EBEBED',
     popover: '#FFFFFF',
     popoverLine: '#DCDCE0',
     popoverHover: '#F0F0F2',
     surfaceAlt: '#EBEBED',
     ink: '#23252A',
+    inkStrong: '#23252A',
     brand: '#23252A',
     primary: '#5662C1',
     primaryText: '#FFFFFF',
@@ -232,6 +266,8 @@ export const colors = {
     success: '#327754',
     warning: '#7D6827',
     danger: '#B74343',
+    info: '#1A7F91',
+    caution: '#B35A0E',
     dangerText: '#FFFFFF',
     overlayInk: '#FFFFFF',
     overlayMuted: '#FFFFFFB3',
@@ -276,12 +312,19 @@ export const colors = {
     bg: '#121213',
     card: '#161617',
     raised: '#1A1A1B',
+    header: '#1A1A1B',
     control: '#2A2B2D',
-    popover: '#212122',
-    popoverLine: '#3C3D40',
-    popoverHover: '#2C2D30',
+    field: '#1F1F21',
+    fieldLine: '#68696D',
+    fieldLineHover: '#70727C',
+    secondary: '#1B1B1C',
+    secondaryHover: '#222224',
+    popover: '#1E1E20',
+    popoverLine: '#3A3B3E',
+    popoverHover: '#2E2E31',
     surfaceAlt: '#232325',
     ink: '#E3E4E6',
+    inkStrong: '#FFFFFF',
     brand: '#FFFFFF',
     primary: '#5E6AD2',
     primaryText: '#FFFFFF',
@@ -292,13 +335,15 @@ export const colors = {
     success: '#4CB782',
     warning: '#F2C94C',
     danger: '#EB5757',
+    info: '#26B5CE',
+    caution: '#F2994A',
     dangerText: '#121213',
     overlayInk: '#FFFFFF',
     overlayMuted: '#FFFFFFB3',
     overlayScrim: '#000000',
     overlayHover: '#FFFFFF33',
     overlayActive: '#FFFFFF4D',
-    tooltip: '#212122',
+    tooltip: '#1E1E20',
     tooltipText: '#E3E4E6',
     primaryHover: '#5662C1',
     primaryActive: '#4F59B0',

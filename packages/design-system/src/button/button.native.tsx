@@ -2,13 +2,13 @@
 // this. It imports `react-native`, which is exactly why the web build must never
 // pick a .native leaf: this file is the falsification probe for the bundle grep.
 import * as React from 'react';
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
-import { useNativeColors, useNativeDensity } from '../lib/native-theme';
+import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import type { ButtonIntent, ButtonSize } from './button.props';
 
@@ -24,6 +24,9 @@ export interface ButtonProps extends PressableProps {
    * one-line label.
    */
   wrap?: boolean;
+  /** A 14px glyph before the label, hidden from assistive tech. A string is
+   *  drawn in the label's colour; any other node keeps its own. */
+  icon?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -44,6 +47,7 @@ export function Button({
   intent = 'primary',
   size = 'md',
   wrap = false,
+  icon,
   children,
   disabled,
   style,
@@ -58,6 +62,7 @@ export function Button({
   // Colors resolve per render so the leaf follows the OS scheme; only the
   // scheme-independent maps and layout live at module level.
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   // The body family, when a `ThemeProvider` names one; `undefined` otherwise,
   // which React Native ignores — so the label stays on the platform sans by
   // default and follows the consumer's face when they set it.
@@ -77,26 +82,27 @@ export function Button({
   const focus = useNativeFocusRing();
   const intentBg: Record<ButtonIntent, string> = {
     primary: c.primary,
-    secondary: c.surfaceAlt,
+    secondary: c.secondary,
     ghost: 'transparent',
     danger: c.danger,
   };
   const intentHover: Record<ButtonIntent, string> = {
     primary: c.primaryHover,
-    secondary: c.line,
+    secondary: c.secondaryHover,
     ghost: c.surfaceAlt,
     danger: c.dangerHover,
   };
   const intentPressed: Record<ButtonIntent, string> = {
     primary: c.primaryActive,
-    secondary: c.line,
+    secondary: c.surfaceAlt,
     ghost: c.line,
     danger: c.dangerHover,
   };
   const intentText: Record<ButtonIntent, string> = {
     primary: c.primaryText,
     secondary: c.ink,
-    ghost: c.ink,
+    // Muted at rest, ink under a pointer or a press — see the web leaf.
+    ghost: hovered ? c.ink : c.muted,
     // `dangerText`, not `ink` and not a literal white: the fill flips with the
     // scheme, so the foreground on it has to as well. button.props.ts has the
     // measured rows.
@@ -128,6 +134,14 @@ export function Button({
               }
             : { height: compactDensity ? compactHeight : sizeHeight[size] }),
           paddingHorizontal: compactDensity ? compactPadX : sizePadX[size],
+          // The web leaf's `iconPaddingStyles`: 8 before an icon (4 on a ghost).
+          ...(icon !== undefined && compactDensity
+            ? intent === 'ghost'
+              ? { paddingLeft: 4, paddingRight: 8 }
+              : { paddingLeft: 8 }
+            : null),
+          borderWidth: bw.hairline,
+          borderColor: 'transparent',
           borderRadius: radii.pill,
           backgroundColor: state.pressed
             ? intentPressed[intent]
@@ -142,6 +156,22 @@ export function Button({
       {...props}
       {...hoverProps}
     >
+      {icon !== undefined ? (
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          // react-native-web maps only this one to the DOM.
+          aria-hidden
+          style={styles.icon}
+        >
+          {/* A string here is a glyph in a fixed box, not body copy — no body family. */}
+          {typeof icon === 'string' ? (
+            <Text style={[styles.iconGlyph, { color: intentText[intent] }]}>{icon}</Text>
+          ) : (
+            icon
+          )}
+        </View>
+      ) : null}
       <Text
         style={[
           styles.label,
@@ -175,7 +205,11 @@ const styles = StyleSheet.create({
     // package claims never happens. Badge, Chip and Calendar declare the same
     // thing; IconButton reaches it through a definite width instead.
     alignSelf: 'flex-start',
+    // The web leaf's `gap-1.5`; only an `icon` gives the row a second child.
+    gap: 6,
   },
+  icon: { width: 14, height: 14, alignItems: 'center', justifyContent: 'center' },
+  iconGlyph: { fontSize: 12, lineHeight: 14 },
   label: {
     fontWeight: '500',
   },

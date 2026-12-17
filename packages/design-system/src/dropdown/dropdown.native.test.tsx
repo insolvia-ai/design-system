@@ -5,9 +5,9 @@
 // (dropdown.props.ts says why the grammar is not shared). What IS pinned is
 // the press path and the roles, which are the whole of what a touch user and a
 // screen reader get.
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Dropdown } from './dropdown';
 
@@ -25,7 +25,40 @@ function Example({ onRename = () => {} }: { onRename?: () => void }) {
   );
 }
 
+/**
+ * react-native-web reads the window's width from `documentElement.clientWidth`
+ * (jsdom has no `visualViewport`) and re-reads it on `resize`.
+ */
+function setWindowWidth(width: number) {
+  Object.defineProperty(document.documentElement, 'clientWidth', {
+    configurable: true,
+    value: width,
+  });
+  act(() => {
+    window.dispatchEvent(new Event('resize'));
+  });
+}
+
+function Nested() {
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger>Actions</Dropdown.Trigger>
+      <Dropdown.Content>
+        <Dropdown.Item icon="✎">Rename</Dropdown.Item>
+        <Dropdown.Sub>
+          <Dropdown.SubTrigger>Move to</Dropdown.SubTrigger>
+          <Dropdown.SubContent>
+            <Dropdown.Item>Drydock</Dropdown.Item>
+          </Dropdown.SubContent>
+        </Dropdown.Sub>
+      </Dropdown.Content>
+    </Dropdown.Root>
+  );
+}
+
 describe('Dropdown (native leaf)', () => {
+  afterEach(() => setWindowWidth(0));
+
   it('opens from the trigger as a labelled menu', async () => {
     const user = userEvent.setup();
     render(<Example />);
@@ -104,5 +137,40 @@ describe('Dropdown (native leaf)', () => {
     await user.click(screen.getByRole('button', { name: 'Actions' }));
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('flies a sub-menu out beside the panel on a wide window', async () => {
+    setWindowWidth(1024);
+    const user = userEvent.setup();
+    render(<Nested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to' }));
+
+    expect(getComputedStyle(screen.getByRole('menu', { name: 'Move to' })).position).toBe(
+      'absolute',
+    );
+  });
+
+  it('unfolds a sub-menu inline on a phone-width window', async () => {
+    setWindowWidth(375);
+    const user = userEvent.setup();
+    render(<Nested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to' }));
+
+    expect(getComputedStyle(screen.getByRole('menu', { name: 'Move to' })).position).not.toBe(
+      'absolute',
+    );
+  });
+
+  it('keeps a leading icon out of the accessible name', async () => {
+    const user = userEvent.setup();
+    render(<Nested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
   });
 });

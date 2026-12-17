@@ -181,9 +181,9 @@ export const Combobox = ({
           compact && styles.controlCompact,
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
-            borderColor: isInvalid ? c.danger : c.line,
-            backgroundColor: disabled ? c.surfaceAlt : c.card,
-            color: disabled ? c.muted : c.ink,
+            borderColor: isInvalid ? c.danger : c.fieldLine,
+            backgroundColor: disabled ? c.surfaceAlt : c.field,
+            color: disabled ? c.muted : c.inkStrong,
           },
           { fontFamily: body },
           focus.ringStyle,
@@ -303,7 +303,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     overflow: 'hidden',
   },
-  listCompact: { padding: spacing.xs },
+  // Compact: 7dp above the first row, rows inset as pills (see optionCompact).
+  listCompact: { paddingVertical: 7, paddingHorizontal: 0 },
   option: {
     // Matches the web leaf's `min-h-[44px]` + centring exactly.
     minHeight: 44,
@@ -312,7 +313,14 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
-  optionCompact: { minHeight: 32, paddingVertical: 0 },
+  optionCompact: {
+    minHeight: 32,
+    paddingVertical: 0,
+    // The highlight is a pill 6dp in from each panel edge; the label sits 14dp in.
+    marginHorizontal: 6,
+    paddingLeft: spacing.sm,
+    paddingRight: 12,
+  },
   optionLabel: { ...textScale.sm },
   optionLabelCompact: { fontSize: 13, lineHeight: 18 },
   optionSelected: { fontWeight: '500' },

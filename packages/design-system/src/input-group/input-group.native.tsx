@@ -50,8 +50,8 @@ const InputGroupRoot = ({
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
             height: controlHeightPx(compact),
-            borderColor: invalid ? c.danger : c.line,
-            backgroundColor: disabled ? c.surfaceAlt : c.card,
+            borderColor: invalid ? c.danger : c.fieldLine,
+            backgroundColor: disabled ? c.surfaceAlt : c.field,
             opacity: disabled ? 0.5 : 1,
           },
           style,

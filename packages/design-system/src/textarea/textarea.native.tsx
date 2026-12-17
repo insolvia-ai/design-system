@@ -92,14 +92,14 @@ export const Textarea = ({
       style={[
         styles.base,
         compact && styles.compactText,
-        { minHeight: minHeightForRows(rows), color: disabled ? c.muted : c.ink },
+        { minHeight: minHeightForRows(rows), color: disabled ? c.muted : c.inkStrong },
         group
           ? styles.bare
           : [
               { borderRadius: r.md, borderWidth: bw.hairline },
               {
-                borderColor: isInvalid ? c.danger : c.line,
-                backgroundColor: disabled ? c.surfaceAlt : c.card,
+                borderColor: isInvalid ? c.danger : c.fieldLine,
+                backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ],
         { fontFamily: body },

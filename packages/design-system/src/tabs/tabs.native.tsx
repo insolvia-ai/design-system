@@ -13,7 +13,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeHover } from '../lib/native-hover';
-import { useNativeColors, useNativeDensity } from '../lib/native-theme';
+import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   TabsRootContext,
@@ -67,6 +67,7 @@ const Tab = ({ value, children }: TabProps) => {
   const { value: activeValue, setValue } = useTabsRootContext('Tab');
   const active = activeValue === value;
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
@@ -86,10 +87,11 @@ const Tab = ({ value, children }: TabProps) => {
       {...hoverProps}
       style={({ pressed }) => [
         styles.tab,
-        { borderBottomColor: active ? c.primary : 'transparent' },
+        { borderBottomColor: active && !compact ? c.primary : 'transparent' },
         compact && styles.tabCompact,
-        compact && { borderRadius: radii.pill },
-        (compact && active) || hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+        compact && { borderRadius: radii.pill, borderWidth: bw.hairline },
+        compact ? { backgroundColor: active ? c.control : c.raised } : null,
+        !active && (hovered || pressed) ? { backgroundColor: c.surfaceAlt } : null,
       ]}
     >
       <Text
@@ -143,10 +145,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   tabCompact: {
-    height: 24,
+    height: 28,
     paddingVertical: 0,
-    paddingHorizontal: spacing.sm,
-    borderBottomWidth: 0,
+    paddingHorizontal: 10,
+    borderColor: 'transparent',
   },
   tabLabel: { ...textScale.sm, fontWeight: '500' },
   panel: { paddingVertical: spacing.md },

@@ -258,3 +258,76 @@ function SettingsListNative({ dense, inset, onPress }: SettingsListProps) {
     </ListNative.Root>
   );
 }
+
+const GROUPS = [
+  {
+    label: 'In progress',
+    rows: [
+      { id: 'TASK-12', title: 'Retry failed uploads with backoff', date: 'Dec 14' },
+      { id: 'TASK-9', title: 'Move session storage behind one interface', date: 'Dec 11' },
+    ],
+  },
+  {
+    label: 'Backlog',
+    rows: [
+      {
+        id: 'TASK-31',
+        title: 'A row title long enough to run out of room ends in an ellipsis instead of wrapping',
+        date: 'Nov 30',
+      },
+      { id: 'TASK-27', title: 'Export a filtered view as CSV', date: 'Nov 22' },
+    ],
+  },
+] as const;
+
+/**
+ * `List.Group` draws a header bar (label and a muted count) over its own rows,
+ * which it names for a screen reader. Rows are 36px links with no divider
+ * between them; `List.Meta` inside `List.Trailing` right-aligns the quiet
+ * details. The long title shows the single-line rule.
+ */
+export const Grouped: Story = {
+  render: () => (
+    <LeafPair
+      web={
+        <ListWeb.Root>
+          {GROUPS.map((group) => (
+            <ListWeb.Group key={group.label} label={group.label} count={group.rows.length}>
+              {group.rows.map((row) => (
+                <ListWeb.Item key={row.id} href={`#${row.id}`}>
+                  <ListWeb.Meta>{row.id}</ListWeb.Meta>
+                  <ListWeb.Text primary={row.title} />
+                  <ListWeb.Trailing>
+                    <ListWeb.Meta>{row.date}</ListWeb.Meta>
+                  </ListWeb.Trailing>
+                </ListWeb.Item>
+              ))}
+            </ListWeb.Group>
+          ))}
+        </ListWeb.Root>
+      }
+      native={
+        <ListNative.Root>
+          {GROUPS.map((group) => (
+            <ListNative.Group key={group.label} label={group.label} count={group.rows.length}>
+              {group.rows.map((row) => (
+                <ListNative.Item key={row.id} onPress={() => {}}>
+                  <ListNative.Meta>{row.id}</ListNative.Meta>
+                  <ListNative.Text primary={row.title} />
+                  <ListNative.Trailing>
+                    <ListNative.Meta>{row.date}</ListNative.Meta>
+                  </ListNative.Trailing>
+                </ListNative.Item>
+              ))}
+            </ListNative.Group>
+          ))}
+        </ListNative.Root>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { web, native } = pair(canvasElement);
+    await expect(web.getByRole('list', { name: /Backlog/ })).toBeInTheDocument();
+    await expect(native.getByRole('list', { name: /Backlog/ })).toBeInTheDocument();
+  },
+};

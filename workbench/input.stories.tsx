@@ -137,3 +137,21 @@ export const States: Story = {
     />
   ),
 };
+
+/**
+ * `type="search"` outside an InputGroup is a 28px pill with a magnifier at the
+ * left. The magnifier is decorative; the `aria-label` names the field.
+ */
+export const Search: Story = {
+  render: () => (
+    <LeafPair
+      web={<InputWeb type="search" aria-label="Search" placeholder="Search…" />}
+      native={<InputNative type="search" aria-label="Search" placeholder="Search…" />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { web, native } = pair(canvasElement);
+    await expect(web.getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
+    await expect(native.getByLabelText('Search')).toBeInTheDocument();
+  },
+};

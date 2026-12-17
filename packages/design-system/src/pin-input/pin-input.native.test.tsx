@@ -45,6 +45,6 @@ describe('PinInput (native leaf)', () => {
 
     render(<PinInput length={4} defaultValue="12" />);
 
-    expect(rgb(getComputedStyle(screen.getByText('1')).color)).toEqual(rgb(colors.dark.ink));
+    expect(rgb(getComputedStyle(screen.getByText('1')).color)).toEqual(rgb(colors.dark.inkStrong));
   });
 });

@@ -128,8 +128,8 @@ export const NumberInput = ({
         styles.row,
         { height: controlHeightPx(compact), borderRadius: r.md, borderWidth: bw.hairline },
         {
-          borderColor: isInvalid ? c.danger : c.line,
-          backgroundColor: disabled ? c.surfaceAlt : c.card,
+          borderColor: isInvalid ? c.danger : c.fieldLine,
+          backgroundColor: disabled ? c.surfaceAlt : c.field,
           opacity: disabled ? 0.5 : 1,
         },
         focus.ringStyle,
@@ -177,7 +177,7 @@ export const NumberInput = ({
           compact && styles.inputCompact,
           suppressPlatformFocusRing,
           { fontFamily: body },
-          { color: disabled ? c.muted : c.ink },
+          { color: disabled ? c.muted : c.inkStrong },
         ]}
         {...props}
       />

@@ -44,7 +44,7 @@ describe('Button', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Book a demo' });
-    expect(button).toHaveClass('bg-surface-alt');
+    expect(button).toHaveClass('bg-secondary');
     expect(button).toHaveClass('h-12');
   });
 

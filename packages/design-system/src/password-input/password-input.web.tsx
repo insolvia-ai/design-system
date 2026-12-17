@@ -79,7 +79,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
         className={cn(
           'flex items-center gap-xs',
           controlBox,
-          'rounded-md border-hairline border-line bg-card hover:bg-surface-alt',
+          'rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
           'focus-within:outline-none focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
           isInvalid && 'border-danger',
           disabled && 'bg-surface-alt opacity-50',
@@ -110,7 +110,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           onChange={(event) => setText(event.target.value)}
           className={cn(
             'h-auto min-w-0 flex-1 border-0 bg-transparent p-0 outline-none',
-            'font-body text-ink placeholder:text-muted',
+            'font-body text-ink-strong placeholder:text-muted',
             'disabled:cursor-not-allowed disabled:text-muted',
           )}
           {...props}

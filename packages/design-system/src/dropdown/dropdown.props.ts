@@ -53,7 +53,17 @@ export function useDropdownState(
   );
 }
 
-export interface DropdownItemOwnProps {
+/** The leading-icon slot `Dropdown.Item` and `Dropdown.SubTrigger` share. */
+export interface DropdownIconOwnProps {
+  /**
+   * Drawn in a 16px box before the label, `muted` at rest and `ink` while the
+   * row is highlighted. Decorative: hidden from assistive tech, so the row's
+   * accessible name stays its label. A row without one reserves no space.
+   */
+  icon?: React.ReactNode;
+}
+
+export interface DropdownItemOwnProps extends DropdownIconOwnProps {
   disabled?: boolean | undefined;
   /**
    * Called when the item is chosen. The menu closes afterwards — a menu that

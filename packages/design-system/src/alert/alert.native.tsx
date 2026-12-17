@@ -11,6 +11,7 @@ import {
   AlertContext,
   alertRole,
   DEFAULT_DISMISS_LABEL,
+  alertAccent,
   useAlertContext,
   type AlertIntent,
 } from './alert.props';
@@ -21,6 +22,14 @@ export interface AlertRootProps extends ViewProps {
   dismissLabel?: string | undefined;
   children?: React.ReactNode;
 }
+
+// Knocked-out glyph per intent; the drawn circle is a View, the mark is text.
+const GLYPH: Record<AlertIntent, string> = {
+  info: 'i',
+  success: '\u2713',
+  warning: '!',
+  danger: '!',
+};
 
 const AlertRoot = ({
   intent = 'info',
@@ -37,12 +46,13 @@ const AlertRoot = ({
     () => ({ intent, onDismiss, dismissLabel }),
     [intent, onDismiss, dismissLabel],
   );
-  const stripeColor: Record<AlertIntent, string> = {
-    info: c.primary,
-    success: c.success,
-    warning: c.warning,
-    danger: c.danger,
-  };
+  const accent = c[alertAccent[intent]];
+  const body = useNativeBodyFamily();
+  // Close is a block-level button; everything else is ONE inline Text block.
+  const kids = React.Children.toArray(children);
+  const isClose = (k: React.ReactNode) => React.isValidElement(k) && k.type === AlertClose;
+  const text = kids.filter((k) => !isClose(k));
+  const close = kids.filter(isClose);
 
   return (
     <AlertContext.Provider value={ctx}>
@@ -51,25 +61,42 @@ const AlertRoot = ({
         // unchanged — so both leaves put the SAME live-region role on the
         // same box. See `alertRole` for why it is not always 'alert'.
         role={alertRole(intent)}
-        style={[
-          styles.root,
-          {
-            borderRadius: r.md,
-            // Three sides only: the left edge is the 4dp intent stripe.
-            borderTopWidth: bw.hairline,
-            borderRightWidth: bw.hairline,
-            borderBottomWidth: bw.hairline,
-          },
-          {
-            borderColor: c.line,
-            borderLeftColor: stripeColor[intent],
-            backgroundColor: c.card,
-          },
-          style,
-        ]}
+        style={[styles.root, style]}
         {...props}
       >
-        <View style={styles.body}>{children}</View>
+        {/* No colour-mix on native: the tint and the hairline are layers. */}
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { borderRadius: r.md, backgroundColor: accent, opacity: 0.02 },
+          ]}
+        />
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: r.md,
+              borderWidth: bw.hairline,
+              borderColor: accent,
+              opacity: 0.2,
+            },
+          ]}
+        />
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          // react-native-web maps only this one to the DOM.
+          aria-hidden
+          style={[styles.icon, { backgroundColor: accent }]}
+        >
+          <Text style={[styles.iconGlyph, { color: c.bg }]}>{GLYPH[intent]}</Text>
+        </View>
+        <View style={styles.body}>
+          <Text style={[styles.text, { fontFamily: body, color: c.ink }]}>{text}</Text>
+          {close}
+        </View>
         {onDismiss ? (
           <Pressable
             accessibilityRole="button"
@@ -86,18 +113,15 @@ const AlertRoot = ({
   );
 };
 
+// Nested Text inside Root's single Text block, so title and description flow inline.
 const AlertTitle = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
-  const body = useNativeBodyFamily();
-  return <Text style={[styles.title, { fontFamily: body }, { color: c.ink }]}>{children}</Text>;
+  return <Text style={[styles.title, { color: c.ink }]}>{children} </Text>;
 };
 
 const AlertDescription = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
-  const body = useNativeBodyFamily();
-  return (
-    <Text style={[styles.description, { fontFamily: body }, { color: c.muted }]}>{children}</Text>
-  );
+  return <Text style={{ color: c.ink }}>{children}</Text>;
 };
 
 const AlertClose = ({ children }: { children?: React.ReactNode }) => {
@@ -125,16 +149,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
-    // Matches the web leaf's `border-l-4`.
-    borderLeftWidth: 4,
-    padding: spacing.md,
+    paddingTop: 10,
+    paddingBottom: 10,
+    paddingRight: 16,
+    paddingLeft: 38,
   },
-  body: { flex: 1, flexShrink: 1, gap: spacing.xs },
-  dismiss: { paddingHorizontal: spacing.xs },
+  // Centred on the first 24px line: 10 + 12 - 8 = 14.
+  icon: {
+    position: 'absolute',
+    left: 15,
+    top: 14,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconGlyph: { fontSize: 11, lineHeight: 16, fontWeight: '700', textAlign: 'center' },
+  body: { flex: 1, flexShrink: 1 },
+  text: { fontSize: 15, lineHeight: 24, fontWeight: '400' },
+  title: { fontWeight: '500' },
+  dismiss: { height: 24, justifyContent: 'center', paddingHorizontal: spacing.xs },
   // Sized to the web leaf's `text-sm leading-none` × glyph.
   dismissGlyph: { fontSize: 14, lineHeight: 14 },
-  title: { ...textScale.ui, fontWeight: '600' },
-  description: { ...textScale.ui },
-  close: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
+  close: { alignSelf: 'flex-start', paddingVertical: spacing.xs, marginTop: spacing.xs },
   closeLabel: { ...textScale.ui, fontWeight: '500' },
 });
