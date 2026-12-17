@@ -57,7 +57,7 @@ nothing existing changes unless you pass a new prop.
   filters in a header, hugging its label. It opens the same list, which is
   at least wide enough to read.
 
-See [#39](https://github.com/insolvia-ai/design-system/pull/39).
+See [#40](https://github.com/insolvia-ai/design-system/pull/40).
 
 ## 0.25.0 — minor
 
