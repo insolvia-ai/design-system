@@ -16,7 +16,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { isOutOfRange } from '../lib/date';
 import {
@@ -49,6 +49,7 @@ export const Calendar = ({
 }: CalendarProps) => {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   const state = useCalendarState({
     value,
@@ -123,7 +124,7 @@ export const Calendar = ({
     <View
       style={[
         styles.root,
-        { borderRadius: r.lg },
+        { borderRadius: r.lg, borderWidth: bw.hairline },
         { borderColor: c.line, backgroundColor: c.card },
         style,
       ]}
@@ -247,7 +248,6 @@ const styles = StyleSheet.create({
   root: {
     alignSelf: 'flex-start',
     gap: spacing.sm,
-    borderWidth: 1,
     padding: spacing.md,
   },
   header: {

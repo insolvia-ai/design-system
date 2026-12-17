@@ -32,7 +32,7 @@ const SidebarRoot = React.forwardRef<HTMLDivElement, SidebarRootProps>(
           data-collapsed={ctx.collapsed ? '' : undefined}
           style={{ width: ctx.collapsed ? sidebarWidth.collapsed : sidebarWidth.expanded }}
           className={cn(
-            'flex h-full flex-col gap-sm border-r border-line bg-card py-md transition-[width] motion-reduce:transition-none',
+            'flex h-full flex-col gap-sm border-r-hairline border-line bg-canvas py-md transition-[width] motion-reduce:transition-none',
             className,
           )}
           {...props}
@@ -219,7 +219,7 @@ const SidebarSeparator = React.forwardRef<HTMLDivElement, React.ComponentPropsWi
     <div
       ref={ref}
       role="separator"
-      className={cn('mx-md my-xs h-px bg-line', className)}
+      className={cn('mx-md my-xs h-(--border-width-hairline) bg-line', className)}
       {...props}
     />
   ),

@@ -18,7 +18,7 @@ import { StyleSheet, Text, View, type TextInputProps, type ViewProps } from 'rea
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   FieldContext,
@@ -116,6 +116,7 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
   const { labelId, controlId, describedBy, invalid } = useFieldContext('Control');
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
 
   // React Native has no `:focus` selector, so the focused state is held in a
@@ -181,7 +182,7 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
     },
     style: [
       styles.control,
-      { borderRadius: r.md },
+      { borderRadius: r.md, borderWidth: bw.hairline },
       {
         borderColor: invalid ? c.danger : c.line,
         backgroundColor: readOnly ? c.surfaceAlt : c.card,
@@ -242,7 +243,6 @@ const styles = StyleSheet.create({
   control: {
     height: 40,
     width: '100%',
-    borderWidth: 1,
     paddingHorizontal: spacing.sm,
     fontSize: 14,
   },

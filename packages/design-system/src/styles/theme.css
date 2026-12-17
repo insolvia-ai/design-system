@@ -21,30 +21,39 @@
 @theme {
 
   /* Typography. Apps can override these to apply their own brand. */
-  --font-heading: ui-sans-serif, system-ui, sans-serif;
-  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Semantic colors — the light-mode default mapping. */
-  --color-bg: #fcfcfc;
-  --color-card: #f9f9f9;
-  --color-surface-alt: #f0f0f0;
-  --color-ink: #202020;
-  --color-brand: #202020;
-  --color-primary: #202020;
-  --color-primary-text: #fcfcfc;
-  --color-accent: #202020;
-  --color-muted: #646464;
-  --color-line: #cecece;
-  --color-success: #2e7d5b;
-  --color-warning: #b8863b;
-  --color-danger: #b3352e;
+  --color-canvas: #efeff0;
+  --color-bg: #f9f9fa;
+  --color-card: #ffffff;
+  --color-popover: #ffffff;
+  --color-popover-line: #dcdce0;
+  --color-popover-hover: #f0f0f2;
+  --color-surface-alt: #ebebed;
+  --color-ink: #23252a;
+  --color-brand: #23252a;
+  --color-primary: #5662c1;
+  --color-primary-text: #ffffff;
+  --color-primary-ink: #5662c1;
+  --color-accent: #5e6ad2;
+  --color-muted: #676b71;
+  --color-line: #e2e2e2;
+  --color-success: #327754;
+  --color-warning: #7d6827;
+  --color-danger: #b74343;
   --color-danger-text: #ffffff;
   --color-overlay-ink: #ffffff;
   --color-overlay-muted: rgb(255 255 255 / 0.702);
   --color-overlay-scrim: #000000;
   --color-overlay-hover: rgb(255 255 255 / 0.2);
   --color-overlay-active: rgb(255 255 255 / 0.302);
+
+  /* Alias roles. Each follows another role until a theme overrides it. */
+  --color-tooltip: var(--color-popover);
+  --color-tooltip-text: var(--color-ink);
 
   /* Derived states. Overriding the base semantic moves these too. */
   --color-primary-hover: color-mix(in srgb, var(--color-primary) 88%, black 12%);
@@ -128,16 +137,21 @@
 
   /* Corner radii. */
   --radius-none: 0px;
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-pill: 9999px;
+
+  /* Border widths. `border-hairline`, `border-t-hairline`, … read these. */
+  --border-width-hairline: 0.5px;
 
   /* Elevation. */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-popover: 0 3px 8px rgb(0 0 0 / 0.13), 0 2px 5px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13);
+  --shadow-popover-nested: 0 3px 8px rgb(0 0 0 / 0.13), 0 2px 5px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13), 0 4px 40px rgb(0 0 0 / 0.1);
 
   /* Motion. Each key names its own custom property, because the namespace
    * that turns it into a real utility is not derivable from the token name:
@@ -152,25 +166,33 @@
 }
 
 [data-theme='dark'] {
-  --color-bg: #111111;
-  --color-card: #191919;
-  --color-surface-alt: #222222;
-  --color-ink: #eeeeee;
-  --color-brand: #eeeeee;
-  --color-primary: #eeeeee;
-  --color-primary-text: #111111;
-  --color-accent: #eeeeee;
-  --color-muted: #b4b4b4;
-  --color-line: #484848;
-  --color-success: #39b17e;
-  --color-warning: #d2a857;
-  --color-danger: #e27f79;
-  --color-danger-text: #111111;
+  --color-canvas: #09090a;
+  --color-bg: #121213;
+  --color-card: #161617;
+  --color-popover: #212122;
+  --color-popover-line: #3c3d40;
+  --color-popover-hover: #2c2d30;
+  --color-surface-alt: #232325;
+  --color-ink: #e3e4e6;
+  --color-brand: #ffffff;
+  --color-primary: #5e6ad2;
+  --color-primary-text: #ffffff;
+  --color-primary-ink: #7983d9;
+  --color-accent: #5e6ad2;
+  --color-muted: #959597;
+  --color-line: #232426;
+  --color-success: #4cb782;
+  --color-warning: #f2c94c;
+  --color-danger: #eb5757;
+  --color-danger-text: #121213;
   --color-overlay-ink: #ffffff;
   --color-overlay-muted: rgb(255 255 255 / 0.702);
   --color-overlay-scrim: #000000;
   --color-overlay-hover: rgb(255 255 255 / 0.2);
   --color-overlay-active: rgb(255 255 255 / 0.302);
+
+  --color-tooltip: var(--color-popover);
+  --color-tooltip-text: var(--color-ink);
 
   --color-primary-hover: color-mix(in srgb, var(--color-primary) 88%, white 12%);
   --color-primary-active: color-mix(in srgb, var(--color-primary) 84%, black 16%);
@@ -202,6 +224,9 @@
   --color-neutral-a11: rgb(255 255 255 / 0.6863);
   --color-neutral-a12: rgb(255 255 255 / 0.9294);
 }
+
+/* Density: `compact:` applies unless an ancestor sets [data-density='comfortable']. */
+@custom-variant compact (&:not(:where([data-density='comfortable'], [data-density='comfortable'] *)));
 
 @media (pointer: coarse) {
   input,

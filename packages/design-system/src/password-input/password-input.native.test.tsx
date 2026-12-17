@@ -76,12 +76,12 @@ describe('PasswordInput (native leaf)', () => {
     render(<PasswordInput aria-label="Password" />);
 
     const toggle = screen.getByRole('button', { name: 'Show password' });
-    expect(getComputedStyle(toggle).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(toggle).outlineWidth).not.toBe('1px');
 
     act(() => toggle.focus());
 
     const style = getComputedStyle(toggle);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(style.outlineOffset).toBe('2px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });
@@ -98,12 +98,12 @@ describe('PasswordInput (native leaf)', () => {
     const toggle = screen.getByRole('button', { name: 'Show password' });
 
     act(() => toggle.focus());
-    expect(getComputedStyle(toggle).outlineWidth).toBe('2px');
-    expect(getComputedStyle(box).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(toggle).outlineWidth).toBe('1px');
+    expect(getComputedStyle(box).outlineWidth).not.toBe('1px');
 
     act(() => input.focus());
-    expect(getComputedStyle(box).outlineWidth).toBe('2px');
-    expect(getComputedStyle(toggle).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(box).outlineWidth).toBe('1px');
+    expect(getComputedStyle(toggle).outlineWidth).not.toBe('1px');
   });
 
   it('resolves the box border from the active scheme too', () => {

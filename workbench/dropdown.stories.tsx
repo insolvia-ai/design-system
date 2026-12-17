@@ -5,6 +5,8 @@ import { expect, fn, userEvent } from 'storybook/test';
 import { Dropdown as DropdownWeb } from '@design-system/dropdown/dropdown.web.tsx';
 import { Dropdown as DropdownNative } from '@design-system/dropdown/dropdown.native.tsx';
 
+import { ThemeProvider } from '@design-system/lib/theme';
+
 import { LeafPair, pair } from './leaf-pair.tsx';
 
 type DropdownArgs = {
@@ -26,7 +28,7 @@ type DropdownArgs = {
  *
  * The native leaf has no focus to rove and no arrow keys to rove with, so it
  * is driven by press. Both leaves agree on the roles (`menu`, `menuitem`,
- * `separator`), on the 44px item height, and on a disabled item staying
+ * `separator`), on the item height (32px compact by default, 44px comfortable), and on a disabled item staying
  * present rather than disappearing — `aria-disabled`, not removal, so its
  * existence is still discoverable.
  */
@@ -247,6 +249,94 @@ export const SubMenus: Story = {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
       await userEvent.click(native.getByRole('menuitem', { name: 'Move to' }));
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
+      await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+      await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+    });
+  },
+};
+
+/**
+ * The roomier opt-out: `data-density="comfortable"` on web,
+ * `ThemeProvider density: 'comfortable'` on native — 44px rows for a
+ * touch-first surface — with a solid 1px stroke (`--border-width-hairline` /
+ * `borderWidths.hairline`). The default is compact with 0.5px hairlines, which
+ * every other story here shows. Shortcut hints on the rows. Ends with both
+ * sub-menus open so the capture and the a11y pass see the nested surface.
+ */
+export const Comfortable: Story = {
+  render: (args) => (
+    <LeafPair
+      note="Comfortable density and a 1px stroke, set through the theme seams on each platform. The default is compact with 0.5px hairlines. Shortcut hints are display only."
+      web={
+        <div
+          data-density="comfortable"
+          style={{ '--border-width-hairline': '1px' } as React.CSSProperties}
+        >
+          <DropdownWeb.Root>
+            <DropdownWeb.Trigger>{args.trigger}</DropdownWeb.Trigger>
+            <DropdownWeb.Content>
+              <DropdownWeb.Item shortcut="⌘R" onSelect={() => args.onSelect('Rename')}>
+                Rename
+              </DropdownWeb.Item>
+              <DropdownWeb.Sub>
+                <DropdownWeb.SubTrigger>Move to</DropdownWeb.SubTrigger>
+                <DropdownWeb.SubContent>
+                  <DropdownWeb.Item onSelect={() => args.onSelect('Drydock')}>
+                    Drydock
+                  </DropdownWeb.Item>
+                  <DropdownWeb.Item onSelect={() => args.onSelect('Orbit')}>Orbit</DropdownWeb.Item>
+                </DropdownWeb.SubContent>
+              </DropdownWeb.Sub>
+              <DropdownWeb.Divider />
+              <DropdownWeb.Item shortcut="⌘D" onSelect={() => args.onSelect('Duplicate')}>
+                Duplicate
+              </DropdownWeb.Item>
+            </DropdownWeb.Content>
+          </DropdownWeb.Root>
+        </div>
+      }
+      native={
+        <ThemeProvider theme={{ density: 'comfortable', borderWidths: { hairline: 1 } }}>
+          <DropdownNative.Root>
+            <DropdownNative.Trigger>{args.trigger}</DropdownNative.Trigger>
+            <DropdownNative.Content>
+              <DropdownNative.Item shortcut="⌘R" onSelect={() => args.onSelect('Rename')}>
+                Rename
+              </DropdownNative.Item>
+              <DropdownNative.Sub>
+                <DropdownNative.SubTrigger>Move to</DropdownNative.SubTrigger>
+                <DropdownNative.SubContent>
+                  <DropdownNative.Item onSelect={() => args.onSelect('Drydock')}>
+                    Drydock
+                  </DropdownNative.Item>
+                  <DropdownNative.Item onSelect={() => args.onSelect('Orbit')}>
+                    Orbit
+                  </DropdownNative.Item>
+                </DropdownNative.SubContent>
+              </DropdownNative.Sub>
+              <DropdownNative.Divider />
+              <DropdownNative.Item shortcut="⌘D" onSelect={() => args.onSelect('Duplicate')}>
+                Duplicate
+              </DropdownNative.Item>
+            </DropdownNative.Content>
+          </DropdownNative.Root>
+        </ThemeProvider>
+      }
+    />
+  ),
+  play: async ({ canvasElement, args, step }) => {
+    const { web, native } = pair(canvasElement);
+
+    await step('the shortcut hint stays out of the accessible name', async () => {
+      await userEvent.click(native.getByRole('button', { name: args.trigger }));
+      await expect(native.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+      await userEvent.click(native.getByRole('menuitem', { name: 'Move to' }));
+      await userEvent.click(web.getByRole('button', { name: args.trigger }));
+      await expect(web.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+    });
+
+    await step('leave both sub-menus open for the capture and the a11y pass', async () => {
       await userEvent.keyboard('{ArrowDown}{ArrowRight}');
       await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
       await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();

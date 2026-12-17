@@ -25,7 +25,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeBorderWidths, useNativeColors, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   PopoverContext,
@@ -105,6 +105,7 @@ const PopoverContent = ({ label, style, children, ...props }: PopoverContentProp
   const { open, contentId, titleId } = usePopoverContext('Content');
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   if (!open) return null;
 
   let hasTitle = false;
@@ -143,8 +144,8 @@ const PopoverContent = ({ label, style, children, ...props }: PopoverContentProp
         {...webAria}
         style={[
           styles.content,
-          { borderRadius: r.lg },
-          { borderColor: c.line, backgroundColor: c.card },
+          { borderRadius: r.lg, borderWidth: bw.hairline },
+          { borderColor: c.popoverLine, backgroundColor: c.popover },
           style,
         ]}
         {...props}
@@ -211,7 +212,6 @@ const styles = StyleSheet.create({
     // Of the anchor, so the panel wraps at 320 and never exceeds it.
     maxWidth: '100%',
     gap: spacing.sm,
-    borderWidth: 1,
     padding: spacing.md,
     // The web leaf's `shadow-lg`, in the shape React Native takes — the same
     // numbers card.native.tsx already uses for its `raised` elevation, so the

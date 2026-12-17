@@ -20,7 +20,7 @@ import { Pressable, StyleSheet, View, type PressableProps, type ViewProps } from
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import {
   RadioGroupItemContext,
   RadioGroupRootContext,
@@ -73,6 +73,7 @@ const RadioGroupItem = ({
   const root = useRadioGroupRootContext('Item');
   const itemState = useRadioGroupItemState(value, root.value, root.disabled, itemDisabled ?? false);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
 
   return (
     <RadioGroupItemContext.Provider value={itemState}>
@@ -87,6 +88,7 @@ const RadioGroupItem = ({
         style={(state) => [
           styles.item,
           {
+            borderWidth: bw.hairline,
             borderColor: itemState.checked ? c.primary : c.line,
             backgroundColor: c.card,
             opacity: itemState.disabled ? 0.5 : state.pressed ? 0.9 : 1,
@@ -120,7 +122,6 @@ const styles = StyleSheet.create({
     height: 20,
     width: 20,
     borderRadius: radii.pill,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -7,16 +7,21 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import type { NavBarLinkOwnProps } from './nav-bar.props';
 
 const NavBarRoot = ({ style, ...props }: ViewProps) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <View
       accessibilityRole="header"
-      style={[styles.root, { borderBottomColor: c.line, backgroundColor: c.bg }, style]}
+      style={[
+        styles.root,
+        { borderBottomWidth: bw.hairline, borderBottomColor: c.line, backgroundColor: c.bg },
+        style,
+      ]}
       {...props}
     />
   );
@@ -76,7 +81,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.lg,
-    borderBottomWidth: 1,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },

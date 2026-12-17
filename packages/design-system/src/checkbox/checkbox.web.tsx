@@ -78,7 +78,7 @@ const CheckboxRoot = React.forwardRef<HTMLButtonElement, CheckboxRootProps>(
             if (!event.defaultPrevented) state.toggle();
           }}
           className={cn(
-            'flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-line bg-card',
+            'flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border-hairline border-line bg-card',
             'aria-checked:border-primary aria-checked:bg-primary',
             'aria-[checked=mixed]:border-primary aria-[checked=mixed]:bg-primary',
             focusRing,

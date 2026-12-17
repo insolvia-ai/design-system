@@ -42,7 +42,7 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { useNativeBodyFamily } from '../lib/native-typography';
 // Explicit `.native`, mirroring the `.web` imports in the sibling leaf.
 import { Calendar } from '../calendar/calendar.native';
@@ -103,6 +103,7 @@ export const DateInput = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   // TWO RINGS, NOT ONE. The text field and the picker button are two
   // independently focusable controls — under react-native-web both are tab
@@ -303,7 +304,7 @@ export const DateInput = ({
         }}
         style={[
           styles.control,
-          { borderRadius: r.md },
+          { borderRadius: r.md, borderWidth: bw.hairline },
           {
             borderColor: invalid ? c.danger : c.line,
             backgroundColor: disabled ? c.surfaceAlt : c.card,
@@ -360,7 +361,6 @@ const styles = StyleSheet.create({
     height: CONTROL_HEIGHT,
     paddingLeft: spacing.sm,
     paddingRight: CONTROL_HEIGHT,
-    borderWidth: 1,
     fontSize: 14,
   },
   button: {

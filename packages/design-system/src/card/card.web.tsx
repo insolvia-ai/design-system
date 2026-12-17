@@ -20,7 +20,7 @@ const CardRoot = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        'flex flex-col gap-sm rounded-lg border border-line bg-card p-lg text-ink',
+        'flex flex-col gap-sm rounded-lg border-hairline border-line bg-card p-lg text-ink',
         elevationStyles[elevation],
         className,
       )}

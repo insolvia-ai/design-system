@@ -23,7 +23,12 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DropdownContext,
@@ -89,6 +94,8 @@ const DropdownContent = ({ style, children, ...props }: DropdownContentProps) =>
   const { open, menuId, triggerId } = useDropdownContext('Content');
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   if (!open) return null;
 
   // RN's `Role` union carries 'menu' and 'menuitem'; `aria-labelledby` on a
@@ -103,8 +110,9 @@ const DropdownContent = ({ style, children, ...props }: DropdownContentProps) =>
       {...webAria}
       style={[
         styles.content,
-        { borderRadius: r.md },
-        { borderColor: c.line, backgroundColor: c.card },
+        compact && styles.contentCompact,
+        { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
+        { borderColor: c.popoverLine, backgroundColor: c.popover },
         style,
       ]}
       {...props}
@@ -118,10 +126,33 @@ export interface DropdownItemProps extends DropdownItemOwnProps {
   children?: React.ReactNode;
 }
 
-const DropdownItem = ({ disabled = false, onSelect, children }: DropdownItemProps) => {
+/**
+ * The row surface every item shares: a highlight on hover (a pointer, or
+ * react-native-web in a browser) as well as on press, and the compact
+ * density's 32dp inset row with its own rounded highlight — the web leaf's
+ * `compact:` classes.
+ */
+function useItemSurface(disabled: boolean) {
+  const c = useNativeColors();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const [hovered, setHovered] = React.useState(false);
+  return {
+    compact,
+    hoverProps: { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) },
+    style: ({ pressed }: { pressed: boolean }) => [
+      styles.item,
+      compact && [styles.itemCompact, { borderRadius: r.md }],
+      (pressed || hovered) && !disabled ? { backgroundColor: c.popoverHover } : null,
+    ],
+  };
+}
+
+const DropdownItem = ({ disabled = false, onSelect, shortcut, children }: DropdownItemProps) => {
   const { setOpen } = useDropdownContext('Item');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const surface = useItemSurface(disabled);
   return (
     <Pressable
       role="menuitem"
@@ -134,14 +165,24 @@ const DropdownItem = ({ disabled = false, onSelect, children }: DropdownItemProp
         onSelect?.();
         setOpen(false);
       }}
-      style={({ pressed }) => [
-        styles.item,
-        pressed && !disabled ? { backgroundColor: c.surfaceAlt } : null,
-      ]}
+      {...surface.hoverProps}
+      style={surface.style}
     >
-      <Text style={[styles.itemLabel, { fontFamily: body }, { color: disabled ? c.muted : c.ink }]}>
+      <Text
+        style={[
+          styles.itemLabel,
+          surface.compact && styles.itemLabelCompact,
+          { fontFamily: body },
+          { color: disabled ? c.muted : c.ink },
+        ]}
+      >
         {children}
       </Text>
+      {shortcut !== undefined && (
+        <Text aria-hidden style={[styles.shortcut, { fontFamily: body }, { color: c.muted }]}>
+          {shortcut}
+        </Text>
+      )}
     </Pressable>
   );
 };
@@ -163,7 +204,13 @@ const DropdownLabel = ({ children }: { children?: React.ReactNode }) => {
 
 const DropdownDivider = () => {
   const c = useNativeColors();
-  return <View role="separator" style={[styles.divider, { backgroundColor: c.line }]} />;
+  const bw = useNativeBorderWidths();
+  return (
+    <View
+      role="separator"
+      style={[styles.divider, { height: bw.hairline, backgroundColor: c.popoverLine }]}
+    />
+  );
 };
 
 // ---------------------------------------------------------------------------
@@ -192,6 +239,7 @@ const DropdownSubTrigger = ({ children }: DropdownSubTriggerProps) => {
   const { open, setOpen, subMenuId, subTriggerId } = useDropdownSubContext('SubTrigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const surface = useItemSurface(false);
 
   const webAria = {
     'aria-haspopup': 'menu',
@@ -209,13 +257,19 @@ const DropdownSubTrigger = ({ children }: DropdownSubTriggerProps) => {
       aria-expanded={open}
       {...webAria}
       onPress={() => setOpen(!open)}
-      style={({ pressed }) => [
-        styles.item,
-        styles.subTrigger,
-        pressed ? { backgroundColor: c.surfaceAlt } : null,
-      ]}
+      {...surface.hoverProps}
+      style={(state) => [surface.style(state), styles.subTrigger]}
     >
-      <Text style={[styles.itemLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
+      <Text
+        style={[
+          styles.itemLabel,
+          surface.compact && styles.itemLabelCompact,
+          { fontFamily: body },
+          { color: c.ink },
+        ]}
+      >
+        {children}
+      </Text>
       {/* A glyph in a fixed box — the body family carve-out. Points down when
           the rows are unfolded beneath, which is where they go here; the web
           leaf's points right, to where its flyout goes. */}
@@ -233,6 +287,7 @@ export interface DropdownSubContentProps extends ViewProps {
 const DropdownSubContent = ({ style, children, ...props }: DropdownSubContentProps) => {
   const { open, subMenuId, subTriggerId } = useDropdownSubContext('SubContent');
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   if (!open) return null;
 
   const webAria = { 'aria-labelledby': subTriggerId } as object;
@@ -242,7 +297,11 @@ const DropdownSubContent = ({ style, children, ...props }: DropdownSubContentPro
       nativeID={subMenuId}
       role="menu"
       {...webAria}
-      style={[styles.subContent, { borderColor: c.line }, style]}
+      style={[
+        styles.subContent,
+        { borderLeftWidth: bw.hairline, borderColor: c.popoverLine },
+        style,
+      ]}
       {...props}
     >
       {children}
@@ -274,24 +333,35 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     zIndex: 20,
     minWidth: 192,
-    borderWidth: 1,
     paddingVertical: spacing.xs,
   },
+  contentCompact: { padding: spacing.xs },
   item: {
     // Matches the web leaf's `min-h-[44px]` — the WCAG 2.5.5 target-size floor
     // Select's option rows already hold.
     minHeight: 44,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  itemLabel: { ...textScale.sm },
+  // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
+  itemCompact: { minHeight: 32, paddingVertical: 0 },
+  itemLabel: { ...textScale.sm, flexShrink: 1 },
+  itemLabelCompact: { fontSize: 13, lineHeight: 18 },
+  shortcut: {
+    marginLeft: 'auto',
+    paddingLeft: spacing.md,
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '500',
+  },
   label: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   labelText: { ...textScale.xs, fontWeight: '600' },
-  divider: { height: 1, marginVertical: spacing.xs },
+  divider: { marginVertical: spacing.xs },
   subTrigger: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   subGlyph: { ...textScale.sm, marginLeft: spacing.sm },
   // Unfolded beneath the trigger and set in from the left by a rule, so the
   // rows read as belonging to the trigger above rather than to the menu.
-  subContent: { marginLeft: spacing.sm, borderLeftWidth: 1 },
+  subContent: { marginLeft: spacing.sm },
 });

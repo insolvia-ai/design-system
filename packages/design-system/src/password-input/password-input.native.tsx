@@ -49,7 +49,7 @@ import { spacing } from '@insolvia-ai/tokens';
 import { FieldContext } from '../field/field.props';
 import { CONTROL_HEIGHT_PX, useInputState } from '../input/input.props';
 import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_AUTO_COMPLETE,
@@ -96,6 +96,7 @@ export const PasswordInput = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const toggleFocus = useNativeFocusRing();
@@ -132,7 +133,7 @@ export const PasswordInput = ({
     <View
       style={[
         styles.root,
-        { height: CONTROL_HEIGHT_PX, borderRadius: r.md },
+        { height: CONTROL_HEIGHT_PX, borderRadius: r.md, borderWidth: bw.hairline },
         {
           // No `opacity` dimming here — mirrors `input.native.tsx`, which
           // dims disabled text to `muted` and swaps the fill to `surfaceAlt`
@@ -218,7 +219,6 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'stretch',
-    borderWidth: 1,
     paddingHorizontal: spacing.sm,
     gap: spacing.xs,
   },

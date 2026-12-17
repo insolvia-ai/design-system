@@ -7,6 +7,7 @@ import { Button as ButtonWeb } from '@design-system/button/button.web.tsx';
 import { Button as ButtonNative } from '@design-system/button/button.native.tsx';
 import type { ButtonIntent, ButtonSize } from '@design-system/button/button.props.ts';
 
+import { ThemeProvider } from '@design-system/lib/theme';
 import { LeafPair, pair } from './leaf-pair.tsx';
 
 // The four intents that EXIST — `danger` joined them once tokens 0.5.0 shipped
@@ -153,7 +154,7 @@ export const Intents: Story = {
 export const Sizes: Story = {
   render: () => (
     <LeafPair
-      note="`sm` is 32dp — below the 44dp WCAG 2.5.5 target-size floor, and a deliberate opt-in for dense chrome. `md` and `lg` clear it."
+      note="`sm` is 28dp at the default compact density — below the 44dp WCAG 2.5.5 target-size floor, above the 24px 2.5.8 floor, and a deliberate opt-in for dense chrome. `md` and `lg` clear 44."
       web={
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {SIZES.map((size) => (
@@ -171,6 +172,42 @@ export const Sizes: Story = {
             </ButtonNative>
           ))}
         </View>
+      }
+    />
+  ),
+};
+
+/**
+ * The roomier opt-out: `data-density="comfortable"` on web,
+ * `ThemeProvider density: 'comfortable'` on native, takes `sm` back to 32dp
+ * with a 14px label. The default (compact) `sm` is 28dp — see `Sizes`.
+ */
+export const Comfortable: Story = {
+  render: () => (
+    <LeafPair
+      note="Comfortable density: `sm` is 32dp; `md` and `lg` do not move."
+      web={
+        <div
+          data-density="comfortable"
+          style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}
+        >
+          {SIZES.map((size) => (
+            <ButtonWeb key={size} size={size} intent="secondary">
+              {size}
+            </ButtonWeb>
+          ))}
+        </div>
+      }
+      native={
+        <ThemeProvider theme={{ density: 'comfortable' }}>
+          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+            {SIZES.map((size) => (
+              <ButtonNative key={size} size={size} intent="secondary">
+                {size}
+              </ButtonNative>
+            ))}
+          </View>
+        </ThemeProvider>
       }
     />
   ),

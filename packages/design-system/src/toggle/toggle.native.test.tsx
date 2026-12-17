@@ -103,12 +103,12 @@ describe('Toggle (native leaf)', () => {
     render(<Toggle>Bold</Toggle>);
 
     const toggle = screen.getByRole('button', { name: 'Bold' });
-    expect(getComputedStyle(toggle).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(toggle).outlineWidth).not.toBe('1px');
 
     act(() => toggle.focus());
 
     const style = getComputedStyle(toggle);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(style.outlineOffset).toBe('2px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });

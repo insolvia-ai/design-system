@@ -48,10 +48,10 @@ export const useDrawerState = useDialogState;
  * means a fraction of the viewport.
  */
 export const sideStyles: Record<DrawerSide, string> = {
-  left: 'inset-y-0 left-0 h-full w-full max-w-xs border-r',
-  right: 'inset-y-0 right-0 h-full w-full max-w-xs border-l',
-  top: 'inset-x-0 top-0 w-full max-h-[80vh] border-b',
-  bottom: 'inset-x-0 bottom-0 w-full max-h-[80vh] border-t',
+  left: 'inset-y-0 left-0 h-full w-full max-w-xs border-r-hairline',
+  right: 'inset-y-0 right-0 h-full w-full max-w-xs border-l-hairline',
+  top: 'inset-x-0 top-0 w-full max-h-[80vh] border-b-hairline',
+  bottom: 'inset-x-0 bottom-0 w-full max-h-[80vh] border-t-hairline',
 };
 
 /** True for the edges that make a tall panel rather than a wide one. */

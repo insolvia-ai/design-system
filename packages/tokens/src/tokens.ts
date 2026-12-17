@@ -36,46 +36,61 @@ export type ColorSchemeName = 'light' | 'dark';
  * does.
  */
 export interface ColorScheme {
-  /** App background "paper". */
+  /** The ground BEHIND the app frame — side navigation, the gutter around an inset panel. One step darker than [bg] in both schemes. */
+  readonly canvas: string;
+
+  /** App background. */
   readonly bg: string;
 
   /** Raised surface behind cards, sheets, and dialogs. */
   readonly card: string;
 
+  /** Floating surface behind menus, listboxes, popovers, hover cards and tooltips. Dark: one step above [card] so a menu lifts off the page; light: white like [card], raised by [popoverLine] and `shadow-popover` instead. */
+  readonly popover: string;
+
+  /** Border and divider colour on [popover]. */
+  readonly popoverLine: string;
+
+  /** The highlighted row on [popover] — a hovered or keyboard-active menu item or option. [ink] is 10.8:1 on it (dark) and 13.5:1 (light); [muted] 4.61:1 and 4.71:1. */
+  readonly popoverHover: string;
+
   /** Inset/alternate surface — table stripes, wells, code blocks. */
   readonly surfaceAlt: string;
 
-  /** Body text on [bg]. */
+  /** Body text on [bg]. 14.7:1 dark, 14.6:1 light. */
   readonly ink: string;
 
   /** The brand ink used by headers and the wordmark. */
   readonly brand: string;
 
-  /** Primary action color (filled CTAs, focus, selection). */
+  /** Primary action colour — filled CTAs and selection. A FILL: [primaryText] on it is 4.70:1 dark and 5.37:1 light. As text, use [primaryInk]; the dark fill scores 3.98:1 on [bg]. */
   readonly primary: string;
 
   /** Text/icon color that sits on top of [primary]. */
   readonly primaryText: string;
 
-  /** Warm brass accent (highlights, focus, key CTAs). */
+  /** Primary as TEXT or a glyph — links, the primary text tone, an active nav label. Its own role because no dark indigo can be both a fill under white text (needs ≤0.18 luminance) and text on dark surfaces (needs ≥0.25): dark lifts to 4.53:1 on surfaceAlt, light is the same value as [primary]. */
+  readonly primaryInk: string;
+
+  /** Focus ring and highlights. A ring is a non-text indicator (3:1): 3.98:1 on dark [bg], 4.47:1 on light. */
   readonly accent: string;
 
-  /** De-emphasized text (captions, metadata). */
+  /** De-emphasized text (captions, metadata). 6.26:1 dark, 4.80:1 light on [bg]; 4.50:1 on light [surfaceAlt], the floor that set it. */
   readonly muted: string;
 
   /** Thin divider/border color. */
   readonly line: string;
 
-  /** Success/confirmed state. The dark scheme lifts to a brighter green: the light value scored 3.5:1 on the dark canvas, below the 4.5:1 WCAG AA floor for body text. */
+  /** Success/confirmed state. Clears 4.5:1 on bg, card and surfaceAlt in both schemes. */
   readonly success: string;
 
-  /** Warning/attention state. */
+  /** Warning/attention state. Clears 4.5:1 on bg, card and surfaceAlt in both schemes. */
   readonly warning: string;
 
-  /** Error/destructive state. The dark scheme lifts to a brighter red: the light value scored 2.9:1 on the dark canvas, below the 4.5:1 WCAG AA floor for body text — and Field.Error renders in it. */
+  /** Error/destructive state. Clears 4.5:1 on bg, card and surfaceAlt in both schemes (4.51:1 on dark surfaceAlt is the tightest). */
   readonly danger: string;
 
-  /** Text/icon color that sits on top of [danger]. Measured against this file's own values: 6.1:1 light (white on #B3352E) and 6.2:1 dark (#071B31 on #E27F79), both clear of the 4.5:1 WCAG AA floor for body text, so a destructive button may carry a LABEL and not only a glyph. The values are [primaryText]'s, which is what IconButton's danger glyph already rode on — this role exists so that stays true by definition rather than by coincidence, and so a brand can move the foreground on its danger fill without dragging its primary fill's along. Note the row this replaces: a hard-coded white fails at 2.8:1 on the dark scheme's lifted red, which is why the foreground has to flip with the scheme. */
+  /** Text/icon color that sits on top of [danger]: 5.39:1 light (white on red), 5.38:1 dark (night1 on redBright). The foreground flips with the scheme because white on the lifted dark red fails. */
   readonly dangerText: string;
 
   /** Primary text/icon color for controls drawn OVER media — a player transport, a delete affordance on a frame, a filmstrip arrow. 21:1 on [overlayScrim], and 17.4:1 with that scrim at 80% over mid-grey media. Same value in both schemes; see the note above. */
@@ -92,6 +107,12 @@ export interface ColorScheme {
 
   /** Pressed fill for a control over media — one step up from [overlayHover], and alpha for the same reason. Same value in both schemes. */
   readonly overlayActive: string;
+
+  /** Tooltip fill. Follows [popover]: a tooltip is a small floating surface, not an inversion, so a dark UI gets a dark tooltip. */
+  readonly tooltip: string;
+
+  /** Tooltip text on [tooltip]. Follows [ink] — 12.7:1 dark, 15.3:1 light. Keep the pair at 4.5:1 or better when overriding either. */
+  readonly tooltipText: string;
 
   /** Hovered [primary]. */
   readonly primaryHover: string;
@@ -185,29 +206,36 @@ export type SemanticColorName = keyof ColorScheme;
 export const colors = {
   /** The light-mode mapping of palette onto semantics and ramp steps. */
   light: {
-    bg: '#FCFCFC',
-    card: '#F9F9F9',
-    surfaceAlt: '#F0F0F0',
-    ink: '#202020',
-    brand: '#202020',
-    primary: '#202020',
-    primaryText: '#FCFCFC',
-    accent: '#202020',
-    muted: '#646464',
-    line: '#CECECE',
-    success: '#2E7D5B',
-    warning: '#B8863B',
-    danger: '#B3352E',
+    canvas: '#EFEFF0',
+    bg: '#F9F9FA',
+    card: '#FFFFFF',
+    popover: '#FFFFFF',
+    popoverLine: '#DCDCE0',
+    popoverHover: '#F0F0F2',
+    surfaceAlt: '#EBEBED',
+    ink: '#23252A',
+    brand: '#23252A',
+    primary: '#5662C1',
+    primaryText: '#FFFFFF',
+    primaryInk: '#5662C1',
+    accent: '#5E6AD2',
+    muted: '#676B71',
+    line: '#E2E2E2',
+    success: '#327754',
+    warning: '#7D6827',
+    danger: '#B74343',
     dangerText: '#FFFFFF',
     overlayInk: '#FFFFFF',
     overlayMuted: '#FFFFFFB3',
     overlayScrim: '#000000',
     overlayHover: '#FFFFFF33',
     overlayActive: '#FFFFFF4D',
-    primaryHover: '#1C1C1C',
-    primaryActive: '#1A1A1A',
-    accentHover: '#1C1C1C',
-    dangerHover: '#9E2F28',
+    tooltip: '#FFFFFF',
+    tooltipText: '#23252A',
+    primaryHover: '#4C56AA',
+    primaryActive: '#454E9A',
+    accentHover: '#535DB9',
+    dangerHover: '#A13B3B',
     neutral1: '#FCFCFC',
     neutral2: '#F9F9F9',
     neutral3: '#F0F0F0',
@@ -236,29 +264,36 @@ export const colors = {
 
   /** The dark-mode mapping of palette onto semantics and ramp steps. */
   dark: {
-    bg: '#111111',
-    card: '#191919',
-    surfaceAlt: '#222222',
-    ink: '#EEEEEE',
-    brand: '#EEEEEE',
-    primary: '#EEEEEE',
-    primaryText: '#111111',
-    accent: '#EEEEEE',
-    muted: '#B4B4B4',
-    line: '#484848',
-    success: '#39B17E',
-    warning: '#D2A857',
-    danger: '#E27F79',
-    dangerText: '#111111',
+    canvas: '#09090A',
+    bg: '#121213',
+    card: '#161617',
+    popover: '#212122',
+    popoverLine: '#3C3D40',
+    popoverHover: '#2C2D30',
+    surfaceAlt: '#232325',
+    ink: '#E3E4E6',
+    brand: '#FFFFFF',
+    primary: '#5E6AD2',
+    primaryText: '#FFFFFF',
+    primaryInk: '#7983D9',
+    accent: '#5E6AD2',
+    muted: '#959597',
+    line: '#232426',
+    success: '#4CB782',
+    warning: '#F2C94C',
+    danger: '#EB5757',
+    dangerText: '#121213',
     overlayInk: '#FFFFFF',
     overlayMuted: '#FFFFFFB3',
     overlayScrim: '#000000',
     overlayHover: '#FFFFFF33',
     overlayActive: '#FFFFFF4D',
-    primaryHover: '#F0F0F0',
-    primaryActive: '#C8C8C8',
-    accentHover: '#F0F0F0',
-    dangerHover: '#E58E89',
+    tooltip: '#212122',
+    tooltipText: '#E3E4E6',
+    primaryHover: '#717CD7',
+    primaryActive: '#4F59B0',
+    accentHover: '#717CD7',
+    dangerHover: '#ED6B6B',
     neutral1: '#111111',
     neutral2: '#191919',
     neutral3: '#222222',
@@ -294,6 +329,16 @@ export const colors = {
 type DeclaredScheme = keyof typeof colors;
 type SchemesExhaustive = [Exclude<ColorSchemeName, DeclaredScheme>] extends [never] ? true : never;
 const _schemesAreExhaustive: SchemesExhaustive = true;
+
+/**
+ * The roles that follow another role, and which one. `colors` already holds
+ * their resolved values; this is for a theme merge, which carries an
+ * override of the followed role onto every alias the override leaves out.
+ */
+export const colorAliases = {
+  tooltip: 'popover',
+  tooltipText: 'ink',
+} as const satisfies Partial<Record<SemanticColorName, SemanticColorName>>;
 
 /**
  * Spacing scale — a 4pt base grid. Use these instead of magic numbers so
@@ -339,16 +384,16 @@ export interface Radii {
   /** 0 — square corners, named so a component can ask for "no radius" in the same vocabulary as every other step. */
   readonly none: number;
 
-  /** 2 — the faintest softening; checkbox ticks, tags, dense table cells. */
+  /** 4 — the faintest softening; checkbox ticks, tags, dense table cells. */
   readonly xs: number;
 
   /** 6 — chips, inputs, small controls. */
   readonly sm: number;
 
-  /** 10 — buttons and the default control radius. */
+  /** 8 — buttons and the default control radius. */
   readonly md: number;
 
-  /** 16 — cards and raised surfaces. */
+  /** 12 — cards and raised surfaces. */
   readonly lg: number;
 
   /** 999 — fully rounded (pills, avatars). */
@@ -360,12 +405,28 @@ export type RadiusName = keyof Radii;
 
 export const radii = {
   none: 0,
-  xs: 0,
-  sm: 0,
-  md: 0,
-  lg: 0,
+  xs: 4,
+  sm: 6,
+  md: 8,
+  lg: 12,
   pill: 999,
 } as const satisfies Radii;
+
+/**
+ * Stroke widths, in density-independent pixels — the unit that React Native
+ * calls `borderWidth`. Every border and divider a leaf draws reads `hairline`.
+ */
+export interface BorderWidths {
+  /** 0.5 — every border and divider a leaf draws: card and input outlines, menu and listbox edges, separators. A theme that wants a solid 1px stroke sets it to 1. */
+  readonly hairline: number;
+}
+
+/** A stroke width. */
+export type BorderWidthName = keyof BorderWidths;
+
+export const borderWidths = {
+  hairline: 0.5,
+} as const satisfies BorderWidths;
 
 /**
  * Type families, as authored: the same CSS family stacks the web surfaces
@@ -383,10 +444,10 @@ export const radii = {
  * platform UI family on every target.
  */
 export interface Typography {
-  /** Display/heading family — apps may override to brand themselves. */
+  /** Display/heading family — Inter, falling back to the platform sans. No font file ships; a consumer that wants Inter loads it. */
   readonly heading: string;
 
-  /** Body/UI family — apps may override to brand themselves. */
+  /** Body/UI family — Inter, falling back to the platform sans. No font file ships; a consumer that wants Inter loads it. */
   readonly body: string;
 
   /** Monospace family — code, IDs, keyboard shortcuts, anything that must align by column. */
@@ -397,8 +458,8 @@ export interface Typography {
 export type FontRole = keyof Typography;
 
 export const typography = {
-  heading: 'ui-sans-serif, system-ui, sans-serif',
-  body: 'ui-sans-serif, system-ui, sans-serif',
+  heading: '"Inter", ui-sans-serif, system-ui, sans-serif',
+  body: '"Inter", ui-sans-serif, system-ui, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 } as const satisfies Typography;
 

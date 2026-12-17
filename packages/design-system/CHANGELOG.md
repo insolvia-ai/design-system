@@ -18,6 +18,43 @@ the PR is why, what was rejected, and how it was verified.
 > the merge — which is why there is no 0.8.0–0.8.2, no 0.9.x, and no
 > 0.10.0–0.10.1.
 
+## 0.24.0 — minor
+
+**Widen your range to take this:** `^0.23.x` will not resolve it.
+
+**Breaking, visually: the default theme changed.** Without overrides, every
+component now renders dark-first with an indigo brand, rounded corners, Inter,
+0.5px hairlines and compact sizes. Pin `~0.23.1` to keep the old look.
+**React Native consumers: take `@insolvia-ai/tokens` 0.6.0 with it**, because
+the native leaves read its new roles, `colorAliases` and `borderWidths`.
+
+- **Floating surfaces have their own roles.** Dropdown (and its sub-menus), the
+  Select and Combobox lists, Popover (hover popover included) and Tooltip paint
+  `popover` / `popover-line`, and a highlighted row paints `popover-hover`.
+  Menus get `--shadow-popover`; sub-menus get `--shadow-popover-nested`.
+- **The tooltip no longer inverts.** It is a small floating surface with a
+  hairline border: `tooltip` / `tooltip-text`, which follow `popover` / `ink`.
+- **Primary as text uses `primary-ink`**: Link, the primary Text tone, the
+  active BottomNav label and the active Stepper number. `primary` stays the
+  fill.
+- **Sidebar paints `canvas`.**
+- **Border width is themeable, and 0.5px by default.** Every border and divider
+  reads `--border-width-hairline` (utility `border-hairline`) on web and
+  `borderWidths.hairline` on native. Set `1px` / `1` for solid strokes.
+- **Compact density by default.** Dropdown, Select and Combobox rows are 32px,
+  with 13px text and an inset rounded highlight inside a `lg`-rounded surface.
+  Button `sm` is 28px with a 12px label, and Chip `sm` is 24px. `md`/`lg` do
+  not move. Opt out with `data-density="comfortable"` on web or `ThemeProvider
+  theme={{ density: 'comfortable' }}` on native (new type `ThemeDensity`).
+- **The focus ring is 1px** in `accent` (the indigo), 2px off the control.
+- **`Dropdown.Item` takes `shortcut`**: a right-aligned 11px hint, hidden from
+  assistive tech.
+- **Native menu rows highlight on hover**, not only on press.
+- `cn` knows `border-hairline` is a width, so adding `border-danger` keeps the
+  border.
+
+[#36](https://github.com/insolvia-ai/design-system/pull/36)
+
 ## 0.23.1 — patch
 
 Nothing to take. The only change is fixture data in the Avatar tests, which

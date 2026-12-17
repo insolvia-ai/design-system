@@ -58,7 +58,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           group
             ? 'min-w-0 flex-1 border-0 bg-transparent outline-none'
             : cn(
-                'rounded-md border border-line bg-card',
+                'rounded-md border-hairline border-line bg-card',
                 focusRing,
                 'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
                 isInvalid && 'border-danger',

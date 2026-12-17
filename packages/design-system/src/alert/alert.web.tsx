@@ -46,7 +46,7 @@ const AlertRoot = React.forwardRef<HTMLDivElement, AlertRootProps>(
           ref={ref}
           role={alertRole(intent)}
           className={cn(
-            'flex w-full items-start gap-sm rounded-md border border-line border-l-4 bg-card p-md',
+            'flex w-full items-start gap-sm rounded-md border-hairline border-line border-l-4 bg-card p-md',
             stripeStyles[intent],
             className,
           )}

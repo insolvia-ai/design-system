@@ -5,15 +5,20 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import type { FooterGroupOwnProps } from './footer.props';
 
 const FooterRoot = ({ style, ...props }: ViewProps) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <View
-      style={[styles.root, { borderTopColor: c.line, backgroundColor: c.surfaceAlt }, style]}
+      style={[
+        styles.root,
+        { borderTopWidth: bw.hairline, borderTopColor: c.line, backgroundColor: c.surfaceAlt },
+        style,
+      ]}
       {...props}
     />
   );
@@ -53,8 +58,15 @@ const FooterLink = ({
 const FooterNote = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const bw = useNativeBorderWidths();
   return (
-    <Text style={[styles.note, { fontFamily: body }, { borderTopColor: c.line, color: c.muted }]}>
+    <Text
+      style={[
+        styles.note,
+        { fontFamily: body },
+        { borderTopWidth: bw.hairline, borderTopColor: c.line, color: c.muted },
+      ]}
+    >
       {children}
     </Text>
   );
@@ -71,7 +83,6 @@ const styles = StyleSheet.create({
   root: {
     flexDirection: 'column',
     gap: spacing.lg,
-    borderTopWidth: 1,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xl,
   },
@@ -80,7 +91,6 @@ const styles = StyleSheet.create({
   groupLinks: { flexDirection: 'column', gap: spacing.xs },
   link: { ...textScale.sm },
   note: {
-    borderTopWidth: 1,
     paddingTop: spacing.md,
     ...textScale.sm,
   },

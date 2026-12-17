@@ -96,7 +96,7 @@ export function DataGrid<Row>({
           {caption === undefined ? null : (
             <caption className="pb-sm text-left font-body text-sm text-muted">{caption}</caption>
           )}
-          <thead className="border-b border-line">
+          <thead className="border-b-hairline border-line">
             <tr>
               {selectable ? (
                 <th scope="col" className={cn('w-10 px-sm', rowHeightClass)}>
@@ -178,7 +178,7 @@ export function DataGrid<Row>({
                     aria-selected={selectable ? isSelected : undefined}
                     data-state={selectable ? (isSelected ? 'selected' : 'unselected') : undefined}
                     className={cn(
-                      'border-b border-line last:border-b-0',
+                      'border-b-hairline border-line last:border-b-0',
                       striped && 'even:bg-surface-alt',
                     )}
                   >
@@ -222,7 +222,7 @@ export function DataGrid<Row>({
               disabled={state.page <= 1}
               onClick={() => state.setPage(state.page - 1)}
               className={cn(
-                'rounded-md border border-line px-sm py-1 text-ink touch-manipulation',
+                'rounded-md border-hairline border-line px-sm py-1 text-ink touch-manipulation',
                 'disabled:pointer-events-none disabled:opacity-50',
                 focusRing,
               )}
@@ -234,7 +234,7 @@ export function DataGrid<Row>({
               disabled={state.page >= state.pageCount}
               onClick={() => state.setPage(state.page + 1)}
               className={cn(
-                'rounded-md border border-line px-sm py-1 text-ink touch-manipulation',
+                'rounded-md border-hairline border-line px-sm py-1 text-ink touch-manipulation',
                 'disabled:pointer-events-none disabled:opacity-50',
                 focusRing,
               )}

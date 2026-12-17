@@ -227,7 +227,13 @@ const ListDivider = React.forwardRef<HTMLLIElement, ListDividerProps>(
     // one). The hairline itself moves to a plain `<hr>` inside it, which
     // carries no ARIA baggage of its own.
     <li ref={ref} role="presentation" aria-hidden="true" {...props}>
-      <hr className={cn('m-0 my-xs h-px border-0 bg-line', inset && 'ml-14', className)} />
+      <hr
+        className={cn(
+          'm-0 my-xs h-(--border-width-hairline) border-0 bg-line',
+          inset && 'ml-14',
+          className,
+        )}
+      />
     </li>
   ),
 );

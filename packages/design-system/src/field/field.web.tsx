@@ -85,7 +85,7 @@ FieldLabel.displayName = 'Field.Label';
 // they did, at 40 against 44, until the size scale came out.
 const controlClass = cn(
   controlBox,
-  'rounded-md border border-line bg-card font-body text-ink',
+  'rounded-md border-hairline border-line bg-card font-body text-ink',
   'placeholder:text-muted',
   focusRing,
   'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',

@@ -70,7 +70,7 @@ const ToastViewport = React.forwardRef<HTMLDivElement, ToastViewportProps>(
               // is click-through: a fixed strip across the corner would
               // otherwise swallow presses on whatever is under it, for as long
               // as the app runs.
-              'pointer-events-auto flex items-start gap-sm rounded-md border border-line bg-card p-md shadow-lg',
+              'pointer-events-auto flex items-start gap-sm rounded-md border-hairline border-line bg-card p-md shadow-lg',
               intentStripe[toast.intent],
             )}
           >

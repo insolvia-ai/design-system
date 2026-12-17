@@ -11,7 +11,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   DEFAULT_NAV_LABEL,
@@ -38,6 +38,7 @@ const SidebarRoot = ({
 }: SidebarRootProps) => {
   const ctx = useSidebarState(collapsed, defaultCollapsed, onCollapsedChange);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <SidebarContext.Provider value={ctx}>
       <View
@@ -45,8 +46,9 @@ const SidebarRoot = ({
           styles.root,
           {
             width: ctx.collapsed ? sidebarWidth.collapsed : sidebarWidth.expanded,
+            borderRightWidth: bw.hairline,
             borderRightColor: c.line,
-            backgroundColor: c.card,
+            backgroundColor: c.canvas,
           },
           style,
         ]}
@@ -224,7 +226,13 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
 
 const SidebarSeparator = () => {
   const c = useNativeColors();
-  return <View role="separator" style={[styles.separator, { backgroundColor: c.line }]} />;
+  const bw = useNativeBorderWidths();
+  return (
+    <View
+      role="separator"
+      style={[styles.separator, { height: bw.hairline, backgroundColor: c.line }]}
+    />
+  );
 };
 
 const SidebarFooter = ({
@@ -255,7 +263,6 @@ const styles = StyleSheet.create({
     height: '100%',
     flexDirection: 'column',
     gap: spacing.sm,
-    borderRightWidth: 1,
     paddingVertical: spacing.md,
   },
   head: {
@@ -297,7 +304,7 @@ const styles = StyleSheet.create({
   itemIcon: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   itemLabel: { ...textScale.sm, flexShrink: 1 },
   itemActive: { fontWeight: '500' },
-  separator: { height: 1, marginHorizontal: spacing.md, marginVertical: spacing.xs },
+  separator: { marginHorizontal: spacing.md, marginVertical: spacing.xs },
   footer: {
     marginTop: 'auto',
     gap: spacing.xs,

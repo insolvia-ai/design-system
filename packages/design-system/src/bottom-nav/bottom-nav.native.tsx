@@ -24,7 +24,7 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   BottomNavRootContext,
@@ -57,6 +57,7 @@ const BottomNavRoot = ({
 }: BottomNavRootProps) => {
   const ctx = useBottomNavState(value, defaultValue, onValueChange, showLabels);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
 
   return (
     <BottomNavRootContext.Provider value={ctx}>
@@ -65,7 +66,12 @@ const BottomNavRoot = ({
         accessibilityLabel={label}
         style={[
           styles.root,
-          { borderTopColor: c.line, backgroundColor: c.card, paddingBottom: insetBottom },
+          {
+            borderTopWidth: bw.hairline,
+            borderTopColor: c.line,
+            backgroundColor: c.card,
+            paddingBottom: insetBottom,
+          },
           // `bottom`/`left`/`right` anchor to the nearest POSITIONED ancestor,
           // same as web's `fixed inset-x-0 bottom-0` anchors to the viewport —
           // a real device screen is that ancestor for an RN consumer's root
@@ -149,7 +155,9 @@ const BottomNavItem = ({
           above, never the icon. */}
       <View accessible={false}>{icon}</View>
       {showLabel ? (
-        <Text style={[styles.label, { fontFamily: body, color: selected ? c.primary : c.muted }]}>
+        <Text
+          style={[styles.label, { fontFamily: body, color: selected ? c.primaryInk : c.muted }]}
+        >
           {label}
         </Text>
       ) : null}
@@ -167,7 +175,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     minHeight: BAR_HEIGHT,
-    borderTopWidth: 1,
   },
   fixed: {
     position: 'absolute',

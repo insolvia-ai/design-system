@@ -114,7 +114,7 @@ export const familyStyles: Record<TextFamily, string> = {
 export const toneStyles: Record<TextTone, string> = {
   ink: 'text-ink',
   muted: 'text-muted',
-  primary: 'text-primary',
+  primary: 'text-primary-ink',
 };
 
 export const weightStyles: Record<TextWeight, string> = {

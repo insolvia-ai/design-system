@@ -89,7 +89,7 @@ export const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
         aria-invalid={invalid ? true : undefined}
         aria-disabled={disabled ? true : undefined}
         className={cn(
-          'inline-flex w-max flex-col gap-sm rounded-lg border border-line bg-card p-md font-body text-ink',
+          'inline-flex w-max flex-col gap-sm rounded-lg border-hairline border-line bg-card p-md font-body text-ink',
           invalid && 'border-danger',
           className,
         )}

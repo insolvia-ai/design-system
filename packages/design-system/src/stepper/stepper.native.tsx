@@ -136,7 +136,7 @@ const Step = ({
       : status === 'error'
         ? c.danger
         : status === 'active'
-          ? c.primary
+          ? c.primaryInk
           : c.muted;
 
   const labelColor = status === 'error' ? c.danger : status === 'upcoming' ? c.muted : c.ink;

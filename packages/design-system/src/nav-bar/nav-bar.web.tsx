@@ -13,7 +13,7 @@ const NavBarRoot = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<
       ref={ref}
       aria-label={ariaLabel}
       className={cn(
-        'flex w-full items-center justify-between gap-lg border-b border-line bg-bg px-lg py-md',
+        'flex w-full items-center justify-between gap-lg border-b-hairline border-line bg-bg px-lg py-md',
         className,
       )}
       {...props}

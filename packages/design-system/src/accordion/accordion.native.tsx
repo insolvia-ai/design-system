@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   AccordionItemContext,
@@ -47,9 +47,13 @@ const AccordionItem = ({ value, children, style, ...props }: AccordionItemProps)
   const { isOpen } = useAccordionRootContext('Item');
   const ctx = useAccordionItemState(value, isOpen);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <AccordionItemContext.Provider value={ctx}>
-      <View style={[styles.item, { borderBottomColor: c.line }, style]} {...props}>
+      <View
+        style={[{ borderBottomWidth: bw.hairline, borderBottomColor: c.line }, style]}
+        {...props}
+      >
         {children}
       </View>
     </AccordionItemContext.Provider>
@@ -120,7 +124,6 @@ export const Accordion = {
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'column' },
-  item: { borderBottomWidth: 1 },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',

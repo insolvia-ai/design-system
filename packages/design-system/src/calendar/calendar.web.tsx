@@ -62,7 +62,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       <div
         ref={ref}
         className={cn(
-          'inline-flex w-max flex-col gap-sm rounded-lg border border-line bg-card p-md font-body text-sm text-ink',
+          'inline-flex w-max flex-col gap-sm rounded-lg border-hairline border-line bg-card p-md font-body text-sm text-ink',
           className,
         )}
         {...props}

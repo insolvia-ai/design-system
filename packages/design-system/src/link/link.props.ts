@@ -32,7 +32,7 @@ export type LinkUnderline = 'always' | 'hover' | 'none';
  * that stays inside the palette this package is allowed to draw from.
  */
 export const toneStyles: Record<LinkTone, string> = {
-  primary: 'text-primary hover:text-primary-hover',
+  primary: 'text-primary-ink hover:underline-offset-4',
   ink: 'text-ink hover:underline-offset-4',
   muted: 'text-muted hover:underline-offset-4',
 };

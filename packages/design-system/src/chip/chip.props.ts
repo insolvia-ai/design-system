@@ -35,7 +35,9 @@ export type ChipSize = 'sm' | 'md';
  * wider than 44.
  */
 export const chipSizeStyles: Record<ChipSize, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-sm',
+  // `compact:` — under `[data-density='compact']` — takes sm to 24px, the
+  // WCAG 2.5.8 floor; `coarseTouchTarget` still gives a finger 44.
+  sm: 'h-8 gap-1.5 px-3 text-sm compact:h-6 compact:px-2 compact:text-xs',
   md: 'h-11 gap-2 px-4 text-sm',
 };
 
@@ -86,7 +88,7 @@ export interface ChipClassOptions {
  */
 export function chipClass({ pressed, size = 'md', className }: ChipClassOptions = {}) {
   return cn(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border font-body font-medium no-underline transition-colors',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border-hairline font-body font-medium no-underline transition-colors',
     focusRing,
     'touch-manipulation',
     disabledStyles,

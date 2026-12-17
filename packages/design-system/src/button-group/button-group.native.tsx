@@ -24,7 +24,7 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   ButtonGroupContext,
@@ -121,6 +121,7 @@ const ButtonGroupItem = ({
   const isDisabled = ctx.disabled || Boolean(disabled);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
 
@@ -204,7 +205,7 @@ const ButtonGroupItem = ({
           backgroundColor: intentBg[ctx.intent],
           opacity: isDisabled ? 0.5 : state.pressed ? 0.9 : 1,
         },
-        ctx.attached ? { borderWidth: 1, borderColor: c.line, ...corners } : null,
+        ctx.attached ? { borderWidth: bw.hairline, borderColor: c.line, ...corners } : null,
         overlap,
         // The native spelling of `focus-visible:z-10`: a focused Item's ring
         // would otherwise paint UNDER the neighbour it overlaps by a

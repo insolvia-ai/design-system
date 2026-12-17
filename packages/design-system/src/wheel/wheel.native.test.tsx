@@ -164,13 +164,13 @@ describe('Wheel (native leaf)', () => {
       render(<Wheel label="Year" items={YEARS} defaultValue="2020" />);
 
       const listbox = screen.getByRole('listbox');
-      expect(getComputedStyle(listbox).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(listbox).outlineWidth).not.toBe('1px');
 
       act(() => listbox.focus());
 
       const style = getComputedStyle(listbox);
       expect(style.outlineStyle).toBe('solid');
-      expect(style.outlineWidth).toBe('2px');
+      expect(style.outlineWidth).toBe('1px');
       expect(style.outlineOffset).toBe('2px');
       expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
     });

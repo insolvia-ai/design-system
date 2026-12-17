@@ -18,7 +18,7 @@ import { ScrollView, StyleSheet, Text, View, type ViewProps } from 'react-native
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   isLastRow,
@@ -103,10 +103,11 @@ const TableRoot = ({
 
 const TableHead = ({ style, children, ...props }: ViewProps & { children?: React.ReactNode }) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <View
       {...webRole('rowgroup')}
-      style={[styles.head, { borderBottomColor: c.line }, style]}
+      style={[{ borderBottomWidth: bw.hairline, borderBottomColor: c.line }, style]}
       {...props}
     >
       {positioned(children, false)}
@@ -122,10 +123,11 @@ const TableBody = ({ style, children, ...props }: ViewProps & { children?: React
 
 const TableFoot = ({ style, children, ...props }: ViewProps & { children?: React.ReactNode }) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <View
       {...webRole('rowgroup')}
-      style={[styles.foot, { borderTopColor: c.line }, style]}
+      style={[{ borderTopWidth: bw.hairline, borderTopColor: c.line }, style]}
       {...props}
     >
       {positioned(children, false)}
@@ -137,12 +139,17 @@ const TableRow = ({ style, children, ...props }: ViewProps & { children?: React.
   const { striped, dense } = useTableContext('Row');
   const position = useRowPosition();
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <View
       {...webRole('row')}
       style={[
         styles.row,
-        { minHeight: dense ? rowHeight.dense : rowHeight.normal, borderBottomColor: c.line },
+        {
+          minHeight: dense ? rowHeight.dense : rowHeight.normal,
+          borderBottomWidth: bw.hairline,
+          borderBottomColor: c.line,
+        },
         // The section owns its bottom edge, so the last row drops its own rule
         // — the native counterpart of the web leaf's `last:border-b-0`.
         isLastRow(position) ? styles.lastRow : null,
@@ -212,9 +219,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   caption: { ...textScale.sm, paddingBottom: spacing.sm },
   table: { minWidth: '100%' },
-  head: { borderBottomWidth: 1 },
-  foot: { borderTopWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
   lastRow: { borderBottomWidth: 0 },
   cell: { justifyContent: 'center', paddingHorizontal: spacing.sm },
   flexCell: { flex: 1, minWidth: 120 },

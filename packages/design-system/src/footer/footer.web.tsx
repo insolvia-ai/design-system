@@ -13,7 +13,7 @@ const FooterRoot = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<
     <footer
       ref={ref}
       className={cn(
-        'flex w-full flex-col gap-lg border-t border-line bg-surface-alt px-lg py-xl text-ink',
+        'flex w-full flex-col gap-lg border-t-hairline border-line bg-surface-alt px-lg py-xl text-ink',
         className,
       )}
       {...props}
@@ -59,7 +59,7 @@ const FooterNote = React.forwardRef<HTMLParagraphElement, React.ComponentPropsWi
   ({ className, ...props }, ref) => (
     <p
       ref={ref}
-      className={cn('border-t border-line pt-md font-body text-sm text-muted', className)}
+      className={cn('border-t-hairline border-line pt-md font-body text-sm text-muted', className)}
       {...props}
     />
   ),

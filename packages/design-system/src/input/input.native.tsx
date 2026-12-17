@@ -12,7 +12,7 @@ import { spacing } from '@insolvia-ai/tokens';
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { useNativeBodyFamily } from '../lib/native-typography';
 import {
   CONTROL_HEIGHT_PX,
@@ -54,6 +54,7 @@ export const Input = ({
   const group = useInputGroup();
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const [text, setText] = useInputState({ value, defaultValue, onValueChange });
@@ -105,8 +106,7 @@ export const Input = ({
             // addons keep their intrinsic width.
             styles.bare
           : [
-              styles.boxed,
-              { borderRadius: r.md },
+              { borderRadius: r.md, borderWidth: bw.hairline },
               {
                 borderColor: isInvalid ? c.danger : c.line,
                 backgroundColor: disabled ? c.surfaceAlt : c.card,
@@ -126,9 +126,6 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: spacing.sm,
     fontSize: 14,
-  },
-  boxed: {
-    borderWidth: 1,
   },
   bare: {
     flex: 1,

@@ -41,7 +41,12 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { getListboxId, getOptionId } from '../select/select.props';
 import {
@@ -73,6 +78,8 @@ export const Combobox = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const state = useComboboxState({ options, value, defaultValue, onValueChange });
@@ -171,7 +178,7 @@ export const Combobox = ({
         }}
         style={[
           styles.control,
-          { borderRadius: r.md },
+          { borderRadius: r.md, borderWidth: bw.hairline },
           {
             borderColor: isInvalid ? c.danger : c.line,
             backgroundColor: disabled ? c.surfaceAlt : c.card,
@@ -204,8 +211,9 @@ export const Combobox = ({
           } as unknown as Partial<ViewProps>)}
           style={[
             styles.list,
-            { borderRadius: r.md },
-            { borderColor: c.line, backgroundColor: c.card },
+            compact && styles.listCompact,
+            { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
+            { borderColor: c.popoverLine, backgroundColor: c.popover },
           ]}
         >
           <ScrollView keyboardShouldPersistTaps="always">
@@ -224,12 +232,14 @@ export const Combobox = ({
                   }}
                   style={[
                     styles.option,
-                    option.value === active ? { backgroundColor: c.surfaceAlt } : null,
+                    compact && [styles.optionCompact, { borderRadius: r.md }],
+                    option.value === active ? { backgroundColor: c.popoverHover } : null,
                   ]}
                 >
                   <Text
                     style={[
                       styles.optionLabel,
+                      compact && styles.optionLabelCompact,
                       { fontFamily: body },
                       { color: option.disabled ? c.muted : c.ink },
                       isSelected ? styles.optionSelected : null,
@@ -251,8 +261,8 @@ export const Combobox = ({
           role="status"
           style={[
             styles.empty,
-            { borderRadius: r.md },
-            { borderColor: c.line, backgroundColor: c.card },
+            { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
+            { borderColor: c.popoverLine, backgroundColor: c.popover },
           ]}
         >
           <Text style={[styles.emptyLabel, { fontFamily: body }, { color: c.muted }]}>
@@ -274,7 +284,6 @@ const styles = StyleSheet.create({
     height: 44,
     width: '100%',
     paddingHorizontal: spacing.sm,
-    borderWidth: 1,
     fontSize: 14,
   },
   list: {
@@ -284,10 +293,10 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 10,
     maxHeight: 240,
-    borderWidth: 1,
     paddingVertical: spacing.xs,
     overflow: 'hidden',
   },
+  listCompact: { padding: spacing.xs },
   option: {
     // Matches the web leaf's `min-h-[44px]` + centring exactly.
     minHeight: 44,
@@ -295,7 +304,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
+  // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
+  optionCompact: { minHeight: 32, paddingVertical: 0 },
   optionLabel: { ...textScale.sm },
+  optionLabelCompact: { fontSize: 13, lineHeight: 18 },
   optionSelected: { fontWeight: '500' },
   empty: {
     position: 'absolute',
@@ -303,7 +315,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
-    borderWidth: 1,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
   },

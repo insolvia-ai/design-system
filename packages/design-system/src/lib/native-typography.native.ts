@@ -7,10 +7,9 @@
 // the stack asked for. Both leaves claimed to implement one design and
 // disagreed about its most visible property.
 //
-// The base theme no longer ships a display face: `heading` and `body` are the
-// same sans stack, because a distinct heading family is a brand decision and
-// this package's default theme deliberately makes none. The indirection stays
-// anyway. It is what a re-brand needs — point `fonts.heading` at a serif and
+// The default theme sets one face for both roles — Inter, falling back to the
+// platform sans — so `heading` and `body` are the same stack. The indirection
+// stays anyway. It is what a re-brand needs — point `fonts.heading` at a serif and
 // this map is the one place the native leaves have to follow — and collapsing
 // it now would mean rediscovering the original bug the next time someone does.
 //

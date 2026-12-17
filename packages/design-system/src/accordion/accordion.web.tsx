@@ -47,7 +47,7 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
     const ctx = useAccordionItemState(value, isOpen);
     return (
       <AccordionItemContext.Provider value={ctx}>
-        <div ref={ref} className={cn('border-b border-line', className)} {...props}>
+        <div ref={ref} className={cn('border-b-hairline border-line', className)} {...props}>
           {children}
         </div>
       </AccordionItemContext.Provider>

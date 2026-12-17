@@ -14,7 +14,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeBorderWidths, useNativeColors, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   TooltipContext,
@@ -78,6 +78,7 @@ const TooltipContent = ({ children, style, ...props }: TooltipContentProps) => {
   const { open, tooltipId } = useTooltipContext('Content');
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   if (!open) return null;
   return (
@@ -99,10 +100,17 @@ const TooltipContent = ({ children, style, ...props }: TooltipContentProps) => {
         // pointing at this element. Same omission select.native.tsx documents
         // for `listbox`.
         {...({ role: 'tooltip' } as unknown as Partial<ViewProps>)}
-        style={[styles.bubble, { borderRadius: r.md }, { backgroundColor: c.ink }, style]}
+        style={[
+          styles.bubble,
+          { borderRadius: r.md, borderWidth: bw.hairline },
+          { backgroundColor: c.tooltip, borderColor: c.popoverLine },
+          style,
+        ]}
         {...props}
       >
-        <Text style={[styles.bubbleLabel, { fontFamily: body }, { color: c.bg }]}>{children}</Text>
+        <Text style={[styles.bubbleLabel, { fontFamily: body }, { color: c.tooltipText }]}>
+          {children}
+        </Text>
       </View>
     </View>
   );

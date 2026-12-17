@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import type { ButtonIntent, ButtonSize } from './button.props';
 
@@ -65,6 +65,9 @@ export function Button({
   // which React Native ignores — so the label stays on the platform sans by
   // default and follows the consumer's face when they set it.
   const body = useNativeBodyFamily();
+  // Compact density tightens `sm` only — 28dp, 10dp sides, 12/16 type — the
+  // web leaf's `compact:` classes. md and lg are untouched.
+  const compact = useNativeDensity() === 'compact' && size === 'sm';
   // Without this a focused Button falls through to the BROWSER's default focus
   // ring under react-native-web — blue, hard against the control — while the
   // web leaf draws this package's own. The migration that introduced
@@ -106,9 +109,9 @@ export function Button({
           // instead of clipping the second line — the same trade the web leaf
           // makes between `h-*` and `min-h-*`.
           ...(wrap
-            ? { minHeight: sizeHeight[size], paddingVertical: sizePadY[size] }
-            : { height: sizeHeight[size] }),
-          paddingHorizontal: sizePadX[size],
+            ? { minHeight: compact ? 28 : sizeHeight[size], paddingVertical: sizePadY[size] }
+            : { height: compact ? 28 : sizeHeight[size] }),
+          paddingHorizontal: compact ? 10 : sizePadX[size],
           borderRadius: r.md,
           backgroundColor: intentBg[intent],
           opacity: disabled ? 0.5 : state.pressed ? 0.9 : 1,
@@ -121,7 +124,7 @@ export function Button({
       <Text
         style={[
           styles.label,
-          sizeText[size],
+          compact ? textScale.xs : sizeText[size],
           // Only when wrapping. RN's Text wraps on its own, but as the single
           // child of a `flexDirection: 'row'` box it will not SHRINK to a width
           // that forces a break — it overflows sideways instead, which is the

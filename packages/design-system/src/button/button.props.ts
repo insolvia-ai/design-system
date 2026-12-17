@@ -40,7 +40,7 @@ export const intentStyles: Record<ButtonIntent, string> = {
 };
 
 export const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-sm',
+  sm: 'h-8 gap-1.5 px-3 text-sm compact:h-7 compact:px-2.5 compact:text-xs',
   // `h-11` (44px), the WCAG 2.5.5 target-size floor the Select trigger and
   // every Wheel row already hold. `sm` stays 32 as a deliberate opt-in to a smaller
   // target, and `lg` was already past it.
@@ -69,7 +69,7 @@ export const sizeStyles: Record<ButtonSize, string> = {
  * `text-start`, which is one utility and now merges cleanly.
  */
 export const wrapSizeStyles: Record<ButtonSize, string> = {
-  sm: 'min-h-8 gap-1.5 px-3 py-1.5 text-sm',
+  sm: 'min-h-8 gap-1.5 px-3 py-1.5 text-sm compact:min-h-7 compact:px-2.5 compact:text-xs',
   md: 'min-h-11 gap-2 px-4 py-2 text-sm',
   lg: 'min-h-12 gap-2 px-6 py-2.5 text-base',
 };

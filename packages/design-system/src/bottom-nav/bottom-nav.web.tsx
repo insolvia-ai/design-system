@@ -77,7 +77,7 @@ const BottomNavRoot = React.forwardRef<HTMLElement, BottomNavRootProps>(
             // than `h-14`: a fixed height would clip under its own
             // padding-bottom once `insetBottom`/the safe-area inset is
             // non-zero, where a min-height simply grows the box to hold both.
-            'flex min-h-14 w-full flex-row items-stretch border-t border-line bg-card',
+            'flex min-h-14 w-full flex-row items-stretch border-t-hairline border-line bg-card',
             fixed && 'fixed inset-x-0 bottom-0 z-40',
             className,
           )}
@@ -149,7 +149,7 @@ const BottomNavItem = React.forwardRef<HTMLButtonElement, BottomNavItemProps>(
         onKeyDown={handleKeyDown}
         className={cn(
           'flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-xs border-none bg-transparent px-xs font-body text-xs',
-          selected ? 'text-primary' : 'text-muted',
+          selected ? 'text-primary-ink' : 'text-muted',
           focusRing,
           'touch-manipulation',
           disabledStyles,

@@ -18,7 +18,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   resolveLabels,
@@ -128,6 +128,7 @@ function Column({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   // The column heading is a legend, not a display heading — body family,
   // the same call Table's header cells make.
   const body = useNativeBodyFamily();
@@ -153,7 +154,12 @@ function Column({
       <ScrollView
         style={[
           styles.scroll,
-          { borderRadius: r.md, borderColor: c.line, backgroundColor: c.card },
+          {
+            borderRadius: r.md,
+            borderWidth: bw.hairline,
+            borderColor: c.line,
+            backgroundColor: c.card,
+          },
         ]}
       >
         {options.map((option) => (
@@ -183,6 +189,7 @@ function Row({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const rowDisabled = disabled || (option.disabled ?? false);
@@ -214,7 +221,7 @@ function Row({
         accessible={false}
         style={[
           styles.box,
-          { borderRadius: r.sm },
+          { borderRadius: r.sm, borderWidth: bw.hairline },
           {
             borderColor: checked ? c.primary : c.line,
             backgroundColor: checked ? c.primary : c.card,
@@ -286,7 +293,7 @@ const styles = StyleSheet.create({
   root: { gap: spacing.md },
   column: { flex: 1, minWidth: 0 },
   header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.xs, fontWeight: '500' },
-  scroll: { maxHeight: 256, borderWidth: 1 },
+  scroll: { maxHeight: 256 },
   buttons: { gap: spacing.sm },
   row: {
     flexDirection: 'row',
@@ -295,7 +302,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  box: { height: 20, width: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  box: { height: 20, width: 20, alignItems: 'center', justifyContent: 'center' },
   glyph: { fontSize: 16 },
   label: { flexShrink: 1 },
   moveButton: {

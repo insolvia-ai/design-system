@@ -7,7 +7,7 @@ import { Image, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import { CARD_IMAGE_HEIGHT, type CardElevation, type CardImageOwnProps } from './card.props';
 
@@ -18,11 +18,12 @@ export interface CardProps extends ViewProps {
 const CardRoot = ({ elevation = 'flat', style, ...props }: CardProps) => {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   return (
     <View
       style={[
         styles.root,
-        { borderRadius: r.lg },
+        { borderRadius: r.lg, borderWidth: bw.hairline },
         { borderColor: c.line, backgroundColor: c.card },
         elevation === 'raised' ? styles.raised : null,
         style,
@@ -132,7 +133,6 @@ const styles = StyleSheet.create({
   root: {
     flexDirection: 'column',
     gap: spacing.sm,
-    borderWidth: 1,
     padding: spacing.lg,
   },
   raised: {

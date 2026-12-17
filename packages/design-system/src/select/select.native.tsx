@@ -39,7 +39,12 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   OverlayPortal,
@@ -87,6 +92,8 @@ export const Select = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const state = useSelectState({ options, value, defaultValue, onValueChange });
@@ -201,7 +208,8 @@ export const Select = ({
       } as unknown as Partial<ViewProps>)}
       style={[
         styles.list,
-        { borderRadius: r.md },
+        compact && styles.listCompact,
+        { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
         anchor
           ? overlayPortalPosition({
               top: anchor.bottom + spacing.xs,
@@ -209,7 +217,7 @@ export const Select = ({
               width: anchor.width,
             })
           : styles.listInline,
-        { backgroundColor: c.card, borderColor: c.line },
+        { backgroundColor: c.popover, borderColor: c.popoverLine },
       ]}
     >
       <ScrollView keyboardShouldPersistTaps="always">
@@ -255,11 +263,16 @@ export const Select = ({
               onHoverIn={() => {
                 if (!option.disabled) setActive(option.value);
               }}
-              style={[styles.option, option.value === active && { backgroundColor: c.surfaceAlt }]}
+              style={[
+                styles.option,
+                compact && [styles.optionCompact, { borderRadius: r.md }],
+                option.value === active && { backgroundColor: c.popoverHover },
+              ]}
             >
               <Text
                 style={[
                   styles.optionLabel,
+                  compact && styles.optionLabelCompact,
                   { fontFamily: body },
                   { color: option.disabled ? c.muted : c.ink },
                   isSelected && styles.optionLabelSelected,
@@ -319,7 +332,7 @@ export const Select = ({
         }}
         style={[
           styles.trigger,
-          { borderRadius: r.md },
+          { borderRadius: r.md, borderWidth: bw.hairline },
           {
             backgroundColor: disabled ? c.surfaceAlt : c.card,
             borderColor: invalid ? c.danger : c.line,
@@ -368,7 +381,6 @@ const styles = StyleSheet.create({
     // press target.
     height: 44,
     paddingHorizontal: spacing.sm,
-    borderWidth: 1,
   },
   triggerLabel: { flexShrink: 1, ...textScale.sm },
   chevron: { fontSize: 12 },
@@ -376,9 +388,9 @@ const styles = StyleSheet.create({
   // `listInline` or from `overlayPortalPosition` at render time.
   list: {
     maxHeight: 240,
-    borderWidth: 1,
     paddingVertical: spacing.xs,
   },
+  listCompact: { padding: spacing.xs },
   listInline: {
     position: 'absolute',
     top: 44 + spacing.xs,
@@ -392,6 +404,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
+  // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
+  optionCompact: { minHeight: 32, paddingVertical: 0 },
   optionLabel: { ...textScale.sm },
+  optionLabelCompact: { fontSize: 13, lineHeight: 18 },
   optionLabelSelected: { fontWeight: '500' },
 });

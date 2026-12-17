@@ -20,7 +20,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import {
   CheckboxRootContext,
   useCheckboxRootContext,
@@ -58,6 +58,7 @@ const CheckboxRoot = ({
   );
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
 
   const ctx: CheckboxIndicatorContextValue = {
     checked: state.checked,
@@ -82,7 +83,7 @@ const CheckboxRoot = ({
         }}
         style={[
           styles.base,
-          { borderRadius: r.sm },
+          { borderRadius: r.sm, borderWidth: bw.hairline },
           {
             borderColor: active ? c.primary : c.line,
             backgroundColor: active ? c.primary : c.card,
@@ -140,7 +141,6 @@ const styles = StyleSheet.create({
   base: {
     height: 20,
     width: 20,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

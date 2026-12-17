@@ -12,7 +12,7 @@ import { Modal, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   DrawerRootContext,
@@ -67,6 +67,7 @@ const DrawerPanel = ({ side: sideProp, children, style, ...props }: DrawerPanelP
   const { open, setOpen, titleId, descriptionId, side: rootSide } = useDrawerRootContext('Panel');
   const side = sideProp ?? rootSide;
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
 
   let hasTitle = false;
   let hasDescription = false;
@@ -106,6 +107,7 @@ const DrawerPanel = ({ side: sideProp, children, style, ...props }: DrawerPanelP
           style={[
             styles.panel,
             edgeStyles[side],
+            { [edgeBorderProp[side]]: bw.hairline },
             { backgroundColor: c.card, borderColor: c.line },
             style,
           ]}
@@ -182,10 +184,17 @@ const edgeAlignment: Record<
 // Matches the web leaf's `sideStyles`: 20rem = 320 for the side panels, 80% of
 // the screen for the horizontal ones.
 const edgeStyles: Record<DrawerSide, object> = {
-  left: { height: '100%', width: '100%', maxWidth: 320, borderRightWidth: 1 },
-  right: { height: '100%', width: '100%', maxWidth: 320, borderLeftWidth: 1 },
-  top: { width: '100%', maxHeight: '80%', borderBottomWidth: 1 },
-  bottom: { width: '100%', maxHeight: '80%', borderTopWidth: 1 },
+  left: { height: '100%', width: '100%', maxWidth: 320 },
+  right: { height: '100%', width: '100%', maxWidth: 320 },
+  top: { width: '100%', maxHeight: '80%' },
+  bottom: { width: '100%', maxHeight: '80%' },
+};
+
+const edgeBorderProp: Record<DrawerSide, string> = {
+  left: 'borderRightWidth',
+  right: 'borderLeftWidth',
+  top: 'borderBottomWidth',
+  bottom: 'borderTopWidth',
 };
 
 const styles = StyleSheet.create({

@@ -16,7 +16,7 @@ import { StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { spacing } from '@insolvia-ai/tokens';
 
 import { CONTROL_HEIGHT_PX } from '../input/input.props';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { InputGroupContext, type InputGroupRootOwnProps } from './input-group.props';
 
@@ -33,6 +33,7 @@ const InputGroupRoot = ({
 }: InputGroupRootProps) => {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const ctx = React.useMemo(() => ({ bare: true as const }), []);
 
   return (
@@ -40,7 +41,7 @@ const InputGroupRoot = ({
       <View
         style={[
           styles.root,
-          { borderRadius: r.md },
+          { borderRadius: r.md, borderWidth: bw.hairline },
           {
             height: CONTROL_HEIGHT_PX,
             borderColor: invalid ? c.danger : c.line,
@@ -82,7 +83,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     overflow: 'hidden',
-    borderWidth: 1,
   },
   addon: {
     flexShrink: 0,

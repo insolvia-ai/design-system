@@ -12,8 +12,8 @@ export interface SeparatorProps
   extends Omit<React.ComponentPropsWithoutRef<'div'>, 'role'>, SeparatorOwnProps {}
 
 const orientationClass: Record<'horizontal' | 'vertical', string> = {
-  horizontal: 'h-px w-full',
-  vertical: 'w-px self-stretch',
+  horizontal: 'h-(--border-width-hairline) w-full',
+  vertical: 'w-(--border-width-hairline) self-stretch',
 };
 
 export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(

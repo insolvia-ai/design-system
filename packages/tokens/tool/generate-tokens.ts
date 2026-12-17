@@ -123,6 +123,18 @@ const WIDTH_NAMESPACES = ['--width', '--min-width', '--max-width', '--flex-basis
 // layer, and unlayered rules beat every layered one — which is what lets this
 // override the `text-sm` on a control. Wrapping it in `@layer base` would lose
 // to that utility and the rule would silently do nothing.
+// The density seam. Compact is the DEFAULT: `compact:` utilities apply
+// everywhere except under `data-density="comfortable"`, which restores the
+// roomier sizes (44px menu rows, 32px `sm` controls) — the way `data-theme`
+// switches the scheme: one attribute, owned by the consumer. A Tailwind variant
+// rather than a token because what changes is a SET of properties (height,
+// type size, padding, an inset highlight) that only mean something together.
+// `:where` inside `:not` keeps the variant at zero specificity, so a caller's
+// `className` still wins. The native twin is `ThemeProvider`'s `density`.
+const DENSITY_VARIANT = `/* Density: \`compact:\` applies unless an ancestor sets [data-density='comfortable']. */
+@custom-variant compact (&:not(:where([data-density='comfortable'], [data-density='comfortable'] *)));
+`;
+
 const MOBILE_ZOOM_GUARD = `@media (pointer: coarse) {
   input,
   textarea,
@@ -332,6 +344,10 @@ function valuesFor(tokens: JsonObject, mode: Mode): Map<string, string> {
   for (const [name, body] of group(tokens, 'ramps')) {
     define(name, resolveAlias(tokens, asString(body[mode], `ramps.${name}.${mode}`)));
   }
+  // In declaration order, so an alias may follow one declared above it.
+  for (const [name, body] of group(tokens, 'semanticAlias')) {
+    define(name, lookup(resolved, aliasFrom(resolved, name, body)));
+  }
   for (const [name, body] of group(tokens, 'semanticDerived')) {
     const from = asString(body['from'], `semanticDerived.${name}.from`);
     const base = resolved.get(from);
@@ -349,6 +365,15 @@ function valuesFor(tokens: JsonObject, mode: Mode): Map<string, string> {
     );
   }
   return resolved;
+}
+
+/** The role an alias follows, checked to be one already resolved. */
+function aliasFrom(resolved: Map<string, string>, name: string, body: JsonObject): string {
+  const from = asString(body['from'], `semanticAlias.${name}.from`);
+  if (!resolved.has(from)) {
+    throw new Error(`semanticAlias.${name} follows unknown or later colour "${from}"`);
+  }
+  return from;
 }
 
 function lookup(values: Map<string, string>, name: string): string {
@@ -417,6 +442,7 @@ function renderCss(tokens: JsonObject): string {
   const semantic = group(tokens, 'semantic');
   const derived = group(tokens, 'semanticDerived');
   const ramps = group(tokens, 'ramps');
+  const aliases = group(tokens, 'semanticAlias');
   const out = new Out();
   out.write(CSS_BANNER);
   out.writeln(`/*
@@ -452,6 +478,11 @@ function renderCss(tokens: JsonObject): string {
   for (const [name, body] of semantic) {
     const value = resolveAlias(tokens, asString(body['light'], `semantic.${name}.light`));
     out.writeln(`  --color-${kebab(name)}: ${cssColor(value)};`);
+  }
+
+  section('Alias roles. Each follows another role until a theme overrides it.');
+  for (const [name, body] of aliases) {
+    out.writeln(`  --color-${kebab(name)}: ${aliasVar(body, name)};`);
   }
 
   section('Derived states. Overriding the base semantic moves these too.');
@@ -502,6 +533,12 @@ function renderCss(tokens: JsonObject): string {
     out.writeln(`  --radius-${kebab(name)}: ${asString(body['css'], `radii.${name}.css`)};`);
   }
 
+  section('Border widths. `border-hairline`, `border-t-hairline`, … read these.');
+  for (const [name, body] of group(tokens, 'borderWidths')) {
+    const css = asString(body['css'], `borderWidths.${name}.css`);
+    out.writeln(`  --border-width-${kebab(name)}: ${css};`);
+  }
+
   section('Elevation.');
   for (const [name, body] of group(tokens, 'shadows')) {
     out.writeln(`  --shadow-${kebab(name)}: ${asString(body['value'], `shadows.${name}.value`)};`);
@@ -529,6 +566,13 @@ function renderCss(tokens: JsonObject): string {
     out.writeln(`  --color-${kebab(name)}: ${cssColor(value)};`);
   }
   out.writeln();
+  // Re-declared, not inherited: a custom property substitutes `var()` where it
+  // is declared, so `:root`'s alias would carry the LIGHT value into a nested
+  // `[data-theme='dark']` subtree.
+  for (const [name, body] of aliases) {
+    out.writeln(`  --color-${kebab(name)}: ${aliasVar(body, name)};`);
+  }
+  out.writeln();
   for (const [name, body] of derived) {
     const spec = asObject(body['dark'], `semanticDerived.${name}.dark`);
     const from = asString(body['from'], `semanticDerived.${name}.from`);
@@ -542,8 +586,14 @@ function renderCss(tokens: JsonObject): string {
 
   out.writeln('}');
   out.writeln();
+  out.write(DENSITY_VARIANT);
+  out.writeln();
   out.write(MOBILE_ZOOM_GUARD);
   return out.toString();
+}
+
+function aliasVar(body: JsonObject, name: string): string {
+  return `var(--color-${kebab(asString(body['from'], `semanticAlias.${name}.from`))})`;
 }
 
 function colorMix(from: string, spec: JsonObject, where: string): string {
@@ -612,6 +662,7 @@ function rnColor(hex: string): string {
 function renderColorsJson(tokens: JsonObject): string {
   const entries = [
     ...group(tokens, 'semantic'),
+    ...group(tokens, 'semanticAlias'),
     ...group(tokens, 'semanticDerived'),
     ...group(tokens, 'ramps'),
   ];
@@ -633,7 +684,8 @@ function renderTypeScript(tokens: JsonObject): string {
   const semantic = group(tokens, 'semantic');
   const derived = group(tokens, 'semanticDerived');
   const ramps = group(tokens, 'ramps');
-  const entries = [...semantic, ...derived, ...ramps];
+  const aliases = group(tokens, 'semanticAlias');
+  const entries = [...semantic, ...aliases, ...derived, ...ramps];
 
   const out = new Out();
   out.write(TS_BANNER);
@@ -724,6 +776,18 @@ function renderTypeScript(tokens: JsonObject): string {
   out.writeln('const _schemesAreExhaustive: SchemesExhaustive = true;');
   out.writeln();
 
+  out.writeln('/**');
+  out.writeln(' * The roles that follow another role, and which one. `colors` already holds');
+  out.writeln(' * their resolved values; this is for a theme merge, which carries an');
+  out.writeln(' * override of the followed role onto every alias the override leaves out.');
+  out.writeln(' */');
+  out.writeln('export const colorAliases = {');
+  for (const [name, body] of aliases) {
+    out.writeln(`  ${name}: ${jsString(asString(body['from'], `semanticAlias.${name}.from`))},`);
+  }
+  out.writeln('} as const satisfies Partial<Record<SemanticColorName, SemanticColorName>>;');
+  out.writeln();
+
   renderTsRecord(out, tokens, {
     group: 'spacing',
     interfaceName: 'Spacing',
@@ -750,6 +814,21 @@ function renderTypeScript(tokens: JsonObject): string {
       "Native's `borderRadius` already speaks.",
     ],
     keyDoc: 'A step on the corner-radius scale.',
+    value: (body, where) => String(asNumber(body['value'], where)),
+  });
+  out.writeln();
+
+  renderTsRecord(out, tokens, {
+    group: 'borderWidths',
+    interfaceName: 'BorderWidths',
+    keyType: 'BorderWidthName',
+    constName: 'borderWidths',
+    valueType: 'number',
+    interfaceDoc: [
+      'Stroke widths, in density-independent pixels — the unit that React Native',
+      'calls `borderWidth`. Every border and divider a leaf draws reads `hairline`.',
+    ],
+    keyDoc: 'A stroke width.',
     value: (body, where) => String(asNumber(body['value'], where)),
   });
   out.writeln();

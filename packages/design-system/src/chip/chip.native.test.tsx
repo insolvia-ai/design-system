@@ -97,12 +97,12 @@ describe('Chip (native leaf)', () => {
     render(<Chip testID="chip">Drafts</Chip>);
 
     const chip = screen.getByTestId('chip');
-    expect(getComputedStyle(chip).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(chip).outlineWidth).not.toBe('1px');
 
     act(() => chip.focus());
 
     const style = getComputedStyle(chip);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(style.outlineOffset).toBe('2px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });

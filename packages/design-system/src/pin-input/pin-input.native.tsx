@@ -36,7 +36,7 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { CONTROL_HEIGHT_PX } from '../input/input.props';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { useNativeBodyFamily, useNativeMonoFamily } from '../lib/native-typography';
 import {
   acceptChar,
@@ -81,6 +81,7 @@ export const PinInput = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const mono = useNativeMonoFamily();
   // The boxes draw in mono, so the family a consumer's `fonts.body` names
   // reaches only the hidden input that owns the value — invisible, but still
@@ -146,7 +147,7 @@ export const PinInput = ({
               styles.box,
               {
                 borderRadius: r.md,
-                borderWidth: isActive ? 2 : 1,
+                borderWidth: isActive ? 2 : bw.hairline,
                 borderColor: isInvalid ? c.danger : isActive ? c.accent : c.line,
                 backgroundColor: disabled ? c.surfaceAlt : c.card,
               },

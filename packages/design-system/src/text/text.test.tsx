@@ -40,7 +40,7 @@ describe('Text', () => {
     );
 
     const el = screen.getByTestId('text');
-    expect(el).toHaveClass('text-primary');
+    expect(el).toHaveClass('text-primary-ink');
     expect(el).toHaveClass('font-semibold');
   });
 

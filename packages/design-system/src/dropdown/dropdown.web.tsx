@@ -100,11 +100,16 @@ function useMergedRef<T>(
   return [inner, set];
 }
 
+// `compact:` (see `[data-density]` in theme.css) insets the rows by `xs` and
+// rounds their highlight at `md` inside a surface rounded at `lg`, so the two
+// corners stay concentric. The shadow is NOT here: the root and the sub-menu
+// each name their own, and two shadow utilities would be settled by stylesheet
+// order rather than by which one the menu asked for.
 const menuSurface =
-  'z-20 flex w-max min-w-[12rem] flex-col rounded-md border border-line bg-card py-xs font-body text-sm text-ink shadow-lg';
+  'z-20 flex w-max min-w-[12rem] flex-col rounded-md border-hairline border-popover-line bg-popover py-xs font-body text-sm text-ink compact:rounded-lg compact:p-xs';
 
 const itemSurface =
-  'flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center px-sm py-xs text-left hover:bg-surface-alt focus:bg-surface-alt focus:outline-none';
+  'flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center gap-sm px-sm py-xs text-left hover:bg-popover-hover focus:bg-popover-hover focus:outline-none compact:min-h-8 compact:rounded-md compact:py-0 compact:text-[13px]';
 
 export interface DropdownRootProps extends DropdownRootOwnProps {
   children?: React.ReactNode;
@@ -217,7 +222,7 @@ const DropdownContent = React.forwardRef<HTMLDivElement, DropdownContentProps>(
         role="menu"
         aria-labelledby={triggerId}
         onKeyDown={handleKeyDown}
-        className={cn('absolute left-0 top-full mt-xs', menuSurface, className)}
+        className={cn('absolute left-0 top-full mt-xs', menuSurface, 'shadow-popover', className)}
         {...props}
       >
         {children}
@@ -231,7 +236,7 @@ export interface DropdownItemProps
   extends Omit<React.ComponentPropsWithoutRef<'button'>, 'onSelect'>, DropdownItemOwnProps {}
 
 const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
-  ({ className, disabled = false, onSelect, onClick, ...props }, ref) => {
+  ({ className, children, disabled = false, onSelect, onClick, shortcut, ...props }, ref) => {
     const { setOpen } = useDropdownContext('Item');
     return (
       <button
@@ -264,7 +269,14 @@ const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+        {shortcut !== undefined && (
+          <span aria-hidden="true" className="ml-auto pl-md text-[11px] font-medium text-muted">
+            {shortcut}
+          </span>
+        )}
+      </button>
     );
   },
 );
@@ -293,7 +305,12 @@ DropdownLabel.displayName = 'Dropdown.Label';
 
 const DropdownDivider = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} role="separator" className={cn('my-xs h-px bg-line', className)} {...props} />
+    <div
+      ref={ref}
+      role="separator"
+      className={cn('my-xs h-(--border-width-hairline) bg-popover-line', className)}
+      {...props}
+    />
   ),
 );
 DropdownDivider.displayName = 'Dropdown.Divider';
@@ -451,7 +468,12 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
         // the trigger (`-top-xs` cancels the surface's own padding). No gap on
         // purpose: a gap is a place the pointer can be that is neither on the
         // trigger nor in the flyout, and the wrapper would close it mid-crossing.
-        className={cn('absolute -top-xs left-full', menuSurface, className)}
+        className={cn(
+          'absolute -top-xs left-full',
+          menuSurface,
+          'shadow-popover-nested',
+          className,
+        )}
         {...props}
       >
         {children}

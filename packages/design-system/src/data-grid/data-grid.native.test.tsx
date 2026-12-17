@@ -113,12 +113,12 @@ describe('DataGrid (native leaf)', () => {
       render(<DataGrid columns={columns} rows={rows} selectable pageSize={1} />);
 
       const control = screen.getByRole(role, { name });
-      expect(getComputedStyle(control).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(control).outlineWidth).not.toBe('1px');
 
       act(() => control.focus());
 
       const style = getComputedStyle(control);
-      expect(style.outlineWidth).toBe('2px');
+      expect(style.outlineWidth).toBe('1px');
       expect(style.outlineOffset).toBe('2px');
       expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
     });
@@ -135,8 +135,8 @@ describe('DataGrid (native leaf)', () => {
 
     act(() => ada.focus());
 
-    expect(getComputedStyle(ada).outlineWidth).toBe('2px');
-    expect(getComputedStyle(bea).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(ada).outlineWidth).toBe('1px');
+    expect(getComputedStyle(bea).outlineWidth).not.toBe('1px');
     expect(
       getComputedStyle(screen.getByRole('checkbox', { name: 'Select all rows' })).outlineWidth,
     ).not.toBe('2px');

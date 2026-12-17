@@ -72,12 +72,12 @@ describe('Input (native leaf)', () => {
     render(<Input aria-label="Callsign" />);
 
     const input = screen.getByRole('textbox', { name: 'Callsign' });
-    expect(getComputedStyle(input).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(input).outlineWidth).not.toBe('1px');
 
     act(() => input.focus());
 
     const style = getComputedStyle(input);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(style.outlineOffset).toBe('2px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });
@@ -95,7 +95,7 @@ describe('Input (native leaf)', () => {
 
     expect(onFocus).toHaveBeenCalledTimes(1);
     const style = getComputedStyle(input);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });
 

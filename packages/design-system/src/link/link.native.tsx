@@ -74,7 +74,7 @@ export const Link = ({
   const c = useNativeColors();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
-  const toneColor: Record<LinkTone, string> = { primary: c.primary, ink: c.ink, muted: c.muted };
+  const toneColor: Record<LinkTone, string> = { primary: c.primaryInk, ink: c.ink, muted: c.muted };
 
   // `onFocus`/`onBlur` are OUTSIDE RN's real `Text` type — Text.d.ts declares
   // neither; only `Pressable`/`TextInput` do, because a bare Text is not a

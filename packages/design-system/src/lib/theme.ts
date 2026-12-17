@@ -74,13 +74,12 @@ import * as React from 'react';
  * explicitly if they matter. On web they follow automatically, because there
  * they really are `color-mix()` over the base.
  *
- * `radii` and `fonts` exist because the base theme states no corner and no
- * display face, on the reasoning that both are brand decisions. That left a
- * web consumer able to make them (`--radius-md`, `--font-heading`) and a React
- * Native consumer unable to make them at all: the native leaves read those
- * tokens straight out of `@insolvia-ai/tokens` into `StyleSheet.create`, which
- * runs once at module load and no context can reach. They are read at render
- * time now, like colours.
+ * `radii` and `fonts` exist because corners and faces are brand decisions a
+ * consumer must be able to remake. A web consumer always could
+ * (`--radius-md`, `--font-heading`); a React Native consumer could not, because
+ * the native leaves read those tokens straight out of `@insolvia-ai/tokens`
+ * into `StyleSheet.create`, which runs once at module load and no context can
+ * reach. They are read at render time now, like colours.
  */
 export interface ThemeOverrides {
   // `| undefined` on every member is required, not noise:
@@ -100,9 +99,8 @@ export interface ThemeOverrides {
    * and nothing else. A per-scheme radius here would be a seam the two
    * platforms do not share.
    *
-   * The base theme sets every radius except `pill` to 0, deliberately — a
-   * corner is a brand decision and the default theme makes none. `{ md: 8 }`
-   * is how a native consumer makes one.
+   * The default theme rounds at 4 / 6 / 8 / 12 (`xs` to `lg`). `{ md: 0 }`, or
+   * any other value, is how a native consumer remakes that decision.
    *
    * `pill` is the one step this cannot move, and passing it is a no-op. The
    * components that use it are drawing a SHAPE — a Switch capsule, an Avatar
@@ -131,7 +129,25 @@ export interface ThemeOverrides {
    * the platform face.
    */
   readonly fonts?: Readonly<Record<string, string>> | undefined;
+  /**
+   * Stroke widths, by token name (`hairline`), in density-independent pixels.
+   * Every border and divider a native leaf draws reads `hairline`; the default
+   * is 0.5. `{ hairline: 1 }` draws a solid 1px stroke instead. The web twin is
+   * `--border-width-hairline`.
+   */
+  readonly borderWidths?: Readonly<Record<string, number>> | undefined;
+  /**
+   * How tightly the density-aware leaves pack. Absent is `'compact'`, the
+   * default: 32 menu and listbox rows with an inset highlight, `sm` Button at
+   * 28 and `sm` Chip at 24 — every size at or above the 24px WCAG 2.5.8 floor.
+   * `'comfortable'` restores 44 rows and 32 `sm` controls, for a touch-first
+   * surface. The web twin is `data-density="comfortable"` on an ancestor.
+   */
+  readonly density?: ThemeDensity | undefined;
 }
+
+/** How tightly the density-aware leaves pack. See `ThemeOverrides.density`. */
+export type ThemeDensity = 'comfortable' | 'compact';
 
 /**
  * The two colour schemes this package paints. Narrower than React Native's
@@ -222,9 +238,11 @@ export function ThemeProvider({
       dark: theme.dark,
       radii: theme.radii,
       fonts: theme.fonts,
+      borderWidths: theme.borderWidths,
+      density: theme.density,
       scheme,
     }),
-    [theme.light, theme.dark, theme.radii, theme.fonts, scheme],
+    [theme.light, theme.dark, theme.radii, theme.fonts, theme.borderWidths, theme.density, scheme],
   );
 
   return React.createElement(ThemeContext.Provider, { value }, children);

@@ -179,7 +179,7 @@ export interface StepOwnProps {
  * because it needs actual colour VALUES, not class names. */
 export const stepIndicatorClass: Record<StepStatus, string> = {
   completed: 'bg-primary text-primary-text',
-  active: 'border-2 border-primary text-primary',
+  active: 'border-2 border-primary text-primary-ink',
   upcoming: 'border-2 border-line text-muted',
   error: 'border-2 border-danger text-danger',
 };

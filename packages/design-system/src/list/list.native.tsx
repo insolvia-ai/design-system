@@ -22,7 +22,7 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DIVIDER_INSET_PX,
@@ -226,6 +226,7 @@ export interface ListDividerProps extends ViewProps {
 
 const ListDivider = ({ inset = false, style, ...props }: ListDividerProps) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     // Same `listitem` wrapper as `ListItem`/`ListSubheader` above — the rule
     // line itself keeps `role="separator"` (RN's newer `role` prop supports
@@ -234,7 +235,12 @@ const ListDivider = ({ inset = false, style, ...props }: ListDividerProps) => {
     <View role="listitem">
       <View
         role="separator"
-        style={[styles.divider, inset && styles.dividerInset, { backgroundColor: c.line }, style]}
+        style={[
+          styles.divider,
+          inset && styles.dividerInset,
+          { height: bw.hairline, backgroundColor: c.line },
+          style,
+        ]}
         {...props}
       />
     </View>
@@ -272,6 +278,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  divider: { height: 1, marginVertical: spacing.xs },
+  divider: { marginVertical: spacing.xs },
   dividerInset: { marginLeft: DIVIDER_INSET_PX },
 });

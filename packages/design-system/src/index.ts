@@ -171,4 +171,4 @@ export type { WheelItem } from './wheel';
 // step along: on web the scheme seam is `[data-theme]`, owned by the consumer's
 // own head script, and on native there was no seam at all. See src/lib/theme.ts.
 export { ThemeProvider, useThemeOverrides } from './lib/theme';
-export type { ThemeInScope, ThemeOverrides, ThemeScheme } from './lib/theme';
+export type { ThemeDensity, ThemeInScope, ThemeOverrides, ThemeScheme } from './lib/theme';

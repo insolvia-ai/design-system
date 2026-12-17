@@ -78,13 +78,13 @@ describe('Calendar (native leaf)', () => {
       render(<Calendar today={TODAY} />);
 
       const control = screen.getByRole('button', { name });
-      expect(getComputedStyle(control).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(control).outlineWidth).not.toBe('1px');
 
       act(() => control.focus());
 
       const style = getComputedStyle(control);
       expect(style.outlineStyle).toBe('solid');
-      expect(style.outlineWidth).toBe('2px');
+      expect(style.outlineWidth).toBe('1px');
       expect(style.outlineOffset).toBe('2px');
       expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
     });
@@ -112,9 +112,9 @@ describe('Calendar (native leaf)', () => {
 
       act(() => day.focus());
 
-      expect(getComputedStyle(day).outlineWidth).toBe('2px');
-      expect(getComputedStyle(previous).outlineWidth).not.toBe('2px');
-      expect(getComputedStyle(next).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(day).outlineWidth).toBe('1px');
+      expect(getComputedStyle(previous).outlineWidth).not.toBe('1px');
+      expect(getComputedStyle(next).outlineWidth).not.toBe('1px');
       expect(
         getComputedStyle(screen.getByRole('button', { name: '12 March 2026' })).outlineWidth,
       ).not.toBe('2px');
@@ -140,8 +140,8 @@ describe('Calendar (native leaf)', () => {
       const next = screen.getByRole('button', { name: '12 March 2026' });
       expect(document.activeElement).toBe(next);
       expect(next).toHaveAttribute('tabindex', '0');
-      expect(getComputedStyle(next).outlineWidth).toBe('2px');
-      expect(getComputedStyle(start).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(next).outlineWidth).toBe('1px');
+      expect(getComputedStyle(start).outlineWidth).not.toBe('1px');
     });
 
     // Where the two leaves genuinely part, and it is react-native-web's doing:
@@ -162,7 +162,7 @@ describe('Calendar (native leaf)', () => {
       await user.keyboard('{ArrowRight}');
 
       expect(document.activeElement).toBe(last);
-      expect(getComputedStyle(last).outlineWidth).toBe('2px');
+      expect(getComputedStyle(last).outlineWidth).toBe('1px');
       expect(screen.getByRole('button', { name: '12 March 2026' })).toHaveAttribute(
         'tabindex',
         '0',

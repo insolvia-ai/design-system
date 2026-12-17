@@ -170,7 +170,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // platform, and the two leaves disagreed for no stated reason.
             // Field.Control stays 40 on BOTH leaves — it already agrees, and
             // the distinction above is the reason.
-            'flex h-11 w-full items-center justify-between gap-sm rounded-md border border-line bg-card px-sm',
+            'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-line bg-card px-sm',
             'font-body text-sm text-ink',
             focusRing,
             'touch-manipulation',
@@ -193,7 +193,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // `ring-offset-bg` matches the gap `focusRing` paints, and the
             // classes are identical to its focus-visible ones, so the two
             // never fight when both apply.
-            open && 'ring-2 ring-accent ring-offset-2 ring-offset-bg',
+            open && 'ring-1 ring-accent ring-offset-2 ring-offset-bg',
             'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
             invalid && 'border-danger',
             className,
@@ -233,8 +233,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // closes the list before the click lands.
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border border-line bg-card py-xs',
-              'font-body text-sm text-ink shadow-lg',
+              'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border-hairline border-popover-line bg-popover py-xs',
+              'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:p-xs',
             )}
           >
             {options.map((option) => {
@@ -264,7 +264,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                     // native leaf already committed to; the web leaf simply
                     // had no floor at all.
                     'flex min-h-[44px] cursor-pointer items-center px-sm py-xs',
-                    option.value === active && 'bg-surface-alt',
+                    'compact:min-h-8 compact:rounded-md compact:py-0 compact:text-[13px]',
+                    option.value === active && 'bg-popover-hover',
                     isSelected && 'font-medium',
                     option.disabled && 'cursor-not-allowed text-muted',
                   )}

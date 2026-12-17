@@ -24,15 +24,15 @@ import { useNativeColors } from './native-theme';
  * The ring's geometry, minus its colour.
  *
  * Tailwind draws the web ring as two stacked box-shadows: 2px of `--color-bg`
- * hugging the control, then 2px of `--color-accent` — which reads as a 2px gap
- * and then 2px of gold. React Native has no box-shadow, but it has had
+ * hugging the control, then 1px of `--color-accent` — which reads as a 2px gap
+ * and then a 1px line in the accent colour. React Native has no box-shadow, but it has had
  * `outline*` since the style props landed, and `outlineOffset` produces the
  * same gap. The gap is transparent here rather than painted `--color-bg`; on
  * the page background those are the same pixels.
  */
 export const nativeFocusRing = {
   outlineStyle: 'solid',
-  outlineWidth: 2,
+  outlineWidth: 1,
   outlineOffset: 2,
 } as const;
 

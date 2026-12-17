@@ -123,7 +123,7 @@ describe('Select (native leaf)', () => {
       // The paint AND the a11y consequence: the same `active` state drives
       // both, which is what makes hover and the arrow keys one mechanism
       // rather than two.
-      expect(rgb(option.style.backgroundColor)).toEqual(rgb(colors.light.surfaceAlt));
+      expect(rgb(option.style.backgroundColor)).toEqual(rgb(colors.light.popoverHover));
       const id = screen.getByRole('combobox').getAttribute('aria-activedescendant');
       expect(document.getElementById(id!)).toBe(option);
     });

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   AlertContext,
@@ -32,6 +32,7 @@ const AlertRoot = ({
 }: AlertRootProps) => {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const ctx = React.useMemo(
     () => ({ intent, onDismiss, dismissLabel }),
     [intent, onDismiss, dismissLabel],
@@ -52,7 +53,13 @@ const AlertRoot = ({
         role={alertRole(intent)}
         style={[
           styles.root,
-          { borderRadius: r.md },
+          {
+            borderRadius: r.md,
+            // Three sides only: the left edge is the 4dp intent stripe.
+            borderTopWidth: bw.hairline,
+            borderRightWidth: bw.hairline,
+            borderBottomWidth: bw.hairline,
+          },
           {
             borderColor: c.line,
             borderLeftColor: stripeColor[intent],
@@ -118,7 +125,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
-    borderWidth: 1,
     // Matches the web leaf's `border-l-4`.
     borderLeftWidth: 4,
     padding: spacing.md,
