@@ -429,11 +429,11 @@ function SelectAllCheckbox({
       onBlur={focus.blur}
       style={[
         styles.checkbox,
-        // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp fieldLine outline.
+        // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp controlLine outline.
         compact && styles.checkboxCompact,
         { borderRadius: r.xs, borderWidth: 1 },
         {
-          borderColor: checked || state === 'some' ? c.primary : c.fieldLine,
+          borderColor: checked || state === 'some' ? c.primary : c.controlLine,
           backgroundColor: checked || state === 'some' ? c.primary : c.card,
         },
         focus.ringStyle,
@@ -478,11 +478,11 @@ function RowCheckbox({
       onBlur={focus.blur}
       style={[
         styles.checkbox,
-        // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp fieldLine outline.
+        // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp controlLine outline.
         compact && styles.checkboxCompact,
         { borderRadius: r.xs, borderWidth: 1 },
         {
-          borderColor: checked ? c.primary : c.fieldLine,
+          borderColor: checked ? c.primary : c.controlLine,
           backgroundColor: checked ? c.primary : c.card,
         },
         focus.ringStyle,

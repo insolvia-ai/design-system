@@ -22,7 +22,7 @@ the PR is why, what was rejected, and how it was verified.
 
 **Widen your range to take this:** `^0.26.x` will not resolve it.
 
-**Take `@insolvia-ai/tokens` 0.8.0 with it** on React Native: the native leaves
+**Take `@insolvia-ai/tokens` 0.9.0 with it** on React Native: the native leaves
 read its new `lineStrong` role and `typeScale`. **React Native consumers must
 install `react-native-svg`** (`npx expo install react-native-svg`) — control
 icons are SVG now, and like `react-native` it resolves from your app rather
@@ -122,6 +122,23 @@ throughout; what changes is behaviour.
   `noUnusedLocals` / `noUnusedParameters`.
 
 [#42](https://github.com/insolvia-ai/design-system/pull/42)
+
+## 0.27.0 — minor
+
+**Widen your range to take this:** `^0.26.x` will not resolve it. **React
+Native consumers: take `@insolvia-ai/tokens` 0.8.0 with it**, because the
+native Checkbox, Radio and Switch read the new `controlLine` role.
+
+- **Text fields take the reference's colours**: Input, Textarea,
+  InputGroup, PasswordInput, NumberInput, PinInput, DateInput and the Select
+  and Combobox triggers paint the new `field` and `fieldLine` from tokens
+  0.8.0. The edge is quieter and about 2.4:1 against the page, under WCAG
+  1.4.11's 3:1, by choice; the tokens changelog says why. On web the border
+  now eases over 150ms on hover and focus.
+- **Unchecked Checkbox, Radio and off Switch keep their 3:1 edge** through
+  the new `controlLine` role, so they do not get fainter with the fields.
+
+See [#41](https://github.com/insolvia-ai/design-system/pull/41).
 
 ## 0.26.0 — minor
 

@@ -16,13 +16,14 @@ the PR is why, what was rejected, and how it was verified.
 > `0.1.x` is absent because it was never published — the package was
 > `private: true` while every consumer resolved it from the same workspace.
 
-## 0.8.0 — minor
+## 0.9.0 — minor
 
-**Widen your range to take this:** `^0.7.x` will not resolve it.
+**Widen your range to take this:** `^0.8.x` will not resolve it.
 
-- **New `lineStrong` colour role** for the boundary of a checkbox, radio,
-  switch track or rating star: 3.3:1 or better against every surface in both
-  schemes. `fieldLine` stays a text field's edge.
+- **New `lineStrong` colour role** for an outline that is all a thing draws
+  (an unfilled rating star, an upcoming step's ring, a grouped avatar's edge):
+  3.3:1 or better against every surface in both schemes. Unchecked controls
+  keep `controlLine` (0.8.0), and `fieldLine` stays a text field's edge.
 - **New `typeScale` export** (xs–3xl, size and line height), the steps
   `theme.css` hands Tailwind's `text-*` utilities.
 - **`theme.css` sets `color-scheme`** — `light` on the root, `dark` under the
@@ -34,6 +35,25 @@ the PR is why, what was rejected, and how it was verified.
   style, so a native surface lifts exactly as the web one does.
 
 [#42](https://github.com/insolvia-ai/design-system/pull/42)
+
+## 0.8.0 — minor
+
+**Widen your range to take this:** `^0.7.x` will not resolve it.
+
+- **Text fields match a measured reference.** `field` is `#212123` in dark
+  (was `#1F1F21`); `fieldLine` is `#505155` in dark and `#A4A4A6` in light
+  (were `#68696D` and `#8A8C91`). The light value is derived, not measured:
+  the same 2.36:1 against the light page that the reference's dark edge has
+  against the dark one.
+- **The text-field edge is now below WCAG 1.4.11's 3:1**, at about 2.4:1
+  against `bg` in both schemes. That is a deliberate choice to match the
+  reference: a field still reads by its fill and its placeholder.
+- **`controlLine`** is new, and holds the old 3:1 values (`#68696D` dark,
+  `#8A8C91` light). It is the edge of an unchecked Checkbox or Radio and an
+  off Switch's track, where the edge is the only sign a control is there.
+  Anything of your own that used `fieldLine` for that job should move to it.
+
+See [#41](https://github.com/insolvia-ai/design-system/pull/41).
 
 ## 0.7.0 — minor
 

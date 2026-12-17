@@ -179,7 +179,7 @@ function Column({
                     disabled={rowDisabled}
                     onChange={() => onToggle(option.value)}
                     className={cn(
-                      'm-0 size-5 shrink-0 cursor-[inherit] appearance-none rounded-xs border border-field-line bg-card touch-manipulation compact:size-4',
+                      'm-0 size-5 shrink-0 cursor-[inherit] appearance-none rounded-xs border border-control-line bg-card touch-manipulation compact:size-4',
                       'checked:border-primary checked:bg-primary',
                       focusRing,
                     )}

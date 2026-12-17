@@ -71,7 +71,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       <div
         data-state={state.value === null ? 'empty' : 'filled'}
         className={cn(
-          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
           'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
           // Every border state, so hover and focus cannot repaint an invalid edge.
           isInvalid &&

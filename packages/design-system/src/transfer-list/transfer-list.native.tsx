@@ -239,12 +239,12 @@ function Row({
         testID={`transfer-list-box-${option.value}`}
         accessible={false}
         style={[
-          // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp fieldLine outline.
+          // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp controlLine outline.
           styles.box,
           compact ? styles.boxCompact : null,
           { borderRadius: r.xs, borderWidth: 1 },
           {
-            borderColor: checked ? c.primary : c.fieldLine,
+            borderColor: checked ? c.primary : c.controlLine,
             backgroundColor: checked ? c.primary : c.card,
           },
         ]}

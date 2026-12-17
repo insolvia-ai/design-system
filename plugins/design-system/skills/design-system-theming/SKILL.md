@@ -44,7 +44,8 @@ These are the names an override may use:
 | `surfaceAlt` | Secondary surface; hover and selected fills |
 | `control` | The filled resting surface of a small control (a chip, an active tab, a pressed toggle) |
 | `popover` / `popoverLine` / `popoverHover` | Floating surfaces (menus, listboxes, popovers), their border, a highlighted row |
-| `field` / `fieldLine` / `fieldLineHover` | A text field's fill, its border (measured to 3:1), its hovered border |
+| `field` / `fieldLine` / `fieldLineHover` | A text field's fill, its border, its hovered border. **`fieldLine` is below 3:1 on purpose** (about 2.4:1 against `bg`, matched to a reference): don't use it for an edge that is the only sign of a control |
+| `controlLine` | The edge of an unchecked Checkbox or Radio and an off Switch's track, held at 3:1 on `bg`, `card` and `raised` (tokens 0.8.0) |
 | `secondary` / `secondaryHover` | A secondary Button's fill |
 | `ink` | Body text |
 | `inkStrong` | What a user typed into a field |
@@ -54,7 +55,7 @@ These are the names an override may use:
 | `primaryInk` | Primary as TEXT or a glyph (links, active labels); the fill is too dark to read as text in the dark scheme |
 | `accent` | The focus ring |
 | `line` | Dividers and surface edges (cards, popovers, table rules) |
-| `lineStrong` | Boundary of an interactive control (select, radio, switch track) — 3:1 on every surface, both schemes. A text field or checkbox edge is `fieldLine` |
+| `lineStrong` | An outline that is all a thing draws (unfilled rating star, upcoming step ring, grouped avatar edge) — 3:1 on every surface, both schemes. An unchecked control's edge is `controlLine`; a text field's is `fieldLine` |
 | `success` / `warning` / `danger` | Status |
 | `info` / `caution` | The accents of an informational and a cautionary Alert. `caution` is warmer than `warning` |
 

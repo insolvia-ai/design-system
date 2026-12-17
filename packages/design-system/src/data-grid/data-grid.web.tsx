@@ -56,7 +56,7 @@ const GridCheckbox = React.forwardRef<
       type="checkbox"
       checked={checked}
       className={cn(
-        'm-0 size-5 shrink-0 cursor-pointer appearance-none rounded-xs border border-field-line bg-card compact:size-4 touch-manipulation',
+        'm-0 size-5 shrink-0 cursor-pointer appearance-none rounded-xs border border-control-line bg-card compact:size-4 touch-manipulation',
         'hover:bg-surface-alt checked:border-primary checked:bg-primary checked:hover:bg-primary-hover',
         'indeterminate:border-primary indeterminate:bg-primary',
         focusRing,

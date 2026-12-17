@@ -53,8 +53,8 @@ const SwitchRoot = React.forwardRef<HTMLButtonElement, SwitchRootProps>(
           }}
           className={cn(
             'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors duration-fast ease-standard',
-            // fieldLine, not line: the off track must meet 3:1 against its surface (WCAG 1.4.11).
-            'data-[state=unchecked]:bg-field-line data-[state=checked]:bg-primary',
+            // controlLine, not line: the off track must meet 3:1 against its surface (WCAG 1.4.11).
+            'data-[state=unchecked]:bg-control-line data-[state=checked]:bg-primary',
             focusRing,
             'touch-manipulation',
             // A 24px-tall track: the target grows to 44, the track does not.

@@ -105,9 +105,9 @@ const RadioGroupItem = ({
           styles.item,
           compact && styles.itemCompact,
           {
-            // 1 in fieldLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
+            // 1 in controlLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
             borderWidth: 1,
-            borderColor: itemState.checked ? c.primary : c.fieldLine,
+            borderColor: itemState.checked ? c.primary : c.controlLine,
             backgroundColor:
               !itemState.disabled && state.pressed
                 ? c.line

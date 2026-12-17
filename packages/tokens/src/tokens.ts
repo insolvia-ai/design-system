@@ -57,11 +57,14 @@ export interface ColorScheme {
   /** Text-field fill: Input, Textarea, and every control drawn like one. */
   readonly field: string;
 
-  /** Text-field border, at the 3:1 non-text floor against [field] and [bg] in both schemes. */
+  /** Text-field border, matched to a measured reference: about 2.4:1 against [bg] in both schemes, BELOW WCAG 1.4.11's 3:1. A deliberate choice — a field still reads by its fill and its placeholder. An edge that is the ONLY sign of a control uses [controlLine]. */
   readonly fieldLine: string;
 
   /** Hovered text-field border. */
   readonly fieldLineHover: string;
+
+  /** The edge of an unchecked Checkbox or Radio and an off Switch's track — the only thing that shows such a control is there, so it holds WCAG 1.4.11's 3:1 on [bg], [card] and [raised] in both schemes. */
+  readonly controlLine: string;
 
   /** Secondary Button fill. [ink] on it is 13.5:1 in both schemes. */
   readonly secondary: string;
@@ -108,7 +111,7 @@ export interface ColorScheme {
   /** Thin divider/border color. */
   readonly line: string;
 
-  /** Boundary of an interactive control — the edge of a checkbox, radio, switch track, unfilled rating star — where WCAG 1.4.11 asks for 3:1 against what surrounds it. Measured: light 4.31:1 on [bg], 4.53:1 on [card], 3.81:1 on [surfaceAlt]; dark 3.91:1 on [bg], 3.78:1 on [card], 3.28:1 on [surfaceAlt]. [fieldLine] is a text field's own edge and is measured against [field]; this one is measured against every surface a control lands on, which is why it is a step firmer. Kept apart from [line] so dividers stay quiet while the things a user can operate do not. */
+  /** An outline that is the only thing drawn and must still read at WCAG 1.4.11's 3:1: an unfilled rating star, an upcoming step's ring, a grouped avatar's edge. Measured: light 4.31:1 on [bg], 4.53:1 on [card], 3.81:1 on [surfaceAlt]; dark 3.91:1 on [bg], 3.78:1 on [card], 3.28:1 on [surfaceAlt]. An unchecked Checkbox, Radio or off Switch uses [controlLine]; a text field's edge is [fieldLine]. Kept apart from [line] so dividers stay quiet. */
   readonly lineStrong: string;
 
   /** Success/confirmed state. Clears 4.5:1 on bg, card and surfaceAlt in both schemes. */
@@ -249,8 +252,9 @@ export const colors = {
     header: '#EDEDEF',
     control: '#F0F0F2',
     field: '#FFFFFF',
-    fieldLine: '#8A8C91',
+    fieldLine: '#A4A4A6',
     fieldLineHover: '#74767E',
+    controlLine: '#8A8C91',
     secondary: '#F0F0F2',
     secondaryHover: '#EBEBED',
     popover: '#FFFFFF',
@@ -318,9 +322,10 @@ export const colors = {
     raised: '#1A1A1B',
     header: '#1A1A1B',
     control: '#2A2B2D',
-    field: '#1F1F21',
-    fieldLine: '#68696D',
+    field: '#212123',
+    fieldLine: '#505155',
     fieldLineHover: '#70727C',
+    controlLine: '#68696D',
     secondary: '#1B1B1C',
     secondaryHover: '#222224',
     popover: '#1E1E20',
