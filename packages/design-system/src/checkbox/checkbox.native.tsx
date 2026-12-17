@@ -88,10 +88,10 @@ const CheckboxRoot = ({
         style={(pressState) => [
           styles.base,
           compact && styles.baseCompact,
-          // 1 in fieldLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
+          // 1 in controlLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
           { borderRadius: r.xs, borderWidth: 1 },
           {
-            borderColor: active ? c.primary : c.fieldLine,
+            borderColor: active ? c.primary : c.controlLine,
             backgroundColor: active
               ? c.primary
               : (hovered || pressState.pressed) && !state.disabled

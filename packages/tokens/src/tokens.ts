@@ -57,11 +57,14 @@ export interface ColorScheme {
   /** Text-field fill: Input, Textarea, and every control drawn like one. */
   readonly field: string;
 
-  /** Text-field border, at the 3:1 non-text floor against [field] and [bg] in both schemes. */
+  /** Text-field border, matched to a measured reference: about 2.4:1 against [bg] in both schemes, BELOW WCAG 1.4.11's 3:1. A deliberate choice — a field still reads by its fill and its placeholder. An edge that is the ONLY sign of a control uses [controlLine]. */
   readonly fieldLine: string;
 
   /** Hovered text-field border. */
   readonly fieldLineHover: string;
+
+  /** The edge of an unchecked Checkbox or Radio and an off Switch's track — the only thing that shows such a control is there, so it holds WCAG 1.4.11's 3:1 on [bg], [card] and [raised] in both schemes. */
+  readonly controlLine: string;
 
   /** Secondary Button fill. [ink] on it is 13.5:1 in both schemes. */
   readonly secondary: string;
@@ -246,8 +249,9 @@ export const colors = {
     header: '#EDEDEF',
     control: '#F0F0F2',
     field: '#FFFFFF',
-    fieldLine: '#8A8C91',
+    fieldLine: '#A4A4A6',
     fieldLineHover: '#74767E',
+    controlLine: '#8A8C91',
     secondary: '#F0F0F2',
     secondaryHover: '#EBEBED',
     popover: '#FFFFFF',
@@ -314,9 +318,10 @@ export const colors = {
     raised: '#1A1A1B',
     header: '#1A1A1B',
     control: '#2A2B2D',
-    field: '#1F1F21',
-    fieldLine: '#68696D',
+    field: '#212123',
+    fieldLine: '#505155',
     fieldLineHover: '#70727C',
+    controlLine: '#68696D',
     secondary: '#1B1B1C',
     secondaryHover: '#222224',
     popover: '#1E1E20',

@@ -79,8 +79,8 @@ const CheckboxRoot = React.forwardRef<HTMLButtonElement, CheckboxRootProps>(
           }}
           className={cn(
             // Compact draws a 16px box; the ::after grows the hit area back to the 24px target floor.
-            // 1px in fieldLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
-            'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border border-field-line bg-card',
+            // 1px in controlLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
+            'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border border-control-line bg-card',
             'compact:size-4 compact:after:absolute compact:after:-inset-1 compact:after:content-[""]',
             'enabled:aria-[checked=false]:hover:bg-surface-alt enabled:aria-[checked=false]:active:bg-line',
             'enabled:aria-checked:hover:bg-primary-hover enabled:aria-[checked=mixed]:hover:bg-primary-hover',

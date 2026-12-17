@@ -18,6 +18,23 @@ the PR is why, what was rejected, and how it was verified.
 > the merge — which is why there is no 0.8.0–0.8.2, no 0.9.x, and no
 > 0.10.0–0.10.1.
 
+## 0.27.0 — minor
+
+**Widen your range to take this:** `^0.26.x` will not resolve it. **React
+Native consumers: take `@insolvia-ai/tokens` 0.8.0 with it**, because the
+native Checkbox, Radio and Switch read the new `controlLine` role.
+
+- **Text fields take the reference's colours**: Input, Textarea,
+  InputGroup, PasswordInput, NumberInput, PinInput, DateInput and the Select
+  and Combobox triggers paint the new `field` and `fieldLine` from tokens
+  0.8.0. The edge is quieter and about 2.4:1 against the page, under WCAG
+  1.4.11's 3:1, by choice; the tokens changelog says why. On web the border
+  now eases over 150ms on hover and focus.
+- **Unchecked Checkbox, Radio and off Switch keep their 3:1 edge** through
+  the new `controlLine` role, so they do not get fainter with the fields.
+
+See [#41](https://github.com/insolvia-ai/design-system/pull/41).
+
 ## 0.26.0 — minor
 
 **Widen your range to take this:** `^0.25.x` will not resolve it. Additive:

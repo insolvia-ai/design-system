@@ -33,8 +33,9 @@
   --color-header: #ededef;
   --color-control: #f0f0f2;
   --color-field: #ffffff;
-  --color-field-line: #8a8c91;
+  --color-field-line: #a4a4a6;
   --color-field-line-hover: #74767e;
+  --color-control-line: #8a8c91;
   --color-secondary: #f0f0f2;
   --color-secondary-hover: #ebebed;
   --color-popover: #ffffff;
@@ -186,9 +187,10 @@
   --color-raised: #1a1a1b;
   --color-header: #1a1a1b;
   --color-control: #2a2b2d;
-  --color-field: #1f1f21;
-  --color-field-line: #68696d;
+  --color-field: #212123;
+  --color-field-line: #505155;
   --color-field-line-hover: #70727c;
+  --color-control-line: #68696d;
   --color-secondary: #1b1b1c;
   --color-secondary-hover: #222224;
   --color-popover: #1e1e20;
