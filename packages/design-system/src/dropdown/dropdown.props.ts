@@ -89,17 +89,59 @@ export interface DropdownItemOwnProps extends DropdownIconOwnProps {
 // Sub-menus.
 //
 // A `Dropdown.Sub` nests inside a `Dropdown.Content` (or another Sub) and owns
-// ONE open/closed bit for its own flyout. It sits UNDER the root context
-// rather than replacing it: an item chosen three levels deep still closes the
-// whole menu through the root's `setOpen`, which is the selection contract
-// above and the reason `DropdownItem` never needs to know how deep it is.
+// ONE open/closed bit. It sits UNDER the root context rather than replacing
+// it: an item chosen three levels deep still closes the whole menu through the
+// root's `setOpen`, which is the selection contract above and the reason
+// `DropdownItem` never needs to know how deep it is.
+//
+// The bit means one of two things, by mode:
+//
+// - FLYOUT (web, a device that hovers): the sub-menu opens beside its row.
+// - DRILL-DOWN (native always; web where the device cannot hover): the
+//   sub-menu REPLACES its menu's rows in the same surface, under a Back row —
+//   the shape a touch screen's own menus take. A flyout needs room beside the
+//   menu that a phone does not have, and opens on a hover a finger cannot do.
+//   Here "open" means "drilled in".
+//
+// Drill-down needs the parent menu to hide every row but the sub that drilled
+// in. That is the LEVEL context: each menu (Content, SubContent) provides one,
+// a drilled-in Sub registers its id there, and every part reads it to hide
+// itself. Plain React state rather than CSS `:has()`, so both leaves share
+// the rule and a jsdom test can see it.
 //
 // Here as on the root, the keyboard grammar stays in the web leaf. What the
 // two leaves share is the state, the id pair, and the roles: the sub trigger
 // is a `menuitem` that also has `aria-haspopup="menu"` and `aria-expanded`,
 // and the sub content is a second `menu` labelled by that trigger.
 
+export interface DropdownLevelValue {
+  /** The `subMenuId` of the Sub drilled into from this menu, if any. */
+  drilled: string | null;
+  setDrilled: (drilled: string | null) => void;
+}
+
+export const DropdownLevelContext = React.createContext<DropdownLevelValue>({
+  drilled: null,
+  setDrilled: () => {},
+});
+
+/** The level a menu provides to its own rows. */
+export function useDropdownLevel(): DropdownLevelValue {
+  const [drilled, setDrilled] = React.useState<string | null>(null);
+  return React.useMemo(() => ({ drilled, setDrilled }), [drilled]);
+}
+
+/**
+ * True when a sibling Sub has drilled in and this row should not show. A Sub
+ * passes its own `subMenuId`, so the one that drilled in stays.
+ */
+export function useDrilledAway(self?: string): boolean {
+  const { drilled } = React.useContext(DropdownLevelContext);
+  return drilled !== null && drilled !== self;
+}
+
 export interface DropdownSubOwnProps {
+  /** Flyout open — or, on a touch screen, drilled in. */
   open?: boolean | undefined;
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
@@ -110,6 +152,11 @@ export interface DropdownSubContextValue {
   setOpen: (open: boolean) => void;
   subMenuId: string;
   subTriggerId: string;
+  /** True when this sub drills down in place instead of flying out. */
+  drill: boolean;
+  /** The trigger's label, which a drilled-in list repeats on its Back row. */
+  label: React.ReactNode;
+  setLabel: (label: React.ReactNode) => void;
   /**
    * Set by the trigger just before it opens the flyout, read once by the
    * flyout when it mounts: a keyboard or press open moves focus into the
@@ -131,18 +178,36 @@ export function useDropdownSubState(
   open: boolean | undefined,
   defaultOpen: boolean | undefined,
   onOpenChange: ((open: boolean) => void) | undefined,
+  drill: boolean,
 ): DropdownSubContextValue {
   const [isOpen, setOpen] = useControllableState<boolean>(open, defaultOpen ?? false, onOpenChange);
+  const [label, setLabel] = React.useState<React.ReactNode>(null);
   const id = React.useId();
   const focusOnOpen = React.useRef(false);
+  const subMenuId = `${id}-submenu`;
+  const level = React.useContext(DropdownLevelContext);
+  const { setDrilled } = level;
+  const drilledIn = drill && isOpen;
+
+  // Layout, not passive: the siblings must hide in the same paint the
+  // sub-menu appears in, or a frame shows both lists at once.
+  React.useLayoutEffect(() => {
+    if (!drilledIn) return undefined;
+    setDrilled(subMenuId);
+    return () => setDrilled(null);
+  }, [drilledIn, setDrilled, subMenuId]);
+
   return React.useMemo(
     () => ({
       open: isOpen,
       setOpen,
-      subMenuId: `${id}-submenu`,
+      subMenuId,
       subTriggerId: `${id}-subtrigger`,
+      drill,
+      label,
+      setLabel,
       focusOnOpen,
     }),
-    [isOpen, setOpen, id],
+    [isOpen, setOpen, subMenuId, id, drill, label],
   );
 }

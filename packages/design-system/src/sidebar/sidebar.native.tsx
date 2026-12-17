@@ -11,6 +11,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeColors,
@@ -29,6 +30,7 @@ import {
   type SidebarItemOwnProps,
   type SidebarRootOwnProps,
 } from './sidebar.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface SidebarRootProps extends ViewProps, SidebarRootOwnProps {
   children?: React.ReactNode;
@@ -66,11 +68,15 @@ const SidebarRoot = ({
   );
 };
 
-const SidebarHead = ({ style, children, ...props }: ViewProps & { children?: React.ReactNode }) => (
-  <View style={[styles.head, style]} {...props}>
-    {children}
-  </View>
-);
+const SidebarHead = ({ style, children, ...props }: ViewProps & { children?: React.ReactNode }) => {
+  const { collapsed } = useSidebarContext('Head');
+  // Logo + gap + Toggle is 72dp of a 64dp rail: stacked, the Toggle stays inside it.
+  return (
+    <View style={[styles.head, collapsed && styles.headCollapsed, style]} {...props}>
+      {children}
+    </View>
+  );
+};
 
 const SidebarLogo = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
@@ -105,6 +111,7 @@ const SidebarToggle = ({ children }: { children?: React.ReactNode }) => {
   const { collapsed, toggle, navId } = useSidebarContext('Toggle');
   const c = useNativeColors();
   const r = useNativeRadii();
+  const ring = useNativeFocusRing();
 
   const webAria = { 'aria-controls': navId } as object;
 
@@ -112,15 +119,27 @@ const SidebarToggle = ({ children }: { children?: React.ReactNode }) => {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={toggleLabel(collapsed)}
+      // 32dp box; 6 a side makes 44.
+      hitSlop={6}
       accessibilityState={{ expanded: !collapsed }}
       {...webAria}
       onPress={toggle}
-      style={[styles.toggle, { borderRadius: r.md }]}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[
+        styles.toggle,
+        collapsed && styles.toggleCollapsed,
+        { borderRadius: r.md },
+        ring.ringStyle ?? suppressPlatformFocusRing,
+      ]}
     >
-      {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-      <Text style={[styles.toggleGlyph, { color: c.muted }]}>
-        {children ?? (collapsed ? '»' : '«')}
-      </Text>
+      {children === undefined ? (
+        <Icon name={collapsed ? 'chevrons-right' : 'chevrons-left'} color={c.muted} />
+      ) : (
+        // A caller's glyph in a fixed box, not body copy — it keeps the
+        // platform face on purpose.
+        <Text style={[styles.toggleGlyph, { color: c.muted }]}>{children}</Text>
+      )}
     </Pressable>
   );
 };
@@ -282,8 +301,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
   },
+  headCollapsed: { flexDirection: 'column', paddingHorizontal: 0 },
   logo: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  logoText: { ...textScale.lg, fontWeight: '600' },
+  // The web mark sets no size or weight of its own; it inherits base, regular.
+  logoText: { ...textScale.base },
   title: { ...textScale.base, fontWeight: '600', flexShrink: 1 },
   toggle: {
     marginLeft: 'auto',
@@ -292,6 +313,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  toggleCollapsed: { marginLeft: 0 },
   toggleGlyph: { ...textScale.sm },
   nav: { flex: 1 },
   section: { paddingVertical: spacing.xs },

@@ -19,6 +19,7 @@ import type * as React from 'react';
 
 import { intentStyles, type ButtonIntent } from '../button/button.props';
 import { cn } from '../lib/cn';
+import { pressTransition } from '../lib/motion';
 import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 
 /**
@@ -101,7 +102,9 @@ export const iconIntentStyles: Record<IconButtonIntent, string> = {
 export const pressedStyles: Record<IconButtonIntent, string> = {
   primary: 'bg-primary-active',
   secondary: 'bg-line',
-  ghost: 'bg-line',
+  // `text-ink` too: a ghost glyph is muted at rest, and a toggled-on one that
+  // stayed muted read as off with a faint smudge behind it.
+  ghost: 'bg-line text-ink',
   danger: 'bg-danger-hover',
   // The same alpha the intent uses when pressed, held rather than flashed —
   // and alpha rather than a solid for the same reason as the row above.
@@ -113,8 +116,8 @@ export const pressedStyles: Record<IconButtonIntent, string> = {
  *
  * The `text-*` step sizes the GLYPH, for the two icon shapes that follow font
  * size — an icon-font character, and an SVG sized in `em`. An SVG with its own
- * `width`/`height` ignores it, which is correct: this package ships no icons
- * deliberately, so the caller's icon keeps the last word.
+ * `width`/`height` ignores it, which is correct: this package exports no
+ * icons deliberately, so the caller's icon keeps the last word.
  */
 export const iconSizeStyles: Record<IconButtonSize, string> = {
   sm: 'h-8 w-8 text-sm compact:h-6 compact:w-6',
@@ -161,6 +164,13 @@ export interface IconButtonOwnProps {
    */
   pressed?: boolean | undefined;
   /**
+   * Busy: a Spinner in place of the (kept, transparent) icon, the busy state
+   * announced, presses ignored — focusable and filled throughout. The same
+   * contract as Button's; `loadingSpinnerSize` in button.props has why it is
+   * not `disabled`.
+   */
+  loading?: boolean | undefined;
+  /**
    * The icon. Required: an icon button with no icon is an empty square, and
    * nothing downstream can tell that from a missing import.
    */
@@ -195,7 +205,8 @@ export function iconButtonClass({
   className,
 }: IconButtonClassOptions = {}) {
   return cn(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-0 font-body no-underline transition-colors',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-0 font-body no-underline',
+    pressTransition,
     focusRing,
     'touch-manipulation',
     disabledStyles,

@@ -4,11 +4,12 @@
 // the document, so `screen` queries reach the modal content as usual.
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { Animated } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { colors } from '@insolvia-ai/tokens';
 
-import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
+import { rgb, setPrefersColorScheme, setPrefersReducedMotion } from '../../vitest.native.setup';
 import { AlertDialog } from './alert-dialog';
 
 function DiscardIntake() {
@@ -26,6 +27,10 @@ function DiscardIntake() {
 }
 
 describe('AlertDialog (native leaf)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('mounts the modal content when the trigger is pressed', async () => {
     const user = userEvent.setup();
     render(<DiscardIntake />);
@@ -70,6 +75,25 @@ describe('AlertDialog (native leaf)', () => {
 
     expect(screen.getByRole('dialog', { name: 'Discard this intake?' })).toBeInTheDocument();
     expect(screen.getByRole('alertdialog', { name: 'Discard this intake?' })).toBeInTheDocument();
+  });
+
+  // Same motion contract as Dialog's native leaf — see dialog.native.test.tsx.
+  it('enters through its own animation, and not at all under reduce motion', async () => {
+    const timing = vi.spyOn(Animated, 'timing');
+    const user = userEvent.setup();
+    const { unmount } = render(<DiscardIntake />);
+
+    await user.click(screen.getByRole('button', { name: 'Discard intake' }));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(timing).toHaveBeenCalled();
+    unmount();
+
+    timing.mockClear();
+    setPrefersReducedMotion(true);
+    render(<DiscardIntake />);
+    await user.click(screen.getByRole('button', { name: 'Discard intake' }));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(timing).not.toHaveBeenCalled();
   });
 
   // The 0.2.1 regression class: colors must resolve from the scheme at render

@@ -59,4 +59,24 @@ describe('SplitButton', () => {
     );
     expect(screen.getByRole('button', { name: 'More options' })).toBeInTheDocument();
   });
+
+  // One lift for the whole pill: a shadow per segment overlapped at the seam
+  // and drew a dark outline down the divider.
+  it('draws the primary lift once, on the group, not per segment', () => {
+    render(
+      <SplitButton.Root intent="primary">
+        <SplitButton.Action>Publish</SplitButton.Action>
+        <SplitButton.Menu>
+          <Dropdown.Item>Schedule</Dropdown.Item>
+        </SplitButton.Menu>
+      </SplitButton.Root>,
+    );
+
+    expect(screen.getByRole('group')).toHaveClass('shadow-button');
+    for (const name of ['Publish', 'More options']) {
+      const segment = screen.getByRole('button', { name });
+      expect(segment).toHaveClass('bg-primary');
+      expect(segment).not.toHaveClass('shadow-button');
+    }
+  });
 });

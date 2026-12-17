@@ -5,7 +5,6 @@
 // react-native-web forwards it to the DOM's `role` attribute verbatim — the
 // exact `role="group"` the web leaf sets directly, so this is the real native
 // equivalent rather than an approximation.
-import * as React from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';

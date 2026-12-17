@@ -84,6 +84,15 @@ const SPACING_SCALE = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const;
  * combination this rule exists to protect.
  */
 /**
+ * WHY THE MOTION TOKENS ARE NAMED HERE TOO.
+ *
+ * Same failure as the spacing scale: tailwind-merge validates `duration-*` as a
+ * number and `ease-*` against Tailwind's stock curves, so `duration-fast` and
+ * `ease-standard` (`lib/motion.ts`) were words it did not know, and a caller's
+ * `duration-300` or `ease-linear` landed BESIDE a leaf's token instead of
+ * replacing it — stylesheet order decided. Naming the token values in the
+ * existing groups makes a motion override behave like any other.
+ *
  * WHY `hairline` IS NAMED. tailwind-merge reads an unknown `border-<name>` as a
  * border COLOUR, so `cn('border-hairline border-line', 'border-danger')` — the
  * invalid state of every input — dropped the width and the border vanished.
@@ -92,6 +101,10 @@ const SPACING_SCALE = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const;
 const twMerge = extendTailwindMerge({
   extend: {
     theme: { spacing: [...SPACING_SCALE], borderWidth: ['hairline'], borderRadius: ['pill'] },
+    classGroups: {
+      duration: [{ duration: ['fast', 'base'] }],
+      ease: [{ ease: ['standard'] }],
+    },
     conflictingClassGroups: { 'text-overflow': ['text-wrap'] },
   },
 });

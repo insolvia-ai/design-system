@@ -31,6 +31,18 @@ const rows: Row[] = [
 ];
 
 describe('DataGrid (native leaf)', () => {
+  it('an end-aligned cell pushes rendered content to the end, and width-less columns share the row', () => {
+    const rendered: DataGridColumn<Row>[] = [
+      { key: 'name', header: 'Name' },
+      { key: 'score', header: 'Score', align: 'end', render: (row) => <b>{row.score}</b> },
+    ];
+    render(<DataGrid columns={rendered} rows={rows} />);
+
+    const [nameCell, scoreCell] = within(screen.getAllByRole('row')[1]!).getAllByRole('cell');
+    expect(getComputedStyle(scoreCell!).alignItems).toBe('flex-end');
+    expect(getComputedStyle(nameCell!).flexGrow).toBe('1');
+  });
+
   it('a sortable header is a button naming the column and its current direction, and pressing it fires onSortChange', async () => {
     const user = userEvent.setup();
     const onSortChange = vi.fn();
@@ -95,7 +107,7 @@ describe('DataGrid (native leaf)', () => {
     expect(within(headerRow).getAllByRole('columnheader')).toHaveLength(columns.length);
   });
 
-  // The 0.18.0 regression, recurring: this leaf shipped in 0.21.0 with no
+  // The 0.18.0 regression, recurring: this leaf shipped in 0.20.0 with no
   // `useNativeFocusRing` at all, so every one of its controls fell through to
   // Chrome's blue `outline-style: auto` under react-native-web while the web
   // leaf drew the package's own ring. A grid is tabbed through end to end, so

@@ -22,4 +22,23 @@ describe('Badge (native leaf)', () => {
 
     expect(rgb(getComputedStyle(screen.getByText('Draft')).color)).toEqual(rgb(colors.dark.ink));
   });
+
+  // The web leaf's dot is `size-1.5` at both sizes; this one drew 8px at `md`.
+  it('draws a 6px intent dot at every size', () => {
+    render(
+      <>
+        <Badge intent="success" size="sm" testID="sm">
+          sm
+        </Badge>
+        <Badge intent="success" size="md" testID="md">
+          md
+        </Badge>
+      </>,
+    );
+
+    for (const id of ['sm', 'md']) {
+      const dot = screen.getByTestId(id).firstElementChild as HTMLElement;
+      expect(dot).toHaveStyle({ width: '6px', height: '6px' });
+    }
+  });
 });

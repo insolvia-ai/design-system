@@ -4,7 +4,7 @@ The single source of truth for every design token, published as
 `@insolvia-ai/tokens`. Human docs: [`README.md`](README.md).
 
 - **`tokens.json` is the only place token values live** — pure data, no CSS, no
-  TypeScript. Every color, spacing step, radius, shadow, and font.
+  TypeScript. Every color, spacing step, radius, shadow, font, and type-scale step.
 - **Never hand-edit a generated file.** `tool/generate-tokens.ts` produces three
   outputs: `packages/design-system/src/styles/theme.css`, this package's own
   `src/tokens.ts`, and its `src/colors.json`. To change a value: edit

@@ -17,7 +17,8 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { anchoredEnter } from '../lib/motion';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   PopoverContext,
   useHoverClose,
@@ -175,6 +176,9 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
         className={cn(
           'absolute left-0 top-full z-20 mt-xs flex w-max max-w-[20rem] flex-col gap-sm',
           'rounded-lg border-hairline border-popover-line bg-popover p-md shadow-popover',
+          // Grows out of the trigger it hangs from: top-left, where it is anchored.
+          'origin-top-left',
+          anchoredEnter,
           className,
         )}
         {...props}
@@ -214,6 +218,8 @@ const PopoverClose = React.forwardRef<HTMLButtonElement, React.ComponentPropsWit
         }}
         className={cn(
           'cursor-pointer self-start py-xs font-body text-sm font-medium text-ink',
+          // A 28px-tall word; the overlay takes the target to 44.
+          coarseTouchTarget,
           focusRing,
           'touch-manipulation',
           disabledStyles,

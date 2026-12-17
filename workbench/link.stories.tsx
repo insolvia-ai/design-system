@@ -66,27 +66,33 @@ const meta = {
     disabled: { control: 'boolean' },
     openOnPress: { control: 'boolean' },
   },
+  // Both panes set the same 14/20 text the link sits in: the web leaf inherits
+  // its size (the pane's 16px, before), the native one takes RN's 14 default,
+  // so a bare pair compared two different contexts rather than two links.
   render: (args) => (
     <LeafPair
       web={
-        <LinkWeb
-          href={args.href}
-          tone={args.tone}
-          underline={args.underline}
-          external={args.external}
-          disabled={args.disabled}
-          onClick={(event) => {
-            // A story must not navigate the workbench out from under itself;
-            // the arg is what the play counts.
-            event.preventDefault();
-            args.onPress();
-          }}
-        >
-          {args.children}
-        </LinkWeb>
+        <div className="font-body text-sm">
+          <LinkWeb
+            href={args.href}
+            tone={args.tone}
+            underline={args.underline}
+            external={args.external}
+            disabled={args.disabled}
+            onClick={(event) => {
+              // A story must not navigate the workbench out from under itself;
+              // the arg is what the play counts.
+              event.preventDefault();
+              args.onPress();
+            }}
+          >
+            {args.children}
+          </LinkWeb>
+        </div>
       }
       native={
         <LinkNative
+          style={{ fontSize: 14, lineHeight: 20 }}
           href={args.href}
           tone={args.tone}
           underline={args.underline}
@@ -136,7 +142,7 @@ export const Tones: Story = {
   render: (args) => (
     <LeafPair
       web={
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <div className="font-body text-sm" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           {TONES.map((tone) => (
             <LinkWeb key={tone} href={args.href} tone={tone}>
               {tone}
@@ -145,7 +151,7 @@ export const Tones: Story = {
         </div>
       }
       native={
-        <InkText>
+        <InkText style={{ fontSize: 14, lineHeight: 20 }}>
           {TONES.map((tone, index) => (
             <React.Fragment key={tone}>
               {index > 0 ? '   ' : null}
@@ -170,7 +176,7 @@ export const Underline: Story = {
     <LeafPair
       note="Native has no pointer to hover with, so its 'hover' pane reads the same as 'always' — see link.native.tsx."
       web={
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <div className="font-body text-sm" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           {UNDERLINES.map((underline) => (
             <LinkWeb key={underline} href={args.href} underline={underline}>
               {underline}
@@ -179,7 +185,7 @@ export const Underline: Story = {
         </div>
       }
       native={
-        <InkText>
+        <InkText style={{ fontSize: 14, lineHeight: 20 }}>
           {UNDERLINES.map((underline, index) => (
             <React.Fragment key={underline}>
               {index > 0 ? '   ' : null}

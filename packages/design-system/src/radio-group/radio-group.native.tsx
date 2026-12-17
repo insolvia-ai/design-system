@@ -20,6 +20,7 @@ import { Pressable, StyleSheet, View, type PressableProps, type ViewProps } from
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
+import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity } from '../lib/native-theme';
 import {
@@ -68,6 +69,8 @@ const RadioGroupItem = ({
   value,
   disabled: itemDisabled = false,
   style,
+  onFocus,
+  onBlur,
   children,
   ...props
 }: RadioGroupItemProps) => {
@@ -76,19 +79,28 @@ const RadioGroupItem = ({
   const c = useNativeColors();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  const focus = useNativeFocusRing(itemState.disabled);
 
   return (
     <RadioGroupItemContext.Provider value={itemState}>
       <Pressable
         accessibilityRole="radio"
+        // A 20dp circle (16 compact); 12 (14) a side is the 44dp floor, with no change to layout.
+        hitSlop={compact ? 14 : 12}
         accessibilityState={{ checked: itemState.checked, disabled: itemState.disabled }}
         aria-checked={itemState.checked}
         disabled={itemState.disabled}
         onPress={() => {
           if (!itemState.disabled) root.setValue(value);
         }}
-        // Compact draws a 16dp circle; the slop restores the 24dp target floor.
-        hitSlop={compact ? 4 : undefined}
+        onFocus={(event) => {
+          focus.focus();
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          focus.blur();
+          onBlur?.(event);
+        }}
         style={(state) => [
           styles.item,
           compact && styles.itemCompact,
@@ -104,6 +116,7 @@ const RadioGroupItem = ({
                   : c.card,
             opacity: itemState.disabled ? 0.5 : 1,
           },
+          focus.ringStyle,
           typeof style === 'function' ? style(state) : style,
         ]}
         {...hoverProps}

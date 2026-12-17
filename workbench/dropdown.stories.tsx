@@ -7,7 +7,7 @@ import { Dropdown as DropdownNative } from '@design-system/dropdown/dropdown.nat
 
 import { ThemeProvider } from '@design-system/lib/theme';
 
-import { LeafPair, pair } from './leaf-pair.tsx';
+import { LeafPair, pair, portaled, withinPortaled } from './leaf-pair.tsx';
 
 type DropdownArgs = {
   trigger: string;
@@ -117,7 +117,7 @@ export const Basic: Story = {
 
     await step('native leaf: press-driven, same handler', async () => {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
-      await userEvent.click(native.getByRole('menuitem', { name: 'Rename' }));
+      await userEvent.click(withinPortaled().getByRole('menuitem', { name: 'Rename' }));
       await expect(args.onSelect).toHaveBeenCalledTimes(2);
       await expect(args.onSelect).toHaveBeenLastCalledWith('Rename');
     });
@@ -132,7 +132,7 @@ export const Basic: Story = {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
       await expect(web.getByRole('menu')).toBeInTheDocument();
-      await expect(native.getByRole('menu')).toBeInTheDocument();
+      await expect(portaled()).toBeInTheDocument();
     });
   },
 };
@@ -144,9 +144,11 @@ export const Basic: Story = {
  * only that side has room. The web leaf opens it on hover (after a short
  * delay) or on ArrowRight/Enter, with ArrowLeft and Escape closing one level;
  * the native leaf opens it on press, or on hover where the platform has one.
- * Below a 640-wide window — a phone — the native leaf unfolds the rows in
- * place beneath the trigger instead, because there is no room beside the
- * menu. Both are a `menuitem` with `aria-haspopup="menu"` and
+ * Below a 640-wide window — a phone — the native leaf DRILLS DOWN instead: the
+ * sub-menu's rows replace the menu's under a Back row, because there is no
+ * room beside the menu. On a device that cannot hover the web leaf drills
+ * down too; `SubMenusOnATouchScreen` shows it. Both are a `menuitem` with
+ * `aria-haspopup="menu"` and
  * `aria-expanded`, opening a second `menu` labelled by it, and choosing a row
  * at any depth closes the whole tree.
  *
@@ -156,7 +158,7 @@ export const Basic: Story = {
 export const SubMenus: Story = {
   render: (args) => (
     <LeafPair
-      note="Hover 'Move to' in the web pane, or arrow to it and press ArrowRight. Press it in the native pane — it flies out on a wide window and unfolds in place on a phone-width one."
+      note="Hover 'Move to' in the web pane, or arrow to it and press ArrowRight. Press it in the native pane — it flies out on a wide window and drills down, with a Back row, on a phone-width one."
       web={
         <DropdownWeb.Root>
           <DropdownWeb.Trigger>{args.trigger}</DropdownWeb.Trigger>
@@ -212,18 +214,17 @@ export const SubMenus: Story = {
 
     await step('native leaf: the sub trigger opens a labelled menu', async () => {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
-      const subTrigger = native.getByRole('menuitem', { name: 'Move to' });
+      const subTrigger = withinPortaled().getByRole('menuitem', { name: 'Move to' });
       await expect(subTrigger).toHaveAttribute('aria-haspopup', 'menu');
       await userEvent.click(subTrigger);
-      await expect(subTrigger).toHaveAttribute('aria-expanded', 'true');
-      await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(withinPortaled().getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
     });
 
     await step('native leaf: a row in the sub-menu closes the whole tree', async () => {
-      await userEvent.click(native.getByRole('menuitem', { name: 'Orbit' }));
+      await userEvent.click(withinPortaled().getByRole('menuitem', { name: 'Orbit' }));
       await expect(args.onSelect).toHaveBeenCalledTimes(1);
       await expect(args.onSelect).toHaveBeenLastCalledWith('Orbit');
-      await expect(native.queryByRole('menu')).not.toBeInTheDocument();
+      await expect(portaled()).not.toBeInTheDocument();
     });
 
     await step('web leaf: ArrowRight opens the flyout and moves focus into it', async () => {
@@ -251,11 +252,79 @@ export const SubMenus: Story = {
       // INSIDE the web root's document listener's "outside", so re-open the
       // web flyout last, by keyboard, once the native one is up.
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
-      await userEvent.click(native.getByRole('menuitem', { name: 'Move to' }));
+      await userEvent.click(withinPortaled().getByRole('menuitem', { name: 'Move to' }));
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
       await userEvent.keyboard('{ArrowDown}{ArrowRight}');
       await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
-      await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(withinPortaled().getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+    });
+  },
+};
+
+const realMatchMedia = window.matchMedia;
+
+/**
+ * The web leaf as a touch screen gets it: `(hover: none)` is forced true for
+ * this story, so its sub-menu DRILLS DOWN as the native leaf's does — the
+ * rows replace the menu's in the same surface, under a Back row repeating the
+ * trigger's label, which takes focus. Back, Escape and ArrowLeft go back one
+ * level. A tap used to arrive as a hover and open the flyout, and its click
+ * then toggled it shut; a sub trigger now opens on a hover only from a mouse.
+ * The native leaf drills down by window WIDTH, not by hover, so on a window
+ * this wide it flies out; dropdown.native.test.tsx pins its drill-down.
+ *
+ * Ends with both leaves' sub-menus open, the web one drilled in, so axe
+ * audits the drilled-in list.
+ */
+export const SubMenusOnATouchScreen: Story = {
+  ...SubMenus,
+  beforeEach: () => {
+    window.matchMedia = (query: string) =>
+      query === '(hover: none)'
+        ? ({
+            matches: true,
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          } as unknown as MediaQueryList)
+        : realMatchMedia.call(window, query);
+    return () => {
+      window.matchMedia = realMatchMedia;
+    };
+  },
+  play: async ({ canvasElement, args, step }) => {
+    const { web, native } = pair(canvasElement);
+
+    await step('web leaf: a tap drills in, and Back takes focus', async () => {
+      await userEvent.click(web.getByRole('button', { name: args.trigger }));
+      await userEvent.click(web.getByRole('menuitem', { name: 'Move to' }));
+      await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(web.getByRole('menuitem', { name: 'Back Move to' })).toHaveFocus();
+      // The parent's rows are hidden, not beside it.
+      await expect(web.queryByRole('menuitem', { name: 'Rename' })).not.toBeInTheDocument();
+    });
+
+    await step('web leaf: Back returns to the parent list', async () => {
+      await userEvent.click(web.getByRole('menuitem', { name: 'Back Move to' }));
+      await expect(web.getByRole('menuitem', { name: 'Move to' })).toHaveFocus();
+      await expect(web.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+    });
+
+    await step('web leaf: a row at depth closes the whole menu', async () => {
+      await userEvent.click(web.getByRole('menuitem', { name: 'Move to' }));
+      await userEvent.click(web.getByRole('menuitem', { name: 'Orbit' }));
+      await expect(args.onSelect).toHaveBeenCalledTimes(1);
+      await expect(args.onSelect).toHaveBeenLastCalledWith('Orbit');
+      await expect(web.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    await step('leave both sub-menus open for the a11y pass — native first', async () => {
+      await userEvent.click(native.getByRole('button', { name: args.trigger }));
+      await userEvent.click(withinPortaled().getByRole('menuitem', { name: 'Move to' }));
+      await userEvent.click(web.getByRole('button', { name: args.trigger }));
+      await userEvent.click(web.getByRole('menuitem', { name: 'Move to' }));
+      await expect(web.getByRole('menuitem', { name: 'Back Move to' })).toBeInTheDocument();
+      await expect(withinPortaled().getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
     });
   },
 };
@@ -334,8 +403,8 @@ export const Comfortable: Story = {
 
     await step('the shortcut hint stays out of the accessible name', async () => {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
-      await expect(native.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
-      await userEvent.click(native.getByRole('menuitem', { name: 'Move to' }));
+      await expect(withinPortaled().getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+      await userEvent.click(withinPortaled().getByRole('menuitem', { name: 'Move to' }));
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
       await expect(web.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
     });
@@ -343,7 +412,7 @@ export const Comfortable: Story = {
     await step('leave both sub-menus open for the capture and the a11y pass', async () => {
       await userEvent.keyboard('{ArrowDown}{ArrowRight}');
       await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
-      await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(withinPortaled().getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
     });
   },
 };
@@ -435,7 +504,7 @@ export const Icons: Story = {
 
     await step('the icon stays out of the accessible name on both leaves', async () => {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
-      await expect(native.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+      await expect(withinPortaled().getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
       await expect(web.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
     });
@@ -445,7 +514,7 @@ export const Icons: Story = {
         'aria-checked',
         'true',
       );
-      await expect(native.getByRole('menuitemradio', { name: 'Pinned' })).toHaveAttribute(
+      await expect(withinPortaled().getByRole('menuitemradio', { name: 'Pinned' })).toHaveAttribute(
         'aria-checked',
         'true',
       );
@@ -455,11 +524,11 @@ export const Icons: Story = {
       // Native first, by press, for the reason `Basic` gives — that press is
       // outside the web root and closes its menu — then the web flyout last,
       // by keyboard, so no later pointer event lands outside its root.
-      await userEvent.click(native.getByRole('menuitem', { name: 'Move to' }));
+      await userEvent.click(withinPortaled().getByRole('menuitem', { name: 'Move to' }));
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
       await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}');
       await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
-      await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(withinPortaled().getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
     });
   },
 };

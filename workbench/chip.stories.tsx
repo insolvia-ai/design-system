@@ -75,8 +75,13 @@ export const Basic: Story = {
       await expect(args.onPress).toHaveBeenCalledTimes(1);
     });
     await step('native leaf fires the same handler', async () => {
-      await userEvent.click(native.getByRole('button', { name: args.children }));
+      const chip = native.getByRole('button', { name: args.children });
+      await userEvent.click(chip);
       await expect(args.onPress).toHaveBeenCalledTimes(2);
+      // A synthetic hover reaches the native leaf's hover state but never the
+      // web leaf's CSS `:hover`; release it so both panes rest as at rest.
+      await userEvent.unhover(chip);
+      chip.blur();
     });
   },
 };

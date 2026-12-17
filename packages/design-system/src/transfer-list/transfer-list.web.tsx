@@ -15,13 +15,15 @@ import * as React from 'react';
 
 import { buttonClass } from '../button/button.props';
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, focusRing } from '../lib/styles';
 import {
   resolveLabels,
   useTransferListState,
   type TransferListOption,
   type TransferListOwnProps,
 } from './transfer-list.props';
+import { Icon } from '../lib/icon/icon.web';
+import { INDICATOR_ICON_SIZE, INDICATOR_ICON_STROKE } from '../checkbox/checkbox.props';
 
 export interface TransferListProps
   extends
@@ -54,7 +56,8 @@ export const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
         ref={ref}
         role="group"
         aria-label={ariaLabel ?? 'Transfer list'}
-        className={cn('flex gap-md', vertical ? 'flex-col' : 'flex-row items-start', className)}
+        // gap-sm: at gap-md a two-column list in a ~450px pane wrapped its headers.
+        className={cn('flex gap-sm', vertical ? 'flex-col' : 'flex-row items-start', className)}
         {...props}
       >
         <Column
@@ -78,7 +81,7 @@ export const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
             onClick={state.moveSelectedRight}
             className={buttonClass({ intent: 'secondary', size: 'sm' })}
           >
-            <span aria-hidden="true">›</span>
+            <Icon name="chevron-right" />
           </button>
           <button
             type="button"
@@ -87,7 +90,7 @@ export const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
             onClick={state.moveSelectedLeft}
             className={buttonClass({ intent: 'secondary', size: 'sm' })}
           >
-            <span aria-hidden="true">‹</span>
+            <Icon name="chevron-left" />
           </button>
           {showMoveAll && (
             <button
@@ -97,7 +100,7 @@ export const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
               onClick={state.moveAllRight}
               className={buttonClass({ intent: 'secondary', size: 'sm' })}
             >
-              <span aria-hidden="true">»</span>
+              <Icon name="chevrons-right" />
             </button>
           )}
           {showMoveAll && (
@@ -108,7 +111,7 @@ export const TransferList = React.forwardRef<HTMLDivElement, TransferListProps>(
               onClick={state.moveAllLeft}
               className={buttonClass({ intent: 'secondary', size: 'sm' })}
             >
-              <span aria-hidden="true">«</span>
+              <Icon name="chevrons-left" />
             </button>
           )}
         </div>
@@ -158,22 +161,42 @@ function Column({
               <label
                 className={cn(
                   'flex touch-manipulation items-center gap-sm px-sm py-xs text-sm text-ink compact:min-h-9 compact:py-0 compact:text-[13px]/[18px] compact:font-medium',
+                  // The row IS the target (a label around a 16px checkbox),
+                  // and it is 28–36px tall; the overlay takes it to 44.
+                  coarseTouchTarget,
                   rowDisabled
                     ? 'cursor-not-allowed opacity-50'
                     : 'cursor-pointer hover:bg-surface-alt active:bg-line',
                 )}
               >
-                <input
-                  type="checkbox"
-                  checked={isChecked}
-                  disabled={rowDisabled}
-                  onChange={() => onToggle(option.value)}
-                  className={cn(
-                    'h-4 w-4 shrink-0 touch-manipulation rounded-sm border-hairline border-line',
-                    focusRing,
-                    disabledStyles,
-                  )}
-                />
+                {/* Drawn as `Checkbox` draws its box, with the package's own tick
+                    over it. No disabled dimming here: the row already dims, and
+                    twice over left a disabled box nearly invisible. */}
+                <span className="relative flex shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    disabled={rowDisabled}
+                    onChange={() => onToggle(option.value)}
+                    className={cn(
+                      'm-0 size-5 shrink-0 cursor-[inherit] appearance-none rounded-xs border border-control-line bg-card touch-manipulation compact:size-4',
+                      'checked:border-primary checked:bg-primary',
+                      focusRing,
+                    )}
+                  />
+                  {isChecked ? (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center text-primary-text"
+                    >
+                      <Icon
+                        name="check"
+                        size={INDICATOR_ICON_SIZE}
+                        strokeWidth={INDICATOR_ICON_STROKE}
+                      />
+                    </span>
+                  ) : null}
+                </span>
                 <span className="truncate">{option.label}</span>
               </label>
             </li>

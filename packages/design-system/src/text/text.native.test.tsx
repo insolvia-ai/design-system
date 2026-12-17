@@ -153,7 +153,7 @@ describe('Text (native leaf) — the fonts seam', () => {
     expect(monoFamily).not.toBe('IBMPlexMono');
   });
 
-  // The body seam. Until 0.22.0 `fonts.body` was refused — the native leaves
+  // The body seam. Until 0.21.0 `fonts.body` was refused — the native leaves
   // had never set a body family and a default would have moved every surface
   // — so a React Native consumer branding its body face could set it on its
   // own text and on nothing this package rendered. The seam resolves to

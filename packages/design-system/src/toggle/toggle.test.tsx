@@ -122,7 +122,7 @@ describe('Toggle', () => {
     expect(button).toHaveClass('size-8');
     expect(button).toHaveAttribute('title', 'Grid view');
     // 32dp is under the target-size floor, so the coarse-pointer overlay is on.
-    expect(button).toHaveClass('pointer-coarse:after:size-11');
+    expect(button).toHaveClass('pointer-coarse:after:min-h-11');
   });
 
   it('leaves a text toggle its name-from-content, with no empty aria-label', () => {

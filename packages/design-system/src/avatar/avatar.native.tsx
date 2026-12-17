@@ -9,8 +9,8 @@ import { Image, StyleSheet, Text, View, type ImageProps, type ViewProps } from '
 
 import { radii } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
-import { useNativeBodyFamily } from '../lib/native-typography';
+import { useNativeBorderWidths, useNativeColors } from '../lib/native-theme';
+import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   AVATAR_GROUP_OVERLAP_PX,
   AvatarGroupContext,
@@ -119,6 +119,18 @@ const AvatarGroup = ({ size = 'md', max, label, style, children, ...props }: Ava
   const { visible, overflow } = splitGroup(items, max);
   const px = avatarSizePx[size];
   const ctx = React.useMemo(() => ({ size }), [size]);
+  const bw = useNativeBorderWidths();
+  // A hairline edge over each avatar: the 2px band alone vanished wherever the
+  // fill is close to the page — see the web leaf.
+  const edge = (
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        { borderRadius: radii.pill, borderWidth: bw.hairline, borderColor: c.lineStrong },
+      ]}
+    />
+  );
 
   return (
     <View
@@ -144,6 +156,7 @@ const AvatarGroup = ({ size = 'md', max, label, style, children, ...props }: Ava
             ]}
           >
             {child}
+            {edge}
           </View>
         ))}
         {overflow > 0 ? (
@@ -152,8 +165,9 @@ const AvatarGroup = ({ size = 'md', max, label, style, children, ...props }: Ava
               styles.groupItem,
               styles.overflow,
               {
-                width: px,
-                height: px,
+                // The box includes the 2px band — see the web leaf.
+                width: px + 4,
+                height: px + 4,
                 borderColor: c.bg,
                 backgroundColor: c.surfaceAlt,
                 borderRadius: radii.pill,
@@ -164,6 +178,7 @@ const AvatarGroup = ({ size = 'md', max, label, style, children, ...props }: Ava
             <Text
               style={[styles.overflowText, { fontFamily: body }, { color: c.muted }]}
             >{`+${overflow}`}</Text>
+            {edge}
           </View>
         ) : null}
       </AvatarGroupContext.Provider>
@@ -198,10 +213,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fallbackText: { fontSize: 12, fontWeight: '500' },
+  fallbackText: { fontSize: textScale.xs.fontSize, fontWeight: '500' },
   group: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
   // 2px, matching the web leaf's `ring-2`.
   groupItem: { borderWidth: 2 },
   overflow: { alignItems: 'center', justifyContent: 'center' },
-  overflowText: { fontSize: 12, fontWeight: '500' },
+  overflowText: { fontSize: textScale.xs.fontSize, fontWeight: '500' },
 });

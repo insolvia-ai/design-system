@@ -14,8 +14,11 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { Icon } from '../lib/icon/icon.web';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
+  INDICATOR_ICON_SIZE,
+  INDICATOR_ICON_STROKE,
   CheckboxRootContext,
   useCheckboxRootContext,
   useCheckboxState,
@@ -79,15 +82,18 @@ const CheckboxRoot = React.forwardRef<HTMLButtonElement, CheckboxRootProps>(
           }}
           className={cn(
             // Compact draws a 16px box; the ::after grows the hit area back to the 24px target floor.
+            // Fine pointers only: on touch `coarseTouchTarget` below owns the same ::after (44px).
             // 1px in controlLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
             'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border border-control-line bg-card',
-            'compact:size-4 compact:after:absolute compact:after:-inset-1 compact:after:content-[""]',
+            'compact:size-4 compact:pointer-fine:after:absolute compact:pointer-fine:after:-inset-1 compact:pointer-fine:after:content-[""]',
             'enabled:aria-[checked=false]:hover:bg-surface-alt enabled:aria-[checked=false]:active:bg-line',
             'enabled:aria-checked:hover:bg-primary-hover enabled:aria-[checked=mixed]:hover:bg-primary-hover',
             'aria-checked:border-primary aria-checked:bg-primary',
             'aria-[checked=mixed]:border-primary aria-[checked=mixed]:bg-primary',
             focusRing,
             'touch-manipulation',
+            // A 20px box: the target grows to 44, the box does not.
+            coarseTouchTarget,
             disabledStyles,
             className,
           )}
@@ -114,7 +120,16 @@ const CheckboxIndicator = React.forwardRef<HTMLSpanElement, React.ComponentProps
         )}
         {...props}
       >
-        {children}
+        {/* No children: draw the package's own mark (see the native leaf). */}
+        {children === undefined || children === null ? (
+          <Icon
+            name={indeterminate ? 'minus' : 'check'}
+            size={INDICATOR_ICON_SIZE}
+            strokeWidth={INDICATOR_ICON_STROKE}
+          />
+        ) : (
+          children
+        )}
       </span>
     );
   },

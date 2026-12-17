@@ -10,9 +10,10 @@
 // still announce nothing, which is invisible to the props tests.
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Text, View } from 'react-native';
-import { describe, expect, it } from 'vitest';
+import { LayoutAnimation, Text, View } from 'react-native';
+import { describe, expect, it, vi } from 'vitest';
 
+import { setPrefersReducedMotion } from '../../vitest.native.setup';
 import { Accordion } from './accordion';
 
 function Faq() {
@@ -128,5 +129,44 @@ describe('Accordion (native leaf)', () => {
     const prose = screen.getByText('Prose the caller styled');
     expect(prose.tagName).toBe('DIV');
     expect(prose.style.color).toBe('rgb(1, 2, 3)');
+  });
+
+  // The web leaf transitions the panel's height; this leaf asks
+  // LayoutAnimation to animate the next layout, right before the state
+  // change. react-native-web turns that into a no-op (and skips it under test),
+  // which is why the panel still mounts at once above — so the spy is the
+  // observable here.
+  it('animates the panel opening, and not under reduce motion', async () => {
+    const configureNext = vi.spyOn(LayoutAnimation, 'configureNext');
+    const user = userEvent.setup();
+    const { unmount } = render(<Faq />);
+
+    await user.click(screen.getByRole('button', { name: 'What does it cost?' }));
+    expect(screen.getByText('Flat per-seat pricing, billed annually.')).toBeInTheDocument();
+    expect(configureNext).toHaveBeenCalledTimes(1);
+    unmount();
+
+    configureNext.mockClear();
+    setPrefersReducedMotion(true);
+    render(<Faq />);
+    await user.click(screen.getByRole('button', { name: 'What does it cost?' }));
+    expect(screen.getByText('Flat per-seat pricing, billed annually.')).toBeInTheDocument();
+    expect(configureNext).not.toHaveBeenCalled();
+    configureNext.mockRestore();
+  });
+
+  // The theme's ring on keyboard focus, not the browser's: a trigger without
+  // the shared hook fell through to Chrome's blue outline.
+  it('rings its trigger on keyboard focus only', async () => {
+    const user = userEvent.setup();
+    render(<Faq />);
+    const trigger = screen.getByRole('button', { name: 'What does it cost?' });
+    await user.click(trigger);
+    expect(trigger).toHaveFocus();
+    expect(getComputedStyle(trigger).outlineStyle).toBe('none');
+    await user.tab({ shift: true });
+    await user.tab();
+    expect(trigger).toHaveFocus();
+    expect(getComputedStyle(trigger).outlineWidth).toBe('1px');
   });
 });

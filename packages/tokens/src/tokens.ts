@@ -111,6 +111,9 @@ export interface ColorScheme {
   /** Thin divider/border color. */
   readonly line: string;
 
+  /** An outline that is the only thing drawn and must still read at WCAG 1.4.11's 3:1: an unfilled rating star, an upcoming step's ring, a grouped avatar's edge. Measured: light 4.31:1 on [bg], 4.53:1 on [card], 3.81:1 on [surfaceAlt]; dark 3.91:1 on [bg], 3.78:1 on [card], 3.28:1 on [surfaceAlt]. An unchecked Checkbox, Radio or off Switch uses [controlLine]; a text field's edge is [fieldLine]. Kept apart from [line] so dividers stay quiet. */
+  readonly lineStrong: string;
+
   /** Success/confirmed state. Clears 4.5:1 on bg, card and surfaceAlt in both schemes. */
   readonly success: string;
 
@@ -267,6 +270,7 @@ export const colors = {
     accent: '#5E6AD2',
     muted: '#676B71',
     line: '#E2E2E2',
+    lineStrong: '#74767E',
     success: '#327754',
     warning: '#7D6827',
     danger: '#B74343',
@@ -337,6 +341,7 @@ export const colors = {
     accent: '#5E6AD2',
     muted: '#959597',
     line: '#232426',
+    lineStrong: '#70727C',
     success: '#4CB782',
     warning: '#F2C94C',
     danger: '#EB5757',
@@ -388,7 +393,9 @@ export const colors = {
  */
 type DeclaredScheme = keyof typeof colors;
 type SchemesExhaustive = [Exclude<ColorSchemeName, DeclaredScheme>] extends [never] ? true : never;
-const _schemesAreExhaustive: SchemesExhaustive = true;
+// An expression, not a binding: a consumer type-checking this source with
+// `noUnusedLocals` would reject an unread `const`.
+void (true satisfies SchemesExhaustive);
 
 /**
  * The roles that follow another role, and which one. `colors` already holds
@@ -447,7 +454,7 @@ export interface Radii {
   /** 4 — the faintest softening; checkbox ticks, tags, dense table cells. */
   readonly xs: number;
 
-  /** 6 — chips, inputs, small controls. */
+  /** 0 by default — chips, inputs, small controls. */
   readonly sm: number;
 
   /** 8 — buttons and the default control radius. */
@@ -493,6 +500,49 @@ export const borderWidths = {
 } as const satisfies BorderWidths;
 
 /**
+ * Elevation, as CSS `box-shadow` strings. React Native takes the same string
+ * in its `boxShadow` style (0.76+), and react-native-web forwards it as CSS,
+ * so a native leaf lifts exactly as its web twin does.
+ */
+export interface Shadows {
+  /** Hairline lift — hovered rows, sticky headers. */
+  readonly sm: string;
+
+  /** Standard card elevation. */
+  readonly md: string;
+
+  /** Popovers, menus, and dialogs. */
+  readonly lg: string;
+
+  /** Floating surfaces over content: menus, listboxes, popovers. */
+  readonly popover: string;
+
+  /** A flyout opened FROM another floating surface — a sub-menu: [popover] plus a wide soft layer that separates it from its parent. */
+  readonly popoverNested: string;
+
+  /** Modal panels: Dialog, AlertDialog, Drawer. They carry no border; this is their whole edge. */
+  readonly dialog: string;
+
+  /** The lift under a filled (primary, danger) Button. */
+  readonly button: string;
+}
+
+/** A shadow step. */
+export type ShadowName = keyof Shadows;
+
+export const shadows = {
+  sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+  md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+  lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+  popover: '0 3px 8px rgb(0 0 0 / 0.13), 0 2px 5px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13)',
+  popoverNested:
+    '0 3px 8px rgb(0 0 0 / 0.13), 0 2px 5px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13), 0 4px 40px rgb(0 0 0 / 0.1)',
+  dialog:
+    '0 4px 40px rgb(0 0 0 / 0.1), 0 3px 20px rgb(0 0 0 / 0.13), 0 3px 12px rgb(0 0 0 / 0.13), 0 2px 8px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13)',
+  button: '0 0.5px 1px 1px rgb(0 0 0 / 0.3)',
+} as const satisfies Shadows;
+
+/**
  * Type families, as authored: the same CSS family stacks the web surfaces
  * use. React Native resolves a single registered family rather than a
  * stack, so a native leaf must NOT pass `heading` through verbatim — it
@@ -526,6 +576,60 @@ export const typography = {
   body: '"Inter", ui-sans-serif, system-ui, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 } as const satisfies Typography;
+
+/** One step of the type scale, in the units React Native takes. */
+export interface TypeStep {
+  /** Font size, in density-independent pixels. */
+  readonly fontSize: number;
+
+  /** Line height, in density-independent pixels — absolute, as RN expects. */
+  readonly lineHeight: number;
+}
+
+/**
+ * Type scale — font size and line height per step, the same values
+ * `theme.css` gives Tailwind's `text-*` utilities. A native leaf spreads a
+ * step into a style (`{ ...typeScale.sm }`) where the web leaf writes
+ * `text-sm`, so the two cannot disagree about how big body text is.
+ *
+ * Step names are Tailwind's, which is why two of them need quoting:
+ * `typeScale['2xl']`.
+ */
+export interface TypeScale {
+  /** 12/16 — captions, metadata, badges, avatar initials. */
+  readonly xs: TypeStep;
+
+  /** 14/20 — body copy and control text; the package's default size. */
+  readonly sm: TypeStep;
+
+  /** 16/24 — emphasized body, glyphs that sit beside body text. */
+  readonly base: TypeStep;
+
+  /** 18/28 — titles, PIN digits. */
+  readonly lg: TypeStep;
+
+  /** 20/28 — the step between a title and a section heading. */
+  readonly xl: TypeStep;
+
+  /** 24/32 — section headings (Text `heading`). */
+  readonly '2xl': TypeStep;
+
+  /** 30/36 — a page's opening statement (Text `display`). */
+  readonly '3xl': TypeStep;
+}
+
+/** A step on the type scale. */
+export type TypeScaleStep = keyof TypeScale;
+
+export const typeScale = {
+  xs: { fontSize: 12, lineHeight: 16 },
+  sm: { fontSize: 14, lineHeight: 20 },
+  base: { fontSize: 16, lineHeight: 24 },
+  lg: { fontSize: 18, lineHeight: 28 },
+  xl: { fontSize: 20, lineHeight: 28 },
+  '2xl': { fontSize: 24, lineHeight: 32 },
+  '3xl': { fontSize: 30, lineHeight: 36 },
+} as const satisfies TypeScale;
 
 /**
  * Motion primitives, so a duration or a curve is a token rather than a

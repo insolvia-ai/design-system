@@ -69,6 +69,15 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument();
   });
 
+  // Logo + Toggle side by side is wider than the 64px rail; stacked, it fits.
+  it('stacks the head while collapsed, so the Toggle stays inside the rail', () => {
+    render(<Nav defaultCollapsed />);
+
+    const toggle = screen.getByRole('button', { name: 'Expand sidebar' });
+    expect(toggle.parentElement).toHaveClass('flex-col');
+    expect(toggle).not.toHaveClass('ml-auto');
+  });
+
   it('drops the title and the section heading while collapsed', () => {
     render(<Nav defaultCollapsed />);
 

@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Field } from '../field';
@@ -238,9 +237,34 @@ describe('Select', () => {
   it('lets the trigger label shrink inside a width-constrained parent', () => {
     render(<Select options={DISTRICTS} defaultValue="ny" aria-label="District" />);
 
-    const label = screen.getByRole('combobox').querySelector('span');
+    const label = screen.getByText('New York');
     expect(label).toHaveClass('truncate');
     expect(label).toHaveClass('min-w-0');
+    // And the span that pairs it with an option's icon, or the label could
+    // shrink only as far as that wrapper's own content width.
+    expect(label.parentElement).toHaveClass('min-w-0');
+  });
+});
+
+describe('Select — option icons', () => {
+  const PEOPLE: SelectOption[] = [
+    { value: 'a', label: 'Ada', icon: <span data-testid="icon-a">A</span> },
+    { value: 'b', label: 'Bo' },
+  ];
+
+  it('draws the chosen option’s icon on the trigger, hidden from the accessible name', () => {
+    render(<Select options={PEOPLE} value="a" aria-label="Person" />);
+    const icon = screen.getByTestId('icon-a');
+    expect(screen.getByRole('combobox')).toContainElement(icon);
+    expect(icon.parentElement).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('names each option by its label alone, icon or not', async () => {
+    const user = userEvent.setup();
+    render(<Select options={PEOPLE} aria-label="Person" />);
+    await user.click(screen.getByRole('combobox'));
+    expect(screen.getByRole('option', { name: 'Ada' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bo' })).toBeTruthy();
   });
 
   it('chip variant is a borderless content-width pill and still a named combobox', () => {

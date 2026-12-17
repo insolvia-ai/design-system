@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeColors,
@@ -56,15 +57,19 @@ const NavBarLink = ({ active = false, children, onPress }: NativeLinkProps) => {
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="link"
       onPress={onPress}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
       {...hoverProps}
       style={({ pressed }) => [
         { borderRadius: r.md },
         compact && styles.linkBoxCompact,
         active || hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+        ring.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
       <Text

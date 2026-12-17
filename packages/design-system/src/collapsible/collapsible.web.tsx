@@ -7,7 +7,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   CollapsibleRootContext,
   useCollapsibleRootContext,
@@ -69,6 +69,8 @@ const CollapsibleTrigger = React.forwardRef<
         'flex cursor-pointer items-center gap-sm rounded-md py-sm text-left font-body text-sm font-medium text-ink hover:bg-surface-alt active:bg-surface-alt compact:h-9 compact:px-sm compact:py-0 compact:text-[13px]',
         focusRing,
         'touch-manipulation',
+        // 36px tall; the overlay takes the target to 44.
+        coarseTouchTarget,
         disabledStyles,
         className,
       )}
@@ -89,7 +91,7 @@ const CollapsiblePanel = React.forwardRef<HTMLDivElement, React.ComponentPropsWi
         aria-labelledby={triggerId}
         inert={!open}
         className={cn(
-          'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+          'grid transition-[grid-template-rows] duration-base ease-standard motion-reduce:transition-none',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
         )}
         {...props}

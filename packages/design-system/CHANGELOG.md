@@ -18,6 +18,111 @@ the PR is why, what was rejected, and how it was verified.
 > the merge — which is why there is no 0.8.0–0.8.2, no 0.9.x, and no
 > 0.10.0–0.10.1.
 
+## 0.30.0 — minor
+
+**Widen your range to take this:** `^0.26.x` will not resolve it.
+
+**Take `@insolvia-ai/tokens` 0.9.0 with it** on React Native: the native leaves
+read its new `lineStrong` role and `typeScale`. **React Native consumers must
+install `react-native-svg`** (`npx expo install react-native-svg`) — control
+icons are SVG now, and like `react-native` it resolves from your app rather
+than being declared here. Web consumers need nothing new. The look is 0.26.0's
+throughout; what changes is behaviour.
+
+- **Motion runs on the tokens.** Every web transition uses `duration-fast`
+  (120ms) or `duration-base` (200ms) with `ease-standard`; a `duration-*` /
+  `ease-*` className still overrides it. Popover, Dropdown (and sub-menus),
+  Select, Combobox, Tooltip, Toast, Dialog, AlertDialog and Drawer animate in,
+  and honour reduced motion.
+- **Press feedback.** Button, IconButton, Chip and Toggle scale to 0.97 while
+  pressed. **Tooltip waits 400ms on hover** and opens its neighbours instantly
+  within a short window.
+- **`loading` on `Button` and `IconButton`**: a spinner over the kept label;
+  the control stays focusable and announces busy, and ignores presses.
+  `Spinner` takes `tone="current"` (web) and `color` (native).
+- **Control icons are SVG**, not Unicode glyphs: close, chevrons, check, sort.
+- **Every control smaller than 44px gets a 44px touch target** on a touch
+  screen, without changing its drawn size.
+- **Checkbox, radio and switch edges use the new `lineStrong` role**, ≥3:1 on
+  every surface in both schemes.
+- **Text fields are 16px on a touch screen**, so iOS Safari no longer zooms in
+  on focus (compact density included); `PinInput` too, and it no longer draws
+  a browser focus ring round the whole row.
+- **`PinInput` takes a code iOS autofills from Messages or Mail**, and a code
+  pasted on iOS or with separators fills every box.
+- **A `Select` option can carry an `icon`**, drawn before its label.
+- **`DatePicker` and `DateInput` show only the dates you can pick.**
+- **Drawers**: every `Drawer.Panel` has a × in its corner, an optional centred
+  `title`, a bottom drawer has a handle and drags down to close, and `rounded`
+  rounds the corners that face the page. Modal scrims darken in dark mode.
+- **`Dialog.Close` and `AlertDialog.Close` are a ghost `Button`**, `sm`, so they
+  align with the action beside them.
+- **`Dropdown.Sub` drills down in place on a narrow or touch screen** under a
+  Back row, and still flies out beside the menu on a wide window. A tap on a
+  web `Dropdown.SubTrigger` opens it.
+- **Fix: an open native `Dropdown` no longer paints under what follows it**
+  when rendered through react-native-web. The menu sat inline with a z-index
+  that only ordered it against the trigger's siblings — react-native-web makes
+  every `View` a stacking context — so a card further down the page covered
+  it. It now portals to `document.body` and is placed from the measured
+  trigger, as `Select`'s list is. A `style` that end-aligns the menu
+  (`{ left: 'auto', right: 0 }`) keeps that alignment. On a real device
+  nothing changes.
+- **The two leaves now look the same in every story.** A side-by-side review
+  of every story in both schemes found these, and this release fixes them:
+  - Native controls draw the theme's focus ring on **keyboard** focus only,
+    as web's `focus-visible:` does, and never the browser's default outline.
+    A clicked button no longer rings; a text field still does.
+  - Native filled buttons and every native overlay (Dropdown and its
+    sub-menus, Popover, SearchPicker, Select, Tooltip, Toast, Dialog,
+    AlertDialog, Drawer, date pickers) carry the same shadows as web.
+  - Native Button, Chip, Toggle, ToggleGroup, Badge, Spinner, ButtonGroup and
+    SplitButton hug their content without overriding a row's
+    `alignItems: 'center'` under react-native-web, so they centre in a
+    centred row. On a device, pass `alignSelf: 'center'` for the same.
+  - Native Button keeps a non-wrapping label on one line. ButtonGroup's
+    secondary fill shows its border and dividers in dark. Ghost IconButton and
+    ButtonGroup items are muted at rest, and a pressed ghost IconButton turns
+    ink. SplitButton primary draws one shadow for the whole pill. Badge's
+    status dot is 6px.
+  - Native fields (Field, Combobox, NumberInput, PasswordInput, DateInput,
+    Textarea) inset their text 12dp under compact, as web does, and Textarea
+    rows are the same height on both leaves. PasswordInput's native toggle is
+    the same SVG eye as web. NumberInput dims a stepper at min/max on web and
+    keeps its dividers in dark; PasswordInput and NumberInput disabled match
+    Input's disabled look.
+  - An invalid Input, Textarea, Select, Field.Control, DateInput,
+    PasswordInput, NumberInput or InputGroup keeps its red border on hover and
+    focus (web).
+  - DataGrid's native columns share the full width, `align: 'end'` lines up
+    rendered cells and puts the sort icon first on both leaves, and both
+    DataGrid and TransferList draw selection boxes like `Checkbox`.
+    TransferList's move buttons, headers and vertical layout agree.
+  - Slider's buffered band is visible in dark. Calendar's native out-of-range
+    days are muted, as on web. Switch's thumb has its shadow.
+  - Table's native header hairline runs straight under the header, footer
+    cells are medium weight, and compact columns truncate. List static rows
+    are rounded on web. TreeView native labels line up with web. Timeline has
+    a 4px marker gap on both leaves. Native Collapsible dims when disabled.
+  - Avatar.Group draws a hairline edge on each avatar, and the +N chip matches
+    their size; a failed web image is hidden.
+  - Web Tooltip aligns to its trigger's start and shifts back inside the
+    viewport at the right edge. The collapsed Sidebar keeps its toggle inside
+    the rail. Stepper descriptions wrap on native, connectors stay visible,
+    and upcoming steps use `lineStrong`. Web Pagination dims disabled items.
+    Native Link hugs its text. Footer's divider shows in dark. Native
+    BottomNav is full height with an inset. Native Dialog and Drawer put first
+    focus on the first control, not the scrim.
+  - `VisuallyHidden focusable` reveals itself when a focusable child, such as
+    a skip link, takes focus.
+- **Fixes**: Space toggles a native `Checkbox` under react-native-web and an
+  empty `Checkbox.Indicator` draws its check; a native `Button` that turns
+  `disabled` while focused drops its focus ring; icons under react-native-web
+  no longer log React warnings; the package typechecks under
+  `noUnusedLocals` / `noUnusedParameters`.
+
+[#42](https://github.com/insolvia-ai/design-system/pull/42)
+
 ## 0.27.0 — minor
 
 **Widen your range to take this:** `^0.26.x` will not resolve it. **React

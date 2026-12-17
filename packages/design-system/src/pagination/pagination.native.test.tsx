@@ -58,4 +58,16 @@ describe('Pagination (native leaf)', () => {
     const current = screen.getByText('3');
     expect(rgb(current.style.color)).toEqual(rgb(colors.light.ink));
   });
+
+  // The pager arrows were ‹ › « » typed into a Text; they are drawn now, in
+  // the ink colour the leaf resolves at render time.
+  it('draws its pager arrows as SVG in the scheme ink', () => {
+    setPrefersColorScheme('dark');
+    render(<Pagination count={10} defaultPage={5} showFirstLast />);
+
+    const next = screen.getByRole('button', { name: 'Next page' });
+    expect(next.textContent).toBe('');
+    const path = next.querySelector('path');
+    expect(rgb(path?.getAttribute('stroke') ?? '')).toEqual(rgb(colors.dark.ink));
+  });
 });

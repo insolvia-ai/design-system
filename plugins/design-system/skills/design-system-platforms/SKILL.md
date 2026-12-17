@@ -57,6 +57,10 @@ never made to install a native renderer it will never load. The native leaves
 resolve `react-native` from *your* dependencies, which a React Native app has
 anyway.
 
+`react-native-svg` is undeclared for the same reason, and a React Native app
+**must install it**: the native leaves draw their icons with it. A web-only
+consumer never loads it and needs nothing.
+
 `@insolvia-ai/tokens` is likewise not declared. Install it only if you read
 token values yourself.
 

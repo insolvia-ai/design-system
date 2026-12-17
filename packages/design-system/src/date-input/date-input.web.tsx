@@ -16,7 +16,7 @@ import * as React from 'react';
 
 import { FieldContext } from '../field/field.props';
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { coarseTouchOverlay, focusRing, touchInputText } from '../lib/styles';
 // Explicit `.web`, never the extensionless `'../date-picker'` — see the note in
 // date-picker.web.tsx for why one specifier cannot resolve two ways.
 import { Calendar } from '../calendar/calendar.web';
@@ -182,12 +182,14 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             // — see select.web.tsx for the target-size rule and why
             // Field.Control stays 40. `pr-11` leaves the button its own room
             // rather than letting text run underneath it.
-            'h-11 w-full rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover py-sm pl-sm pr-11 font-body text-sm text-ink-strong compact:h-8 compact:pl-3 compact:py-0 compact:text-[13px]',
-            'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+            'h-11 w-full rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover py-sm pl-sm pr-11 font-body text-sm text-ink-strong compact:h-8 compact:pl-3 compact:py-0 compact:text-[13px]',
+            touchInputText,
             'placeholder:text-muted',
             focusRing,
             'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-            invalid && 'border-danger',
+            // Every border state, so hover and focus cannot repaint an invalid edge.
+            invalid &&
+              'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
             className,
           )}
           {...props}
@@ -205,7 +207,12 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           disabled={disabled}
           onClick={() => setOpen(!open)}
           className={cn(
-            'absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-md text-muted',
+            // Inset 4px so the focus ring (3px out) stays inside the field's
+            // edge; compact's 24 matches the native leaf's `h - 8`.
+            'absolute inset-y-1 right-1 flex w-9 cursor-pointer items-center justify-center rounded-md text-muted compact:w-6',
+            // 44 wide, but only as tall as the 40px field. The overlay alone —
+            // this button is `absolute` already, and `relative` would undo it.
+            coarseTouchOverlay,
             'hover:text-ink disabled:cursor-not-allowed disabled:text-muted',
             focusRing,
             'touch-manipulation',

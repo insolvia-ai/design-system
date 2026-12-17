@@ -17,4 +17,9 @@ describe('minHeightForRows', () => {
     expect(minHeightForRows(1)).toBe(36);
     expect(minHeightForRows(3)).toBe(76);
   });
+
+  it("uses the web leaf's compact line (13px at 20/14 leading) and 6px padding", () => {
+    expect(minHeightForRows(6, true) - minHeightForRows(5, true)).toBeCloseTo(18.571, 2);
+    expect(minHeightForRows(3, true)).toBeCloseTo(3 * (260 / 14) + 12, 5);
+  });
 });

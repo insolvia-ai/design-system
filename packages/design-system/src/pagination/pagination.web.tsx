@@ -14,7 +14,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   FIRST_LABEL,
   LAST_LABEL,
@@ -25,14 +25,21 @@ import {
   usePaginationState,
   type PaginationOwnProps,
 } from './pagination.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface PaginationProps
   extends
     PaginationOwnProps,
     Omit<React.ComponentPropsWithoutRef<'nav'>, keyof PaginationOwnProps> {}
 
-const itemBase =
-  'inline-flex items-center justify-center rounded-md font-body font-medium touch-manipulation';
+// Both sizes are under 44 (32 and 40), so every item carries the overlay —
+// the box stays as drawn and only the finger's target grows.
+const itemBase = cn(
+  'inline-flex items-center justify-center rounded-md font-body font-medium touch-manipulation',
+  coarseTouchTarget,
+  // Dimmed like the native leaf's 0.5 — a disabled item used to look live.
+  disabledStyles,
+);
 
 export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
   (
@@ -78,7 +85,9 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
 
     return (
       <nav ref={ref} aria-label={label} className={cn('inline-flex', className)} {...props}>
-        <ul className="flex flex-wrap items-center gap-1">
+        {/* `*:flex`: a block `<li>` around an inline-flex button adds a line box's
+            descender gap under it — rows came out 2px taller than native. */}
+        <ul className="flex flex-wrap items-center gap-1 *:flex">
           {showFirstLast ? (
             <li>
               <button
@@ -88,7 +97,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                 onClick={() => go(1)}
                 className={chromeClass}
               >
-                «
+                <Icon name="chevrons-left" />
               </button>
             </li>
           ) : null}
@@ -100,7 +109,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
               onClick={() => go(state.page - 1)}
               className={chromeClass}
             >
-              ‹
+              <Icon name="chevron-left" />
             </button>
           </li>
           {state.items.map((item) =>
@@ -149,7 +158,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
               onClick={() => go(state.page + 1)}
               className={chromeClass}
             >
-              ›
+              <Icon name="chevron-right" />
             </button>
           </li>
           {showFirstLast ? (
@@ -161,7 +170,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                 onClick={() => go(count)}
                 className={chromeClass}
               >
-                »
+                <Icon name="chevrons-right" />
               </button>
             </li>
           ) : null}

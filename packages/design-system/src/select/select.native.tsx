@@ -35,7 +35,7 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
@@ -61,6 +61,7 @@ import {
   useTypeahead,
   type SelectOwnProps,
 } from './select.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface SelectProps extends Omit<ViewProps, 'children'>, SelectOwnProps {
   /** Names the control when it is not inside a `<Field.Root>`. */
@@ -225,7 +226,8 @@ export const Select = ({
               compact && { top: (chip ? CHIP_H : COMPACT_H) + spacing.xs },
               chip && { right: undefined, minWidth: CHIP_LIST_MIN_W },
             ],
-        { backgroundColor: c.popover, borderColor: c.popoverLine },
+        // `shadow-popover` on the web list.
+        { backgroundColor: c.popover, borderColor: c.popoverLine, boxShadow: shadows.popover },
       ]}
     >
       <ScrollView keyboardShouldPersistTaps="always">
@@ -277,6 +279,11 @@ export const Select = ({
                 option.value === active && { backgroundColor: c.popoverHover },
               ]}
             >
+              {option.icon === undefined ? null : (
+                <View aria-hidden style={styles.icon}>
+                  {option.icon}
+                </View>
+              )}
               <Text
                 style={[
                   styles.optionLabel,
@@ -369,22 +376,27 @@ export const Select = ({
         {...hoverProps}
         {...webOnly}
       >
-        <Text
-          numberOfLines={1}
-          style={[
-            styles.triggerLabel,
-            compact && textScale.ui,
-            chip && [textScale.xs, styles.chipLabel],
-            { fontFamily: body },
-            { color: selected && !disabled ? (chip ? c.ink : c.inkStrong) : c.muted },
-          ]}
-        >
-          {selected?.label ?? placeholder}
-        </Text>
-        {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-        <Text aria-hidden style={[styles.chevron, chip && styles.chevronChip, { color: c.muted }]}>
-          ▾
-        </Text>
+        <View style={styles.triggerStart}>
+          {selected?.icon === undefined ? null : (
+            <View aria-hidden style={styles.icon}>
+              {selected.icon}
+            </View>
+          )}
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.triggerLabel,
+              compact && textScale.ui,
+              chip && [textScale.xs, styles.chipLabel],
+              { fontFamily: body },
+              { color: selected && !disabled ? (chip ? c.ink : c.inkStrong) : c.muted },
+            ]}
+          >
+            {selected?.label ?? placeholder}
+          </Text>
+        </View>
+        {/* Smaller beside a chip's xs label. */}
+        <Icon name="chevron-down" size={chip ? 12 : undefined} color={c.muted} />
       </Pressable>
 
       {/* In a browser the list waits for the first measurement (a layout
@@ -420,15 +432,24 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: spacing.sm,
   },
-  triggerCompact: { height: COMPACT_H },
+  // The web leaf's `flex min-w-0 items-center gap-sm` span: icon and label
+  // shrink together so the chevron keeps its place.
+  triggerStart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  // `compact:px-3` on the web trigger.
+  triggerCompact: { height: COMPACT_H, paddingHorizontal: 12 },
   // Chip: a pill that hugs its content; the hairline stays (transparent) so the
   // box never moves between variants. 44dp comfortable, 28dp compact.
   triggerChip: { justifyContent: 'flex-start', gap: 4, paddingLeft: 10, paddingRight: 8 },
   triggerChipCompact: { height: CHIP_H },
   chipLabel: { fontWeight: '500' },
-  chevronChip: { fontSize: 10 },
   triggerLabel: { flexShrink: 1, ...textScale.sm },
-  chevron: { fontSize: 12 },
+  icon: { flexShrink: 0 },
   // The list's box, shared by both placements; where it sits comes from
   // `listInline` or from `overlayPortalPosition` at render time.
   list: {
@@ -448,7 +469,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     minHeight: 44,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
   optionCompact: {

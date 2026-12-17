@@ -18,6 +18,13 @@ import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
 import { Toggle } from '../toggle';
 import { ToggleGroup } from './toggle-group';
 
+// Hugs its content WITHOUT `alignSelf`, which would also override a row
+// parent's `alignItems` (react-native-web: `width: fit-content`).
+function expectHugs(element: HTMLElement) {
+  expect(element).toHaveStyle({ width: 'fit-content' });
+  expect(element).not.toHaveStyle({ alignSelf: 'flex-start' });
+}
+
 function AlignGroup({ multiple = false }: { multiple?: boolean }) {
   return (
     <ToggleGroup.Root defaultValue={['left']} multiple={multiple}>
@@ -105,6 +112,6 @@ describe('ToggleGroup (native leaf)', () => {
   it('shrink-wraps rather than filling its parent', () => {
     render(<AlignGroup />);
 
-    expect(screen.getByRole('group')).toHaveStyle({ alignSelf: 'flex-start' });
+    expectHugs(screen.getByRole('group'));
   });
 });

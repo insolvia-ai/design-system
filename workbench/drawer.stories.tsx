@@ -24,6 +24,7 @@ type DrawerArgs = {
   title: string;
   description: string;
   closeLabel: string;
+  rounded: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
@@ -53,6 +54,7 @@ const meta = {
     title: 'Filters',
     description: 'Narrow the fleet list to ships you can actually book.',
     closeLabel: 'Done',
+    rounded: false,
     onOpenChange: fn(),
   },
   argTypes: {
@@ -61,6 +63,7 @@ const meta = {
     title: { control: 'text' },
     description: { control: 'text' },
     closeLabel: { control: 'text' },
+    rounded: { control: 'boolean' },
     onOpenChange: { control: false },
   },
   render: (args) => (
@@ -70,8 +73,7 @@ const meta = {
         <DrawerWeb.Root side={args.side} onOpenChange={args.onOpenChange}>
           <DrawerWeb.Trigger>{args.trigger}</DrawerWeb.Trigger>
           <DrawerWeb.Backdrop />
-          <DrawerWeb.Panel>
-            <DrawerWeb.Title>{args.title}</DrawerWeb.Title>
+          <DrawerWeb.Panel title={args.title} rounded={args.rounded}>
             <DrawerWeb.Description>{args.description}</DrawerWeb.Description>
             <DrawerWeb.Close>{args.closeLabel}</DrawerWeb.Close>
           </DrawerWeb.Panel>
@@ -81,8 +83,7 @@ const meta = {
         <DrawerNative.Root side={args.side} onOpenChange={args.onOpenChange}>
           <DrawerNative.Trigger>{args.trigger}</DrawerNative.Trigger>
           <DrawerNative.Backdrop />
-          <DrawerNative.Panel>
-            <DrawerNative.Title>{args.title}</DrawerNative.Title>
+          <DrawerNative.Panel title={args.title} rounded={args.rounded}>
             <DrawerNative.Description>{args.description}</DrawerNative.Description>
             <InkText style={{ fontSize: 13 }}>Same panel, entered from the same edge.</InkText>
             <DrawerNative.Close>{args.closeLabel}</DrawerNative.Close>
@@ -139,4 +140,12 @@ export const Basic: Story = {
 export const Sides: Story = {
   argTypes: { side: { control: 'inline-radio', options: [...SIDES] } },
   args: { side: 'bottom' },
+};
+
+/**
+ * The phone sheet: a bottom drawer with its handle, its centred title beside
+ * the ×, and `rounded` corners where it meets the page.
+ */
+export const Sheet: Story = {
+  args: { side: 'bottom', rounded: true },
 };

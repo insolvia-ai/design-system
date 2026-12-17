@@ -27,7 +27,8 @@ export type BadgeSize = 'sm' | 'md';
  * never the only carrier of the meaning, because the badge's own text says
  * what it is.
  */
-export const dotSizePx: Record<BadgeSize, number> = { sm: 6, md: 8 };
+// 6px at both sizes: the web leaf's `size-1.5` does not change with `size`.
+export const dotSizePx: Record<BadgeSize, number> = { sm: 6, md: 6 };
 
 export const sizeStyles: Record<BadgeSize, string> = {
   sm: 'h-5 gap-1 px-2 text-xs',

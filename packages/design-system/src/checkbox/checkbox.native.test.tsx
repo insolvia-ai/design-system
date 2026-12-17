@@ -3,7 +3,7 @@
 // react-native-web, the pair a React Native consumer ships on web. These pin the role/state
 // wiring (accessibilityRole="checkbox" + aria-checked incl. "mixed") and the
 // dark-mode color-resolution regression the whole package tests for.
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,21 @@ import { CheckboxGroup } from '../checkbox-group/checkbox-group';
 import { Checkbox } from './checkbox';
 
 describe('Checkbox (native leaf)', () => {
+  // Without `useNativeFocusRing` this Pressable fell through to Chrome's blue
+  // `outline: auto` under react-native-web while the web leaf drew the package's ring.
+  it('draws the design system’s own focus ring on focus', () => {
+    setPrefersColorScheme('light');
+    render(<Checkbox.Root accessibilityLabel="Ring me" />);
+    const control = screen.getByRole('checkbox', { name: 'Ring me' });
+    expect(getComputedStyle(control).outlineWidth).not.toBe('1px');
+
+    act(() => control.focus());
+
+    const style = getComputedStyle(control);
+    expect(style.outlineWidth).toBe('1px');
+    expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
+  });
+
   it('renders with role checkbox and toggles aria-checked on press', async () => {
     const user = userEvent.setup();
     const onCheckedChange = vi.fn();
@@ -27,6 +42,86 @@ describe('Checkbox (native leaf)', () => {
 
     expect(onCheckedChange).toHaveBeenCalledWith(true);
     expect(box).toHaveAttribute('aria-checked', 'true');
+  });
+
+  // The 0.24.4 fix. react-native-web presses a Pressable on Space only for
+  // role=button/menuitem, so this role got Enter and not Space until the leaf
+  // wired Space itself.
+  it('toggles on Space, once per press, without scrolling the page', async () => {
+    const user = userEvent.setup();
+    const onCheckedChange = vi.fn();
+
+    render(<Checkbox.Root aria-label="Renew automatically" onCheckedChange={onCheckedChange} />);
+
+    const box = screen.getByRole('checkbox', { name: 'Renew automatically' });
+    box.focus();
+
+    await user.keyboard(' ');
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    expect(box).toHaveAttribute('aria-checked', 'true');
+
+    await user.keyboard(' ');
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+    expect(box).toHaveAttribute('aria-checked', 'false');
+
+    // `fireEvent` returns false when the default was prevented — Space must
+    // not also scroll the window.
+    expect(fireEvent.keyDown(box, { key: ' ' })).toBe(false);
+    // Auto-repeat from a held key toggles nothing further.
+    fireEvent.keyDown(box, { key: ' ', repeat: true });
+    expect(onCheckedChange).toHaveBeenCalledTimes(3);
+  });
+
+  it('still toggles on Enter, exactly once', async () => {
+    const user = userEvent.setup();
+    const onCheckedChange = vi.fn();
+
+    render(<Checkbox.Root aria-label="Enter key" onCheckedChange={onCheckedChange} />);
+
+    const box = screen.getByRole('checkbox', { name: 'Enter key' });
+    box.focus();
+    await user.keyboard('{Enter}');
+
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    expect(box).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('Space does nothing when disabled, or when a caller prevented it', () => {
+    const onDisabled = vi.fn();
+    const onClaimed = vi.fn();
+
+    render(
+      <>
+        <Checkbox.Root aria-label="Locked" disabled onCheckedChange={onDisabled} />
+        <Checkbox.Root
+          aria-label="Claimed"
+          onCheckedChange={onClaimed}
+          {...({ onKeyDown: (e: KeyboardEvent) => e.preventDefault() } as object)}
+        />
+      </>,
+    );
+
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Locked' }), { key: ' ' });
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Claimed' }), { key: ' ' });
+
+    expect(onDisabled).not.toHaveBeenCalled();
+    expect(onClaimed).not.toHaveBeenCalled();
+  });
+
+  it('an empty Indicator draws a check, or a bar when indeterminate', () => {
+    render(
+      <>
+        <Checkbox.Root aria-label="Checked" defaultChecked>
+          <Checkbox.Indicator />
+        </Checkbox.Root>
+        <Checkbox.Root aria-label="Mixed" indeterminate>
+          <Checkbox.Indicator />
+        </Checkbox.Root>
+      </>,
+    );
+
+    expect(screen.getByTestId('icon-check')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-minus')).toBeInTheDocument();
   });
 
   it('reports aria-checked="mixed" when indeterminate', () => {

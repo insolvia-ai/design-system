@@ -1,7 +1,6 @@
 // Behavioural tests for the WEB leaf: the field, the button, and the picker it
 // opens. The wheels themselves are DatePicker's tests; what is asserted here is
 // the seam — that typing and picking are two routes to one value.
-import * as React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -307,5 +306,19 @@ describe('DateInput', () => {
     expect(screen.getByRole('button', { name: 'Choose a date' })).toBeDisabled();
     await user.type(screen.getByRole('textbox'), '2019');
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  // `focus:border-field-line-hover` used to outrank `border-danger`, so the
+  // field went neutral exactly while the user was typing the bad date.
+  it('keeps the danger border while focused on an impossible date', async () => {
+    const user = userEvent.setup();
+    render(<DateInput aria-label="Start" />);
+
+    const input = screen.getByRole('textbox', { name: 'Start' });
+    await user.type(input, '20190230');
+
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveClass('border-danger', 'focus:border-danger', 'hover:border-danger');
+    expect(input).not.toHaveClass('focus:border-field-line-hover');
   });
 });

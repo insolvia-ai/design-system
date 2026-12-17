@@ -37,7 +37,14 @@
 // A description is always in context; a body is loaded on demand. An overlong
 // description costs every session, and an overlong body means the material that
 // should have been progressively disclosed in `references/` was not.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+//
+// VENDORED SKILLS
+//
+// A skill carrying `metadata.upstream` is a third party's, copied in by
+// scripts/vendor-skills.ts. It is exempt from the body limit — splitting it
+// into references/ would be a fork to maintain — and must instead ship the
+// licence that allows the copy. The prefix and name rules still apply.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
@@ -73,9 +80,13 @@ function findSkillFiles(dir: string): string[] {
 // Frontmatter is read with a regex rather than a YAML parser on purpose: this
 // script has no dependencies, and the two fields it needs are the two fields
 // the Agent Skills spec requires.
-function parse(
-  content: string,
-): { name: string; description: string; internal: boolean; bodyLines: number } | null {
+function parse(content: string): {
+  name: string;
+  description: string;
+  internal: boolean;
+  upstream: boolean;
+  bodyLines: number;
+} | null {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(content);
   if (!match) return null;
 
@@ -98,10 +109,13 @@ function parse(
     frontmatter,
   );
 
+  const upstream = /^metadata:[ \t]*\n(?:[ \t]+.*\n)*?[ \t]+upstream:[ \t]*\S+/m.test(frontmatter);
+
   return {
     name,
     description: description ?? '',
     internal,
+    upstream,
     bodyLines: body.trimEnd().split('\n').length,
   };
 }
@@ -175,7 +189,13 @@ for (const file of files) {
     }
   }
 
-  if (parsed.bodyLines > MAX_BODY_LINES) {
+  if (parsed.upstream) {
+    if (!existsSync(join(file, '..', 'LICENSE'))) {
+      problems.push(
+        `${where}: vendored (\`metadata.upstream\`) but no LICENSE beside it — run \`npm run skills:vendor\`.`,
+      );
+    }
+  } else if (parsed.bodyLines > MAX_BODY_LINES) {
     problems.push(
       `${where}: body is ${parsed.bodyLines} lines, over the ${MAX_BODY_LINES} limit. Move detail into references/ so it loads on demand.`,
     );

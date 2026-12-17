@@ -68,6 +68,35 @@ describe('PinInput', () => {
     expect(screen.getByLabelText('Digit 6 of 6')).toHaveValue('6');
   });
 
+  it('spreads a code autofilled into one box (iOS one-time-code)', () => {
+    const onValueChange = vi.fn();
+    const onComplete = vi.fn();
+    render(<PinInput length={8} onValueChange={onValueChange} onComplete={onComplete} />);
+
+    // Autofill writes the whole code into the first box and fires no paste.
+    fireEvent.change(screen.getByLabelText('Digit 1 of 8'), { target: { value: '74761528' } });
+
+    expect(onValueChange).toHaveBeenLastCalledWith('74761528');
+    expect(onComplete).toHaveBeenCalledWith('74761528');
+    expect(screen.getByLabelText('Digit 1 of 8')).toHaveValue('7');
+    expect(screen.getByLabelText('Digit 8 of 8')).toHaveValue('8');
+  });
+
+  it('a keystroke beside a filled box replaces its character', () => {
+    const onValueChange = vi.fn();
+    render(<PinInput length={4} defaultValue="1" onValueChange={onValueChange} />);
+
+    fireEvent.change(screen.getByLabelText('Digit 1 of 4'), { target: { value: '15' } });
+
+    expect(onValueChange).toHaveBeenLastCalledWith('5');
+    expect(screen.getByLabelText('Digit 1 of 4')).toHaveValue('5');
+  });
+
+  it('has no maxLength to clip an autofilled code', () => {
+    render(<PinInput length={6} />);
+    expect(screen.getByLabelText('Digit 1 of 6')).not.toHaveAttribute('maxlength');
+  });
+
   it('numeric type rejects a letter', async () => {
     const onValueChange = vi.fn();
     const user = userEvent.setup();

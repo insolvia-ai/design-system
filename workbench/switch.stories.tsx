@@ -7,7 +7,9 @@ import { Switch as SwitchWeb } from '@design-system/switch/switch.web.tsx';
 import { Switch as SwitchNative } from '@design-system/switch/switch.native.tsx';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
-import { InkText } from './ink-text.tsx';
+import { typeScale } from '@tokens/tokens.ts';
+
+import { InkText, MutedText } from './ink-text.tsx';
 
 /**
  * `Switch` is a parts object (`Root`/`Thumb`), not a single component — so
@@ -166,7 +168,8 @@ function LabelledWeb({
       <SwitchWeb.Root aria-label={label} {...props}>
         <SwitchWeb.Thumb />
       </SwitchWeb.Root>
-      <span>{label}</span>
+      {/* text-sm, the compact body size, on both panes; dimmed with the control. */}
+      <span className={props.disabled ? 'text-sm text-muted' : 'text-sm'}>{label}</span>
     </div>
   );
 }
@@ -180,7 +183,11 @@ function LabelledNative({
       <SwitchNative.Root accessibilityLabel={label} {...props}>
         <SwitchNative.Thumb />
       </SwitchNative.Root>
-      <InkText>{label}</InkText>
+      {props.disabled ? (
+        <MutedText style={typeScale.sm}>{label}</MutedText>
+      ) : (
+        <InkText style={typeScale.sm}>{label}</InkText>
+      )}
     </View>
   );
 }

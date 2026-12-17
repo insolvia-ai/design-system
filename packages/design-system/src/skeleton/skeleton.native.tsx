@@ -17,19 +17,11 @@
 // without it, this leaf is silent on a real device and fully announced on
 // the web build of the very same code.
 import * as React from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  StyleSheet,
-  View,
-  type DimensionValue,
-  type EmitterSubscription,
-  type ViewProps,
-} from 'react-native';
+import { Animated, StyleSheet, View, type DimensionValue, type ViewProps } from 'react-native';
 
 import { motion, radii, spacing } from '@insolvia-ai/tokens';
 
+import { easingStandard, useReduceMotion } from '../lib/native-motion';
 import { useNativeColors, useNativeRadii } from '../lib/native-theme';
 import {
   resolveHeight,
@@ -65,40 +57,9 @@ function toDimension(value: SkeletonDimension): DimensionValue {
 // (2s).
 const PULSE_LEG_MS = motion.durationBase * 4;
 
-// The package's one standard curve, as control points — `motion.
-// easingStandard` carries the same curve as a CSS `cubic-bezier()` string,
-// which `Easing.bezier` cannot parse; restating the four numbers is cheaper
-// than a parser for a curve that has not moved since the token was
-// authored.
-const PULSE_EASING = Easing.bezier(0.2, 0, 0, 1);
-
-/**
- * Whether the OS "reduce motion" setting is on, live. Starts `false` (an
- * animation that never ran a single frame before the promise below settles
- * is not the failure mode worth guarding — an animation still running once
- * the OS says to stop is) and flips once `isReduceMotionEnabled()` resolves,
- * then tracks `reduceMotionChanged` for as long as this is mounted.
- */
-function useReduceMotion(): boolean {
-  const [reduceMotion, setReduceMotion] = React.useState(false);
-
-  React.useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (mounted) setReduceMotion(enabled);
-    });
-    const subscription: EmitterSubscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      (enabled) => setReduceMotion(enabled),
-    );
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
-
-  return reduceMotion;
-}
+// The package's one standard curve, read off `motion.easingStandard` by the
+// shared motion lib.
+const PULSE_EASING = easingStandard;
 
 /**
  * The pulse's current opacity — one `Animated.Value`, looping between `1`
@@ -192,9 +153,9 @@ export const Skeleton = ({
       aria-hidden={true}
       style={[
         // Sizing seam: `text`/`rect` declare nothing and stretch to the
-        // parent's width, matching the web leaf's block-level root; `circle`
-        // hugs its own box, the one variant that does not stretch.
-        variant === 'circle' ? styles.circle : null,
+        // parent's width, matching the web leaf's block-level root. `circle`
+        // hugs through its definite width alone — an `alignSelf` on top also
+        // beat a row parent's `alignItems` and top-aligned the avatar circle.
         {
           width: toDimension(w),
           height: toDimension(h),
@@ -211,5 +172,4 @@ export const Skeleton = ({
 
 const styles = StyleSheet.create({
   column: { gap: spacing.xs },
-  circle: { alignSelf: 'flex-start' },
 });

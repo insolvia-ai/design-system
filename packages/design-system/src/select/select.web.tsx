@@ -12,6 +12,7 @@ import * as React from 'react';
 
 import { FieldContext } from '../field/field.props';
 import { cn } from '../lib/cn';
+import { anchoredEnter } from '../lib/motion';
 import { focusRing } from '../lib/styles';
 import {
   getListboxId,
@@ -21,6 +22,7 @@ import {
   useTypeahead,
   type SelectOwnProps,
 } from './select.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface SelectProps
   extends
@@ -176,7 +178,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               ? // Quiet chip: a transparent hairline keeps the box the size of a bordered one.
                 'inline-flex h-11 items-center gap-1 rounded-pill border-hairline border-transparent bg-secondary pl-[10px] pr-2 font-body text-xs font-medium text-ink compact:h-7 hover:bg-secondary-hover active:bg-surface-alt'
               : [
-                  'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-field-line bg-field transition-colors duration-150 px-sm',
+                  'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard px-sm',
                   'font-body text-sm text-ink-strong compact:h-8 compact:px-3 compact:text-[13px]',
                   'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
                 ],
@@ -203,7 +205,9 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // never fight when both apply.
             open && 'ring-1 ring-accent ring-offset-2 ring-offset-bg',
             'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-            invalid && 'border-danger',
+            // Every border state, so hover and focus cannot repaint an invalid edge.
+            invalid &&
+              'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
             className,
           )}
           {...props}
@@ -217,11 +221,19 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               desktop width wrapped a control onto a second line on a phone.
               The ellipsis was always here; the box it had to elide inside
               never existed. */}
-          <span className={cn('min-w-0 truncate', selected ? 'text-ink' : 'text-muted')}>
-            {selected?.label ?? placeholder}
+          <span className="flex min-w-0 items-center gap-sm">
+            {selected?.icon === undefined ? null : (
+              <span aria-hidden="true" className="inline-flex shrink-0">
+                {selected.icon}
+              </span>
+            )}
+            <span className={cn('min-w-0 truncate', selected ? 'text-ink' : 'text-muted')}>
+              {selected?.label ?? placeholder}
+            </span>
           </span>
-          <span aria-hidden="true" className={cn('text-muted', chip && 'text-[10px]')}>
-            ▾
+          <span aria-hidden="true" className="inline-flex text-muted">
+            {/* Smaller beside a chip's xs label. */}
+            <Icon name="chevron-down" size={chip ? 12 : undefined} />
           </span>
         </button>
 
@@ -245,6 +257,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:px-0 compact:py-[7px]',
               // A chip hugs its label, so its list would be too narrow to read.
               chip && 'w-max min-w-full max-w-80',
+              'origin-top',
+              anchoredEnter,
             )}
           >
             {options.map((option) => {
@@ -273,7 +287,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                     // platform more likely to be touched. 44 is the figure the
                     // native leaf already committed to; the web leaf simply
                     // had no floor at all.
-                    'flex min-h-[44px] cursor-pointer items-center px-sm py-xs',
+                    'flex min-h-[44px] cursor-pointer items-center gap-sm px-sm py-xs',
                     // Compact: an inset pill 6px in from each panel edge, its label 14px in.
                     'compact:mx-[6px] compact:min-h-8 compact:rounded-md compact:py-0 compact:pl-sm compact:pr-[12px] compact:text-[13px]',
                     option.value === active && 'bg-popover-hover',
@@ -281,6 +295,11 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                     option.disabled && 'cursor-not-allowed text-muted',
                   )}
                 >
+                  {option.icon === undefined ? null : (
+                    <span aria-hidden="true" className="inline-flex shrink-0">
+                      {option.icon}
+                    </span>
+                  )}
                   {option.label}
                 </li>
               );

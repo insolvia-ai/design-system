@@ -235,3 +235,56 @@ describe('theme.css namespaces', () => {
     });
   });
 });
+
+// `color-scheme` is not a token — it is the one declaration that reaches the
+// chrome the browser draws itself (scrollbars, date pickers, autofill), so a
+// dark theme without it paints dark surfaces around light native widgets.
+// Compiled rather than grepped, so a Tailwind that dropped or hoisted it would
+// fail here and not in a consumer's browser.
+describe('theme.css color-scheme', () => {
+  /** The declarations of the first rule whose selector is exactly `selector`. */
+  function ruleBody(css: string, selector: string): string | undefined {
+    const escaped = selector.replace(/[[\]'()]/g, '\\$&');
+    return css.match(new RegExp(`(?:^|[}\\s])${escaped}\\s*\\{([^}]*)\\}`))?.[1];
+  }
+
+  it('declares light on the root and dark under [data-theme=dark]', async () => {
+    const css = await build([], true);
+    expect(ruleBody(css, ':root')).toMatch(/color-scheme:\s*light/);
+    expect(ruleBody(css, "[data-theme='dark']")).toMatch(/color-scheme:\s*dark/);
+  });
+
+  it('puts dark after light, so the attribute wins on the same element', async () => {
+    const css = await build([], true);
+    expect(css.indexOf('color-scheme: dark')).toBeGreaterThan(css.indexOf('color-scheme: light'));
+  });
+});
+
+// The type scale lives in tokens.json now and is emitted into Tailwind's own
+// `--text-*` keys, which REDEFINES the stock `text-sm` every web leaf writes.
+// That is the point — the size is read from the token file — and it is only
+// safe while the values are the ones Tailwind ships: moving body text off
+// 14px is a product decision, not a side effect of tokenising it. So, as with
+// the width utilities above, compare the themed build with the stock one.
+const TEXT_KEYS = [...fs.readFileSync(THEME_PATH, 'utf8').matchAll(/^\s*--text-([\w]+):/gm)]
+  .map((match) => match[1])
+  .filter((key): key is string => key !== undefined);
+
+describe('theme.css type scale', () => {
+  it('declares the steps the leaves use, or this block is asserting nothing', () => {
+    expect(TEXT_KEYS).toEqual(expect.arrayContaining(['xs', 'sm', 'base', 'lg', '2xl', '3xl']));
+  });
+
+  it.each(TEXT_KEYS)('text-%s computes what stock Tailwind computes', async (key) => {
+    const className = `text-${key}`;
+    const [themed, stock] = await Promise.all([
+      build([className], true),
+      build([className], false),
+    ]);
+    for (const property of ['font-size', 'line-height']) {
+      const ours = resolved(themed, className, property);
+      expect(ours).not.toBeNull();
+      expect(ours).toBe(resolved(stock, className, property));
+    }
+  });
+});

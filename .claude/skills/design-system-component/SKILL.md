@@ -106,7 +106,7 @@ invisible to the tests and obvious in the workbench, one toolbar click apart.
 ## A native leaf must match its web leaf's SIZE
 
 If the web leaf is `inline-*`, it hugs its content, and the native leaf has to
-say so — `alignSelf: 'flex-start'`, or a definite `width`. If the web leaf is
+say so — `hugContent` from `src/lib/native-hug.native.ts`, or a definite `width`. If the web leaf is
 block/flex-level, the native leaf declares nothing and stretches, which is
 already React Native's answer.
 
@@ -133,6 +133,14 @@ Everything comes from `@insolvia-ai/tokens`, semantic layer only (`primary`,
 is what makes a re-brand a one-file change. To change a value, edit
 `packages/tokens/tokens.json` and run `npm run tokens`; never hand-edit a
 generated file.
+
+**A control's edge is `lineStrong`, never `line`.** Anything a user operates —
+an input, select, checkbox, radio, switch track, unfilled rating star — draws
+its boundary in `lineStrong` (`border-line-strong` / `c.lineStrong`), which
+clears WCAG 1.4.11's 3:1 on `bg`, `card` and `surfaceAlt` in both schemes.
+`line` is 1.5:1 and is for dividers and surface edges only. axe does not score
+non-text contrast, so the a11y gate cannot catch the wrong one;
+`src/styles/contrast.test.ts` pins the values.
 
 ## What a component owes
 

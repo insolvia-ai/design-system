@@ -23,6 +23,8 @@ import {
   useNumberInputState,
   type NumberInputOwnProps,
 } from './number-input.props';
+import { Icon } from '../lib/icon/icon.web';
+import { coarseTouchTarget, touchInputText } from '../lib/styles';
 
 export interface NumberInputProps
   extends
@@ -69,10 +71,14 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       <div
         data-state={state.value === null ? 'empty' : 'filled'}
         className={cn(
-          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
           'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
-          isInvalid && 'border-danger',
-          disabled && 'bg-surface-alt opacity-50',
+          // Every border state, so hover and focus cannot repaint an invalid edge.
+          isInvalid &&
+            'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
+          // Input's disabled look — fill and muted text, no fade — so the
+          // stepper dividers survive in dark and the two leaves agree.
+          disabled && 'bg-surface-alt',
           className,
         )}
       >
@@ -134,11 +140,13 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           }}
           className={cn(
             'min-w-0 flex-1 border-0 bg-transparent px-sm font-body text-sm text-ink-strong outline-none compact:px-3 compact:text-[13px]',
+            touchInputText,
             'placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted',
             'touch-manipulation',
           )}
           {...props}
         />
+        {/* Dividers in the box's own `field-line`: `line` vanished on the disabled fill in dark. */}
         <button
           type="button"
           tabIndex={-1}
@@ -146,12 +154,16 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           disabled={decDisabled}
           onClick={() => state.stepBy('decrement')}
           className={cn(
-            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-line',
+            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-field-line',
+            // 32 wide: grows sideways over the field; the wrapper's
+            // `overflow-hidden` clips the rest, so this is a partial gain.
+            coarseTouchTarget,
             'text-sm text-ink hover:bg-surface-alt active:bg-line',
             'disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent',
           )}
         >
-          −
+          {/* Dimmed when it cannot step, as the native leaf: muted alone read as live. */}
+          <Icon name="minus" size={14} className={decDisabled ? 'opacity-40' : undefined} />
         </button>
         <button
           type="button"
@@ -160,12 +172,15 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           disabled={incDisabled}
           onClick={() => state.stepBy('increment')}
           className={cn(
-            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-line',
+            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-field-line',
+            // 32 wide: grows sideways over the field; the wrapper's
+            // `overflow-hidden` clips the rest, so this is a partial gain.
+            coarseTouchTarget,
             'text-sm text-ink hover:bg-surface-alt',
             'disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent',
           )}
         >
-          +
+          <Icon name="plus" size={14} className={incDisabled ? 'opacity-40' : undefined} />
         </button>
       </div>
     );

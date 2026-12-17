@@ -474,6 +474,18 @@ function renderCss(tokens: JsonObject): string {
     out.writeln(`  --font-${kebab(name)}: ${asString(body['value'], `fonts.${name}.value`)};`);
   }
 
+  out.writeln();
+  out.writeln(`  /* Type scale. Tailwind's own \`--text-*\` keys, so the stock \`text-sm\`
+   * utility reads these — re-declared at the values Tailwind ships, which is
+   * what keeps every existing \`text-*\` computing exactly what it did. The
+   * line height is a unitless ratio over the size, the form Tailwind uses. */`);
+  for (const [name, body] of group(tokens, 'typeScale')) {
+    const size = asNumber(body['value'], `typeScale.${name}.value`) / 16;
+    const leading = asNumber(body['lineHeight'], `typeScale.${name}.lineHeight`) / 16;
+    out.writeln(`  --text-${name}: ${trim(size)}rem;`);
+    out.writeln(`  --text-${name}--line-height: calc(${trim(leading)} / ${trim(size)});`);
+  }
+
   section('Semantic colors — the light-mode default mapping.');
   for (const [name, body] of semantic) {
     const value = resolveAlias(tokens, asString(body['light'], `semantic.${name}.light`));
@@ -559,7 +571,22 @@ function renderCss(tokens: JsonObject): string {
 
   out.writeln('}');
   out.writeln();
+  // `color-scheme` is what tells the BROWSER which scheme a subtree is painted
+  // in, and only the browser draws the chrome no token reaches: scrollbars,
+  // the native date/time picker, autofill, the caret, a `<select>`'s popup on
+  // some platforms. Without it, a dark page keeps light scrollbars and a light
+  // picker over a dark field. Declared on both sides rather than dark alone:
+  // `light` on the root pins the default theme's chrome to the default theme
+  // even when the OS is dark, which is what `[data-theme]` being the switch
+  // means. Outside `@theme` because a `@theme` block holds custom properties
+  // and nothing else.
+  out.writeln(':root {');
+  out.writeln('  color-scheme: light;');
+  out.writeln('}');
+  out.writeln();
   out.writeln("[data-theme='dark'] {");
+  out.writeln('  color-scheme: dark;');
+  out.writeln();
 
   for (const [name, body] of semantic) {
     const value = resolveAlias(tokens, asString(body['dark'], `semantic.${name}.dark`));
@@ -626,6 +653,15 @@ function jsString(value: string): string {
   const quote = singles > doubles ? '"' : "'";
   const escaped = value.replace(/\\/g, '\\\\').split(quote).join(`\\${quote}`);
   return `${quote}${escaped}${quote}`;
+}
+
+/**
+ * A property name as Prettier writes it: bare when it is an identifier, quoted
+ * when it is not (`'2xl'`). The type scale is the one group whose names start
+ * with a digit, because they are Tailwind's utility names.
+ */
+function tsKey(name: string): string {
+  return /^[A-Za-z_$][\w$]*$/.test(name) ? name : jsString(name);
 }
 
 function tsDoc(description: string, indent = '  '): string {
@@ -773,7 +809,11 @@ function renderTypeScript(tokens: JsonObject): string {
   out.writeln(
     'type SchemesExhaustive = [Exclude<ColorSchemeName, DeclaredScheme>] extends [never] ? true : never;',
   );
-  out.writeln('const _schemesAreExhaustive: SchemesExhaustive = true;');
+  // An expression, not a binding: these packages ship source, and a consumer
+  // typechecking with `noUnusedLocals` rejects an unread `const`.
+  out.writeln('// An expression, not a binding: a consumer type-checking this source with');
+  out.writeln('// `noUnusedLocals` would reject an unread `const`.');
+  out.writeln('void (true satisfies SchemesExhaustive);');
   out.writeln();
 
   out.writeln('/**');
@@ -834,6 +874,22 @@ function renderTypeScript(tokens: JsonObject): string {
   out.writeln();
 
   renderTsRecord(out, tokens, {
+    group: 'shadows',
+    interfaceName: 'Shadows',
+    keyType: 'ShadowName',
+    constName: 'shadows',
+    valueType: 'string',
+    interfaceDoc: [
+      'Elevation, as CSS `box-shadow` strings. React Native takes the same string',
+      'in its `boxShadow` style (0.76+), and react-native-web forwards it as CSS,',
+      'so a native leaf lifts exactly as its web twin does.',
+    ],
+    keyDoc: 'A shadow step.',
+    value: (body, where) => jsString(asString(body['value'], where)),
+  });
+  out.writeln();
+
+  renderTsRecord(out, tokens, {
     group: 'fonts',
     interfaceName: 'Typography',
     keyType: 'FontRole',
@@ -856,6 +912,40 @@ function renderTypeScript(tokens: JsonObject): string {
     ],
     keyDoc: 'A type role.',
     value: (body, where) => jsString(asString(body['value'], where)),
+  });
+  out.writeln();
+
+  out.writeln('/** One step of the type scale, in the units React Native takes. */');
+  out.writeln('export interface TypeStep {');
+  out.writeln('  /** Font size, in density-independent pixels. */');
+  out.writeln('  readonly fontSize: number;');
+  out.writeln();
+  out.writeln('  /** Line height, in density-independent pixels — absolute, as RN expects. */');
+  out.writeln('  readonly lineHeight: number;');
+  out.writeln('}');
+  out.writeln();
+
+  renderTsRecord(out, tokens, {
+    group: 'typeScale',
+    interfaceName: 'TypeScale',
+    keyType: 'TypeScaleStep',
+    constName: 'typeScale',
+    valueType: 'TypeStep',
+    interfaceDoc: [
+      'Type scale — font size and line height per step, the same values',
+      "`theme.css` gives Tailwind's `text-*` utilities. A native leaf spreads a",
+      'step into a style (`{ ...typeScale.sm }`) where the web leaf writes',
+      '`text-sm`, so the two cannot disagree about how big body text is.',
+      '',
+      "Step names are Tailwind's, which is why two of them need quoting:",
+      "`typeScale['2xl']`.",
+    ],
+    keyDoc: 'A step on the type scale.',
+    value: (body, where) =>
+      `{ fontSize: ${asNumber(body['value'], where)}, lineHeight: ${asNumber(
+        body['lineHeight'],
+        where.replace(/value$/, 'lineHeight'),
+      )} }`,
   });
   out.writeln();
 
@@ -926,7 +1016,7 @@ function renderTsRecord(
     const valueType =
       typeof spec.valueType === 'string' ? spec.valueType : spec.valueType(body, where);
     out.write(tsDoc(asString(body['description'], `${spec.group}.${name}.description`)));
-    out.writeln(`  readonly ${name}: ${valueType};`);
+    out.writeln(`  readonly ${tsKey(name)}: ${valueType};`);
   }
   out.writeln('}');
   out.writeln();
@@ -937,7 +1027,14 @@ function renderTsRecord(
 
   out.writeln(`export const ${spec.constName} = {`);
   for (const [name, body] of entries) {
-    out.writeln(`  ${name}: ${spec.value(body, `${spec.group}.${name}.value`)},`);
+    const key = tsKey(name);
+    const value = spec.value(body, `${spec.group}.${name}.value`);
+    const line = `  ${key}: ${value},`;
+    // Prettier's printWidth (100): a longer entry breaks after the key, as
+    // Prettier would, or `format` reports the generated file. Prettier never
+    // breaks after a key this short (`mono`), so neither does this.
+    if (line.length <= 100 || key.length <= 4) out.writeln(line);
+    else out.writeln(`  ${key}:\n    ${value},`);
   }
   out.writeln(`} as const satisfies ${spec.interfaceName};`);
 }

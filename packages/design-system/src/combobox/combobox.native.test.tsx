@@ -7,7 +7,7 @@
 // makes clicking an option possible at all under react-native-web. None of
 // that is inferable from the web leaf passing.
 //
-// The keyboard block below is the coverage whose absence let 0.23.0 ship a
+// The keyboard block below is the coverage whose absence let 0.21.4 ship a
 // combobox no key could drive under react-native-web: the leaf's `onKeyDown`
 // sat on the TextInput, where react-native-web overwrites it. The web leaf's
 // keyboard tests could not see that — a DOM `<input>` keeps the handler it is

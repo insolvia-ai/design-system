@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -7,15 +7,17 @@ import { Drawer } from './drawer';
 function Example({
   side,
   container,
+  closeButton,
 }: {
   side?: 'left' | 'right' | 'top' | 'bottom';
   container?: HTMLElement;
+  closeButton?: boolean;
 }) {
   return (
     <Drawer.Root {...(side ? { side } : {})} {...(container ? { container } : {})}>
       <Drawer.Trigger>Open filters</Drawer.Trigger>
       <Drawer.Backdrop />
-      <Drawer.Panel data-testid="panel">
+      <Drawer.Panel data-testid="panel" {...(closeButton === undefined ? {} : { closeButton })}>
         <Drawer.Title>Filters</Drawer.Title>
         <Drawer.Description>Narrow the fleet list.</Drawer.Description>
         <Drawer.Close>Done</Drawer.Close>
@@ -126,5 +128,98 @@ describe('Drawer', () => {
 
     await user.keyboard('{Escape}');
     await waitFor(() => expect(document.body.style.overflow).not.toBe('hidden'));
+  });
+
+  it('closes from the × in its corner, named Close by default', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('draws no × when asked not to', async () => {
+    const user = userEvent.setup();
+    render(<Example closeButton={false} />);
+
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+  });
+
+  it('gives only a bottom drawer a handle', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Example side="right" />);
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    expect(document.querySelector('[data-drawer-handle]')).toBeNull();
+    unmount();
+
+    render(<Example side="bottom" />);
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    expect(document.querySelector('[data-drawer-handle]')).not.toBeNull();
+  });
+
+  it('closes when the handle is dragged far enough down, and stays when not', async () => {
+    const user = userEvent.setup();
+    render(<Example side="bottom" />);
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    const handle = document.querySelector('[data-drawer-handle]') as HTMLElement;
+
+    // jsdom stamps events with real time, so no move between down and up: a
+    // drag with no velocity, decided by distance alone.
+    fireEvent.pointerDown(handle, { clientY: 100 });
+    fireEvent.pointerUp(handle, { clientY: 130 });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.pointerDown(handle, { clientY: 100 });
+    fireEvent.pointerUp(handle, { clientY: 250 });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('takes its title as a prop: centred, and naming the dialog', async () => {
+    const user = userEvent.setup();
+    render(
+      <Drawer.Root side="bottom">
+        <Drawer.Trigger>Open</Drawer.Trigger>
+        <Drawer.Panel title="Who’s in">
+          <p>Body</p>
+        </Drawer.Panel>
+      </Drawer.Root>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Who’s in');
+    expect(screen.getByRole('heading', { name: 'Who’s in' })).toHaveClass('text-center');
+  });
+
+  it('rounds the corners facing the page only when asked, and only top or bottom', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <Drawer.Root side="bottom">
+        <Drawer.Trigger>Open</Drawer.Trigger>
+        <Drawer.Panel data-testid="panel" rounded>
+          <p>Body</p>
+        </Drawer.Panel>
+      </Drawer.Root>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByTestId('panel')).toHaveClass('rounded-t-[1rem]');
+    unmount();
+
+    render(
+      <Drawer.Root side="right">
+        <Drawer.Trigger>Open</Drawer.Trigger>
+        <Drawer.Panel data-testid="panel" rounded>
+          <p>Body</p>
+        </Drawer.Panel>
+      </Drawer.Root>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    // A side panel keeps the theme's inner corner and never takes `rounded`'s.
+    expect(screen.getByTestId('panel')).not.toHaveClass('rounded-t-[1rem]');
+    expect(screen.getByTestId('panel')).toHaveClass('rounded-l-xl');
   });
 });

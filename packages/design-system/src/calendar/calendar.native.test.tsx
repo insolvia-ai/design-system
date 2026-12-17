@@ -64,7 +64,7 @@ describe('Calendar (native leaf)', () => {
     );
   });
 
-  // The 0.23.0 defect, unfixed here until now: this leaf had no
+  // The 0.21.2 defect, unfixed here until now: this leaf had no
   // `useNativeFocusRing` at all, so every one of its controls fell through to
   // the browser's own outline under react-native-web while the web leaf drew
   // the package's ring on the same three.
@@ -183,5 +183,23 @@ describe('Calendar (native leaf)', () => {
 
       expect(document.activeElement).toBe(pager);
     });
+  });
+
+  // Out of range is `muted` as well as faded, as the web leaf: in-month days
+  // outside `min`/`max` kept full ink at half opacity and read as live.
+  it('draws out-of-range days in muted, in month or not', () => {
+    setPrefersColorScheme('light');
+    render(<Calendar today={TODAY} defaultValue="2026-03-17" min="2026-03-10" max="2026-03-20" />);
+
+    for (const label of ['5 March 2026', '25 March 2026']) {
+      const day = screen.getByRole('button', { name: label });
+      expect(rgb(getComputedStyle(day.firstElementChild as HTMLElement).color)).toEqual(
+        rgb(colors.light.muted),
+      );
+    }
+    const inRange = screen.getByRole('button', { name: '12 March 2026' });
+    expect(rgb(getComputedStyle(inRange.firstElementChild as HTMLElement).color)).toEqual(
+      rgb(colors.light.ink),
+    );
   });
 });

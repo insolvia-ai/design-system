@@ -13,8 +13,9 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
@@ -26,6 +27,7 @@ import {
   useToastStore,
   type ToastIntent,
 } from './toast.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface ToastProviderProps {
   children?: React.ReactNode;
@@ -86,6 +88,7 @@ const ToastViewport = ({
               borderColor: c.popoverLine,
               borderLeftColor: stripeColor[toast.intent],
               backgroundColor: c.popover,
+              boxShadow: shadows.popover,
             },
           ]}
         >
@@ -99,20 +102,33 @@ const ToastViewport = ({
               </Text>
             )}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={dismissLabel}
-            onPress={() => api.remove(toast.id)}
-            style={styles.dismiss}
-          >
-            {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-            <Text style={[styles.dismissGlyph, { color: c.muted }]}>&#215;</Text>
-          </Pressable>
+          <Dismiss label={dismissLabel} onPress={() => api.remove(toast.id)} />
         </View>
       ))}
     </View>
   );
 };
+
+/** Its own component so each toast's dismiss owns a focus-ring hook. */
+function Dismiss({ label, onPress }: { label: string; onPress: () => void }) {
+  const c = useNativeColors();
+  const r = useNativeRadii();
+  const ring = useNativeFocusRing();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      // A 22×14 mark: 15 a side makes it a 44dp target.
+      hitSlop={15}
+      onPress={onPress}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.dismiss, { borderRadius: r.sm }, ring.ringStyle ?? suppressPlatformFocusRing]}
+    >
+      <Icon name="close" size={14} color={c.muted} />
+    </Pressable>
+  );
+}
 
 export const Toast = {
   Provider: ToastProvider,
@@ -146,5 +162,4 @@ const styles = StyleSheet.create({
   title: { ...textScale.ui, fontWeight: '600' },
   description: { ...textScale.ui },
   dismiss: { paddingHorizontal: spacing.xs },
-  dismissGlyph: { fontSize: 14, lineHeight: 14 },
 });

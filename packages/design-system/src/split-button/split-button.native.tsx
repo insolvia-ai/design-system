@@ -4,11 +4,11 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 
-import { radii, spacing } from '@insolvia-ai/tokens';
+import { radii, shadows, spacing } from '@insolvia-ai/tokens';
 
 import { Dropdown, type DropdownRootProps } from '../dropdown/dropdown.native';
 import { useDropdownContext } from '../dropdown/dropdown.props';
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -20,6 +20,7 @@ import {
   type SplitButtonMenuOwnProps,
   type SplitButtonRootOwnProps,
 } from './split-button.props';
+import { hugContent } from '../lib/native-hug.native';
 
 export interface SplitButtonRootProps
   extends SplitButtonRootOwnProps, Omit<DropdownRootProps, 'children'> {
@@ -29,7 +30,12 @@ export interface SplitButtonRootProps
 const SplitButtonRoot = ({ intent = 'secondary', children, ...menu }: SplitButtonRootProps) => (
   <SplitButtonContext.Provider value={intent}>
     <Dropdown.Root {...menu}>
-      <View accessible={false} role="group" style={styles.group}>
+      <View
+        accessible={false}
+        role="group"
+        // One `shadow-button` lift for the whole pill, as the web leaf draws it.
+        style={[styles.group, intent === 'primary' ? styles.lift : null]}
+      >
         {children}
       </View>
     </Dropdown.Root>
@@ -55,7 +61,8 @@ function useSegment(intent: SplitButtonIntent) {
       styles.segment,
       { height: compact ? 28 : 44 },
       { backgroundColor: state.pressed ? pressed : hovered ? hover : fill },
-      focus.ringStyle,
+      // The web segments are `outline-none` outside `focus-visible`.
+      focus.ringStyle ?? suppressPlatformFocusRing,
     ],
   };
 }
@@ -185,8 +192,13 @@ export const SplitButton = {
   Menu: SplitButtonMenu,
 };
 
+// Hug the pill, as the web leaf's `inline-flex` does, without `alignSelf` under
+// react-native-web — that also overrode a row parent's `alignItems`. A device
+// has no `fit-content` (hence the cast) and keeps `alignSelf`. See
+// button.native.tsx.
 const styles = StyleSheet.create({
-  group: { flexDirection: 'row', alignSelf: 'flex-start' },
+  group: { flexDirection: 'row', ...hugContent },
+  lift: { borderRadius: radii.pill, boxShadow: shadows.button },
   segment: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   action: {
     gap: 6,

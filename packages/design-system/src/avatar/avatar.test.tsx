@@ -42,6 +42,8 @@ describe('Avatar', () => {
     fireEvent.error(screen.getByAltText('Ada Lovelace'));
 
     expect(screen.getByText('AL')).toBeVisible();
+    // The broken image is out of paint, so nothing of it rims the fallback.
+    expect(screen.getByAltText('Ada Lovelace')).not.toBeVisible();
   });
 
   it('shows the fallback when there is no image at all', () => {

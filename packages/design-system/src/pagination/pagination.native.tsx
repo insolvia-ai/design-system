@@ -7,7 +7,6 @@
 // View with `accessibilityRole="none"` (RN ships no "navigation" role) and
 // `accessibilityLabel` naming it exactly as the web leaf's `aria-label`
 // does. Each item is its own Pressable in a wrapping row.
-import * as React from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -19,7 +18,7 @@ import {
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -36,6 +35,8 @@ import {
   type PaginationOwnProps,
   type PaginationSize,
 } from './pagination.props';
+import { Icon } from '../lib/icon/icon.native';
+import type { IconName } from '../lib/icon/icon-paths';
 
 export interface PaginationProps extends ViewProps, PaginationOwnProps {}
 
@@ -79,7 +80,7 @@ export function Pagination({
     >
       {showFirstLast ? (
         <NavButton
-          glyph="«"
+          icon="chevrons-left"
           label={FIRST_LABEL}
           size={size}
           disabled={disabled || state.page <= 1}
@@ -87,7 +88,7 @@ export function Pagination({
         />
       ) : null}
       <NavButton
-        glyph="‹"
+        icon="chevron-left"
         label={PREV_LABEL}
         size={size}
         disabled={disabled || state.page <= 1}
@@ -108,7 +109,7 @@ export function Pagination({
         ),
       )}
       <NavButton
-        glyph="›"
+        icon="chevron-right"
         label={NEXT_LABEL}
         size={size}
         disabled={disabled || state.page >= count}
@@ -116,7 +117,7 @@ export function Pagination({
       />
       {showFirstLast ? (
         <NavButton
-          glyph="»"
+          icon="chevrons-right"
           label={LAST_LABEL}
           size={size}
           disabled={disabled || state.page >= count}
@@ -176,7 +177,7 @@ function PageButton({ page, active, size, disabled, onPress }: PageButtonProps) 
               : 'transparent',
         },
         { opacity: disabled ? 0.5 : 1 },
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
       <Text
@@ -194,17 +195,15 @@ function PageButton({ page, active, size, disabled, onPress }: PageButtonProps) 
 }
 
 interface NavButtonProps {
-  glyph: string;
+  icon: IconName;
   label: string;
   size: PaginationSize;
   disabled: boolean;
   onPress: () => void;
 }
 
-/** Previous/Next/First/Last — a glyph, never a number, so no `aria-current`
- * and no body family either: «‹›» sit in a fixed box, not in body copy, and
- * keep the platform face when a ThemeProvider names one. */
-function NavButton({ glyph, label, size, disabled, onPress }: NavButtonProps) {
+/** Previous/Next/First/Last — an icon, never a number, so no `aria-current`. */
+function NavButton({ icon, label, size, disabled, onPress }: NavButtonProps) {
   const c = useNativeColors();
   const r = useNativeRadii();
   const focus = useNativeFocusRing();
@@ -230,12 +229,10 @@ function NavButton({ glyph, label, size, disabled, onPress }: NavButtonProps) {
           ? { backgroundColor: pressState.pressed ? c.line : c.surfaceAlt }
           : null,
         { opacity: disabled ? 0.5 : 1 },
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
-      <Text style={[compact ? textScale.ui : textScale.sm, styles.label, { color: c.ink }]}>
-        {glyph}
-      </Text>
+      <Icon name={icon} color={c.ink} />
     </Pressable>
   );
 }

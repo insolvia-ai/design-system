@@ -73,12 +73,17 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ? // Inside a group the Root owns the border, the radius and the
               // focus ring — see input-group.props.ts. `h-auto` releases the
               // height too, so the row's own height governs.
-              'h-auto min-w-0 flex-1 border-0 bg-transparent outline-none'
+              // `compact:h-auto` too: `controlBox`'s `compact:h-8` survives a
+              // bare `h-auto`, and 32px in the 31px row sat the text 1px low
+              // of the addons beside it.
+              'h-auto min-w-0 flex-1 border-0 bg-transparent outline-none compact:h-auto'
             : cn(
-                'rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+                'rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
                 focusRing,
                 'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-                isInvalid && 'border-danger',
+                // Every border state, so hover and focus cannot repaint an invalid edge.
+                isInvalid &&
+                  'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
               ),
           search &&
             'rounded-pill pl-8 pr-6 font-medium shadow-button compact:h-7 compact:pl-8 compact:pr-6',

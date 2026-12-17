@@ -219,7 +219,7 @@ export const Basic: Story = {
     // Both steps used to wait 700ms before dismissing, because closing the
     // picker while `Wheel`'s columns were still scrolling to the value the
     // field opened on rewrote that value to the first row of every column.
-    // That was a `wheel.native.tsx` bug, fixed in 0.23.0, so the wait is gone.
+    // That was a `wheel.native.tsx` bug, fixed in 0.21.8, so the wait is gone.
     // The value assertions here are NOT what covers that fix — they run the
     // instant the surface goes, and the rewrite landed about 220ms later, so
     // they passed throughout. The step at the end of this play is the one that

@@ -8,13 +8,13 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { focusRing } from '../lib/styles';
 import {
-  EXTERNAL_GLYPH,
   EXTERNAL_HINT_TEXT,
   toneStyles,
   underlineStyles,
   type LinkTone,
   type LinkUnderline,
 } from './link.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface LinkProps extends Omit<React.ComponentPropsWithoutRef<'a'>, 'href'> {
   /** Destination. Required — an anchor with nowhere to go is not a link. */
@@ -83,8 +83,9 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
       {external ? (
         <>
           {' '}
-          {/* Decorative — EXTERNAL_HINT_TEXT below carries the meaning. */}
-          <span aria-hidden="true">{EXTERNAL_GLYPH}</span>
+          {/* Decorative — EXTERNAL_HINT_TEXT below carries the meaning. Sized
+              in `em` so it follows the link's text. */}
+          <Icon name="arrow-up-right" className="inline size-[0.75em] align-baseline" />
           {/* No shared visually-hidden component exists in this package yet
               (another component owns adding one), so this leaf writes its own
               `sr-only` span rather than wait on it. */}

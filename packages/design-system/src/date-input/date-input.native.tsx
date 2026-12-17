@@ -16,7 +16,7 @@
 //
 // DISMISSAL, and where the two platforms genuinely differ. In a browser this
 // closes on a press outside and on Escape, exactly as the web leaf does. Both
-// halves shipped broken and are fixed in 0.23.0: there was no outside
+// halves shipped broken and are fixed in 0.21.7: there was no outside
 // listener at all, and the Escape binding sat on the TextInput, where
 // react-native-web overwrites it — so once the picker was open the button was
 // the only way back out of it. `useOverlayOutsidePress` is the shared
@@ -38,17 +38,17 @@ import {
   type TextInputProps,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import {
   useNativeColors,
   useNativeDensity,
   useNativeRadii,
   useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 // Explicit `.native`, mirroring the `.web` imports in the sibling leaf.
 import { Calendar } from '../calendar/calendar.native';
 import { DatePicker } from '../date-picker/date-picker.native';
@@ -111,6 +111,7 @@ export const DateInput = ({
   const bw = useNativeBorderWidths();
   const compact = useNativeDensity() === 'compact';
   const h = compact ? COMPACT_H : CONTROL_HEIGHT;
+  const inputFontSize = nativeInputFontSize();
   const focus = useNativeFocusRing();
   // TWO RINGS, NOT ONE. The text field and the picker button are two
   // independently focusable controls — under react-native-web both are tab
@@ -268,6 +269,7 @@ export const DateInput = ({
           {...(min === undefined ? {} : { min })}
           {...(max === undefined ? {} : { max })}
           {...(today === undefined ? {} : { today })}
+          style={surfaceShadow}
         />
       ) : (
         <DatePicker
@@ -279,6 +281,7 @@ export const DateInput = ({
           minuteInterval={minuteInterval}
           hourCycle={hourCycle}
           {...(today === undefined ? {} : { today })}
+          style={surfaceShadow}
         />
       )}
     </View>
@@ -316,14 +319,23 @@ export const DateInput = ({
         }}
         style={[
           styles.control,
-          compact && { height: h, paddingRight: h, ...textScale.ui },
+          // 12dp left, the web leaf's `compact:pl-3`.
+          compact && { height: h, paddingLeft: 12, paddingRight: h, ...textScale.ui },
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
             borderColor: invalid ? c.danger : c.fieldLine,
             backgroundColor: disabled ? c.surfaceAlt : c.field,
             color: disabled ? c.muted : c.inkStrong,
           },
-          { fontFamily: body },
+          // 16 on a touch screen (iOS zooms anything smaller) beats compact's 13;
+          // otherwise compact keeps its 13.
+          {
+            fontFamily: body,
+            fontSize:
+              compact && inputFontSize === textScale.sm.fontSize
+                ? textScale.ui.fontSize
+                : inputFontSize,
+          },
           focus.ringStyle,
           style,
         ]}
@@ -341,9 +353,19 @@ export const DateInput = ({
           ...(open ? { 'aria-controls': surfaceId } : {}),
         } as object)}
         onPress={() => setOpen(!open)}
+        // Inset 4 inside the field; 4 back out restores the field-sized target.
+        hitSlop={BUTTON_INSET}
         onFocus={buttonFocus.focus}
         onBlur={buttonFocus.blur}
-        style={[styles.button, compact && { width: h, height: h }, buttonFocus.ringStyle]}
+        style={[
+          styles.button,
+          compact && { width: h - 2 * BUTTON_INSET, height: h - 2 * BUTTON_INSET },
+          // The web leaf's `rounded-md`, so the ring follows the field's corner;
+          // and `outline-none`, so a pointer press leaves no browser ring.
+          { borderRadius: r.md },
+          suppressPlatformFocusRing,
+          buttonFocus.ringStyle,
+        ]}
       >
         {icon ?? <PickerIcon mode={mode} color={c.muted} />}
       </Pressable>
@@ -356,8 +378,12 @@ export const DateInput = ({
   );
 };
 
+// The web leaf's `shadow-lg` on whichever picker the surface holds.
+const surfaceShadow = { boxShadow: shadows.lg };
+
 const CONTROL_HEIGHT = 44;
 const COMPACT_H = 32;
+const BUTTON_INSET = 4;
 
 const styles = StyleSheet.create({
   root: { width: '100%', position: 'relative' },
@@ -375,14 +401,16 @@ const styles = StyleSheet.create({
     height: CONTROL_HEIGHT,
     paddingLeft: spacing.sm,
     paddingRight: CONTROL_HEIGHT,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
+  // Inset so the focus ring (3dp out) stays inside the field's edge, as the
+  // web leaf's `inset-y-1 right-1`.
   button: {
     position: 'absolute',
-    right: 0,
-    top: 0,
-    width: CONTROL_HEIGHT,
-    height: CONTROL_HEIGHT,
+    right: BUTTON_INSET,
+    top: BUTTON_INSET,
+    width: CONTROL_HEIGHT - 2 * BUTTON_INSET,
+    height: CONTROL_HEIGHT - 2 * BUTTON_INSET,
     alignItems: 'center',
     justifyContent: 'center',
   },

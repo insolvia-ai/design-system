@@ -12,12 +12,12 @@
 // (WCAG 4.1.2), and the mount/unmount assertion below could not see it.
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Text, View } from 'react-native';
-import { describe, expect, it } from 'vitest';
+import { LayoutAnimation, Text, View } from 'react-native';
+import { describe, expect, it, vi } from 'vitest';
 
 import { colors } from '@insolvia-ai/tokens';
 
-import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
+import { rgb, setPrefersColorScheme, setPrefersReducedMotion } from '../../vitest.native.setup';
 import { Collapsible } from './collapsible';
 
 function Notes() {
@@ -78,6 +78,8 @@ describe('Collapsible (native leaf)', () => {
     const trigger = screen.getByRole('button', { name: 'Show case notes' });
     expect(trigger).toBeDisabled();
     expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    // Dimmed as a whole, as the web leaf's `disabled:opacity-50`.
+    expect(trigger).toHaveStyle({ opacity: '0.5' });
 
     // A real disabled <button> does not dispatch click handlers at all (jsdom
     // mirrors browser behavior here); firing the event directly is enough to
@@ -121,5 +123,29 @@ describe('Collapsible (native leaf)', () => {
 
     const label = screen.getByText('Show case notes');
     expect(rgb(label.style.color)).toEqual(rgb(colors.dark.ink));
+  });
+
+  // The web leaf transitions the panel's height; this leaf asks
+  // LayoutAnimation to animate the next layout, right before the state
+  // change. react-native-web turns that into a no-op (and skips it under test),
+  // which is why the panel still mounts at once above — so the spy is the
+  // observable here.
+  it('animates the panel opening, and not under reduce motion', async () => {
+    const configureNext = vi.spyOn(LayoutAnimation, 'configureNext');
+    const user = userEvent.setup();
+    const { unmount } = render(<Notes />);
+
+    await user.click(screen.getByRole('button', { name: 'Show case notes' }));
+    expect(screen.getByText('Flying solo, no prior runs.')).toBeInTheDocument();
+    expect(configureNext).toHaveBeenCalledTimes(1);
+    unmount();
+
+    configureNext.mockClear();
+    setPrefersReducedMotion(true);
+    render(<Notes />);
+    await user.click(screen.getByRole('button', { name: 'Show case notes' }));
+    expect(screen.getByText('Flying solo, no prior runs.')).toBeInTheDocument();
+    expect(configureNext).not.toHaveBeenCalled();
+    configureNext.mockRestore();
   });
 });

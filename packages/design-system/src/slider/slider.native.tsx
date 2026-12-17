@@ -146,6 +146,9 @@ export const Slider = ({
         state.commit();
       }}
       onLayout={onLayout}
+      // The 24dp row holds a 16dp thumb; 10 above and below gives a finger a
+      // 44dp band to grab without moving the drawing.
+      hitSlop={{ top: 10, bottom: 10 }}
       style={[styles.root, disabled ? styles.disabled : null, style]}
       {...responder.current.panHandlers}
       {...props}
@@ -157,7 +160,10 @@ export const Slider = ({
             simply the earlier sibling. */}
         {state.bufferedPercent === null ? null : (
           <View
-            style={[styles.fill, { backgroundColor: c.line, width: `${state.bufferedPercent}%` }]}
+            style={[
+              styles.fill,
+              { backgroundColor: c.fieldLine, width: `${state.bufferedPercent}%` },
+            ]}
           />
         )}
         <View style={[styles.fill, { backgroundColor: c.primary, width: `${state.percent}%` }]} />

@@ -34,6 +34,7 @@ import {
   WEEKDAYS,
   type CalendarOwnProps,
 } from './calendar.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface CalendarProps extends ViewProps, CalendarOwnProps {}
 
@@ -147,6 +148,8 @@ export const Calendar = ({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Previous month"
+          // 32dp pager; 6 a side makes 44.
+          hitSlop={6}
           onPress={() => setViewMonth(shiftMonths(viewMonth, -1))}
           onFocus={prevFocus.focus}
           onBlur={prevFocus.blur}
@@ -159,8 +162,7 @@ export const Calendar = ({
             prevFocus.ringStyle,
           ]}
         >
-          {/* Both pager glyphs sit in a fixed box, not body copy — they keep the platform face. */}
-          <Text style={[styles.pagerGlyph, { color: c.muted }]}>&#8249;</Text>
+          <Icon name="chevron-left" color={c.muted} />
         </Pressable>
         {/* `aria-live="polite"` matches the web leaf: paging must announce the
             month, or a screen-reader user hears nothing when they press. */}
@@ -174,6 +176,7 @@ export const Calendar = ({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Next month"
+          hitSlop={6}
           onPress={() => setViewMonth(shiftMonths(viewMonth, 1))}
           onFocus={nextFocus.focus}
           onBlur={nextFocus.blur}
@@ -186,7 +189,7 @@ export const Calendar = ({
             nextFocus.ringStyle,
           ]}
         >
-          <Text style={[styles.pagerGlyph, { color: c.muted }]}>&#8250;</Text>
+          <Icon name="chevron-right" color={c.muted} />
         </Pressable>
       </View>
 
@@ -219,6 +222,9 @@ export const Calendar = ({
                     // a single node to move focus to.
                     ref={isFocused ? dayRef : null}
                     accessibilityRole="button"
+                    // 40dp cells; 2 a side makes 44 (neighbours overlap by
+                    // that sliver, and the later one wins it).
+                    hitSlop={2}
                     // "5 March 2026" — the same words the web leaf announces.
                     accessibilityLabel={dayLabel(day.iso)}
                     aria-disabled={disabled}
@@ -260,7 +266,14 @@ export const Calendar = ({
                         compact ? textScale.ui : styles.dayLabel,
                         { fontFamily: body },
                         {
-                          color: selected ? c.primaryText : day.inMonth ? c.ink : c.muted,
+                          // Out of range is `muted` as well as faded, as the web
+                          // leaf's `text-muted opacity-50`: ink at half strength
+                          // still read as a live day.
+                          color: selected
+                            ? c.primaryText
+                            : day.inMonth && !disabled
+                              ? c.ink
+                              : c.muted,
                         },
                         selected && styles.daySelected,
                       ]}
@@ -291,7 +304,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   pager: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  pagerGlyph: { ...textScale.base },
   monthLabel: { ...textScale.sm, fontWeight: '500' },
   week: { flexDirection: 'row' },
   // `text-xs`, matching the web leaf's column headers.

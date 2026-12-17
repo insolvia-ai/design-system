@@ -63,6 +63,9 @@ describe('IconButton', () => {
     // dropped the base `bg-transparent` rather than keeping both.
     expect(button).toHaveClass('bg-line');
     expect(button).not.toHaveClass('bg-transparent');
+    // And the glyph goes from muted to ink, so "on" is more than a faint fill.
+    expect(button).toHaveClass('text-ink');
+    expect(button).not.toHaveClass('text-muted');
   });
 
   it('does not fire onClick when disabled', async () => {
@@ -112,5 +115,26 @@ describe('IconButton', () => {
     expect(button).toHaveClass('hover:bg-surface-alt');
     expect(button).toHaveClass('h-11');
     expect(button).toHaveClass('w-11');
+  });
+
+  it('goes busy like Button: named, focusable, inert, spinner hidden', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(
+      <IconButton label="Delete" loading onClick={onClick}>
+        <span>x</span>
+      </IconButton>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Delete' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveClass('relative');
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(button.querySelector('[aria-hidden="true"] [role="progressbar"]')).not.toBeNull();
   });
 });

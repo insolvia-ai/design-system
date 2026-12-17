@@ -4,7 +4,7 @@
 // `aria-disabled` are asserted directly (not `accessibilityState`) because
 // that is what actually reaches the DOM through react-native-web — see the
 // header comment in radio-group.native.tsx for why.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,25 @@ import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
 import { RadioGroup } from './radio-group';
 
 describe('RadioGroup (native leaf)', () => {
+  // Without `useNativeFocusRing` this Pressable fell through to Chrome's blue
+  // `outline: auto` under react-native-web while the web leaf drew the package's ring.
+  it('draws the design system’s own focus ring on focus', () => {
+    setPrefersColorScheme('light');
+    render(
+      <RadioGroup.Root accessibilityLabel="Ships">
+        <RadioGroup.Item value="a" accessibilityLabel="Ring me" />
+      </RadioGroup.Root>,
+    );
+    const control = screen.getByRole('radio', { name: 'Ring me' });
+    expect(getComputedStyle(control).outlineWidth).not.toBe('1px');
+
+    act(() => control.focus());
+
+    const style = getComputedStyle(control);
+    expect(style.outlineWidth).toBe('1px');
+    expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
+  });
+
   it('renders a radiogroup of radios with checked/disabled state wired', () => {
     render(
       <RadioGroup.Root defaultValue="cash">

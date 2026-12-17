@@ -41,7 +41,7 @@ const FooterLink = React.forwardRef<HTMLAnchorElement, React.ComponentPropsWitho
       <a
         ref={ref}
         className={cn(
-          'rounded-sm font-body text-sm text-muted no-underline transition-colors hover:text-ink active:text-ink',
+          'rounded-sm font-body text-sm text-muted no-underline transition-colors duration-fast ease-standard hover:text-ink active:text-ink',
           focusRing,
           'touch-manipulation',
           className,
@@ -59,7 +59,12 @@ const FooterNote = React.forwardRef<HTMLParagraphElement, React.ComponentPropsWi
   ({ className, ...props }, ref) => (
     <p
       ref={ref}
-      className={cn('border-t-hairline border-line pt-md font-body text-sm text-muted', className)}
+      // `popover-line`, not `line`: this divider sits on `surface-alt`, and in
+      // dark `line` is the same grey as that ground — it vanished.
+      className={cn(
+        'border-t-hairline border-popover-line pt-md font-body text-sm text-muted',
+        className,
+      )}
       {...props}
     />
   ),

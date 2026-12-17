@@ -7,7 +7,7 @@
 import * as React from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { radii, spacing } from '@insolvia-ai/tokens';
+import { radii, shadows, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
@@ -18,7 +18,7 @@ import {
   useNativeRadii,
   useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   controlHeightPx,
   isSecureType,
@@ -63,6 +63,8 @@ export const Input = ({
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
+  // 16px on a touch browser (iOS zoom); otherwise the density's own size stands.
+  const touchFontSize = nativeInputFontSize();
   const [text, setText] = useInputState({ value, defaultValue, onValueChange });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -122,8 +124,14 @@ export const Input = ({
                 backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ],
-        search && [styles.search, { borderRadius: radii.pill }, compact ? { height: 28 } : null],
+        search && [
+          styles.search,
+          // The web leaf's `shadow-button` lift on the pill.
+          { borderRadius: radii.pill, boxShadow: shadows.button },
+          compact ? { height: 28 } : null,
+        ],
         { fontFamily: body },
+        touchFontSize > textScale.sm.fontSize && { fontSize: touchFontSize },
         focus.ringStyle,
         style,
       ]}
@@ -176,7 +184,7 @@ const styles = StyleSheet.create({
   base: {
     width: '100%',
     paddingHorizontal: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   compactText: textScale.ui,
   bare: {

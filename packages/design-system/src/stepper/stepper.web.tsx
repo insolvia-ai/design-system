@@ -8,7 +8,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { coarseTouchTarget, focusRing } from '../lib/styles';
 import {
   DEFAULT_STEPPER_LABEL,
   StepperItemContext,
@@ -26,6 +26,7 @@ import {
   type StepperRootOwnProps,
   type StepStatus,
 } from './stepper.props';
+import { Icon } from '../lib/icon/icon.web';
 
 // `defaultValue`-style requiredness note doesn't apply here — `activeStep`
 // defaults to 0 inside `useStepperState`, so an uncontrolled Root with
@@ -88,19 +89,7 @@ const StepperRoot = React.forwardRef<HTMLOListElement, StepperRootProps>(
 StepperRoot.displayName = 'Stepper.Root';
 
 function CheckGlyph() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={14}
-      height={14}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={3}
-      aria-hidden="true"
-    >
-      <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <Icon name="check" size={14} strokeWidth={3} />;
 }
 
 /** What the circle draws. `completed`/`error` always win over a caller's
@@ -113,7 +102,9 @@ function indicatorContent(status: StepStatus, index: number, icon: React.ReactNo
 
 const connectorClass = (filled: boolean, orientation: StepperOrientation) =>
   cn(
-    orientation === 'horizontal' ? 'mt-4 h-px flex-1 shrink-0' : 'ml-4 w-px min-h-8',
+    // `min-w-6`: a floor, so wide labels squeeze themselves rather than the
+    // line to zero.
+    orientation === 'horizontal' ? 'mx-xs mt-4 h-px min-w-6 flex-1 shrink-0' : 'ml-4 w-px min-h-8',
     filled ? 'bg-primary' : 'bg-line',
   );
 
@@ -184,6 +175,8 @@ const Step = React.forwardRef<HTMLLIElement, StepProps>(
         className={cn(
           'flex gap-xs rounded-md hover:bg-surface-alt active:bg-surface-alt',
           horizontal ? 'flex-col items-center' : 'flex-row items-center',
+          // Vertical steps are as tall as their 32px circle.
+          coarseTouchTarget,
           focusRing,
           'touch-manipulation',
         )}

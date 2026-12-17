@@ -3,7 +3,7 @@
 //
 // React Native has no table, so this borrows Table's own honesty about it
 // (see table.native.tsx's header) rather than restating it: a horizontal
-// `ScrollView` around a column of fixed-width `View` rows is a grid, not a
+// `ScrollView` around a column of `View` rows is a grid, not a
 // `<table>`, and a screen reader gets no row/column navigation mode from it
 // on a real device. `rowHeight` is imported directly from `../table/table.props`
 // — the one piece of Table's shared module this leaf actually needs — so a
@@ -32,7 +32,6 @@
 // paints on its own — Chrome's blue `outline-style: auto`, nothing to do with
 // this design system — which is the 0.18.0 bug, unfixed here until now. See
 // lib/native-focus.native.ts.
-import * as React from 'react';
 import {
   Pressable,
   ScrollView,
@@ -60,11 +59,14 @@ import {
   cellContent,
   NATIVE_COLUMN_WIDTH,
   sortAccessibilityLabel,
+  sortIcon,
   useDataGridState,
   type DataGridColumn,
   type DataGridOwnProps,
   type DataGridSortDirection,
 } from './data-grid.props';
+import { Icon } from '../lib/icon/icon.native';
+import { INDICATOR_ICON_SIZE, INDICATOR_ICON_STROKE } from '../checkbox/checkbox.props';
 
 export interface DataGridProps<Row> extends DataGridOwnProps<Row>, Omit<ViewProps, 'style'> {
   /** Plain style only (no function-of-press-state form) — see Field/Accordion/Checkbox. */
@@ -74,7 +76,10 @@ export interface DataGridProps<Row> extends DataGridOwnProps<Row>, Omit<ViewProp
 function columnWidthStyle(width: number | string | undefined): ViewStyle {
   if (typeof width === 'number') return { width };
   if (typeof width === 'string') return { width: width as ViewStyle['width'] };
-  return { width: NATIVE_COLUMN_WIDTH };
+  // No width: share the row's spare width equally, as the web `<table>` fills
+  // its container, but never below the floor that keeps a cell readable — past
+  // that the horizontal ScrollView takes over.
+  return { flex: 1, minWidth: NATIVE_COLUMN_WIDTH };
 }
 
 export function DataGrid<Row>({
@@ -259,21 +264,24 @@ function HeaderCell<Row>({
   const focus = useNativeFocusRing();
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
-  const { hovered, hoverProps } = useNativeHover();
   const alignEnd = column.align === 'end';
   const content = (
-    <Text
-      style={[
-        styles.headerText,
-        compact ? styles.headerTextCompact : null,
-        { fontFamily: body, color: c.muted },
-        alignEnd ? styles.textEnd : null,
-      ]}
-      numberOfLines={1}
-    >
-      {column.header}
-      {column.sortable ? (direction === 'asc' ? ' ▲' : direction === 'desc' ? ' ▼' : ' ⇅') : ''}
-    </Text>
+    // End-aligned: the glyph leads, as the web leaf's `flex-row-reverse` puts it.
+    <View style={[styles.headerContent, alignEnd ? styles.headerContentEnd : null]}>
+      <Text
+        style={[
+          styles.headerText,
+          compact ? styles.headerTextCompact : null,
+          styles.headerTextShrink,
+          { fontFamily: body, color: c.muted },
+          alignEnd ? styles.textEnd : null,
+        ]}
+        numberOfLines={1}
+      >
+        {column.header}
+      </Text>
+      {column.sortable ? <Icon name={sortIcon(direction)} size={12} color={c.muted} /> : null}
+    </View>
   );
 
   return (
@@ -285,14 +293,9 @@ function HeaderCell<Row>({
           onPress={onSort}
           onFocus={focus.focus}
           onBlur={focus.blur}
-          {...hoverProps}
-          style={({ pressed }) => [
-            styles.headerButton,
-            { borderRadius: r.sm },
-            hovered ? { backgroundColor: c.surfaceAlt } : null,
-            pressed ? { backgroundColor: c.line } : null,
-            focus.ringStyle,
-          ]}
+          // No hover/press fill: the web leaf's sort button draws none, and
+          // here it painted a lighter block inside the header row.
+          style={[styles.headerButton, { borderRadius: r.sm }, focus.ringStyle]}
         >
           {content}
         </Pressable>
@@ -365,7 +368,16 @@ function DataRow<Row>({
       {columns.map((column) => {
         const value = cellContent(row, column);
         return (
-          <View key={column.key} role="cell" style={[styles.cell, columnWidthStyle(column.width)]}>
+          <View
+            key={column.key}
+            role="cell"
+            style={[
+              styles.cell,
+              columnWidthStyle(column.width),
+              // A `render`ed View hugs the end too, not only a Text's glyphs.
+              column.align === 'end' ? styles.cellEnd : null,
+            ]}
+          >
             {typeof value === 'string' || typeof value === 'number' ? (
               <Text
                 style={[
@@ -396,13 +408,15 @@ function SelectAllCheckbox({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
-  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
   const checked = state === 'all';
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel="Select all rows"
+      // A 20dp box (16 compact); 12 (14) a side is the 44dp floor.
+      hitSlop={compact ? 14 : 12}
       accessibilityState={{ checked: state === 'some' ? 'mixed' : checked }}
       // `aria-checked` set directly, alongside `accessibilityState` — see
       // checkbox.native.tsx's header for why: this react-native-web version
@@ -415,20 +429,23 @@ function SelectAllCheckbox({
       onBlur={focus.blur}
       style={[
         styles.checkbox,
-        { borderRadius: r.sm, borderWidth: bw.hairline },
+        // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp controlLine outline.
+        compact && styles.checkboxCompact,
+        { borderRadius: r.xs, borderWidth: 1 },
         {
-          borderColor: checked || state === 'some' ? c.primary : c.line,
+          borderColor: checked || state === 'some' ? c.primary : c.controlLine,
           backgroundColor: checked || state === 'some' ? c.primary : c.card,
         },
         focus.ringStyle,
       ]}
     >
-      {/* No body family: ✓ and – are glyphs in a fixed box, not body copy —
-          the same carve-out as Checkbox's tick. */}
       {checked || state === 'some' ? (
-        <Text style={[styles.checkboxGlyph, { color: c.primaryText }]}>
-          {state === 'some' ? '–' : '✓'}
-        </Text>
+        <Icon
+          name={state === 'some' ? 'minus' : 'check'}
+          size={INDICATOR_ICON_SIZE}
+          strokeWidth={INDICATOR_ICON_STROKE}
+          color={c.primaryText}
+        />
       ) : null}
     </Pressable>
   );
@@ -445,12 +462,13 @@ function RowCheckbox({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
-  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={`Select row ${id}`}
+      hitSlop={compact ? 14 : 12}
       accessibilityState={{ checked }}
       // See `SelectAllCheckbox` above: `aria-checked` set directly because
       // `accessibilityState` alone does not reach the DOM here.
@@ -460,16 +478,24 @@ function RowCheckbox({
       onBlur={focus.blur}
       style={[
         styles.checkbox,
-        { borderRadius: r.sm, borderWidth: bw.hairline },
+        // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp controlLine outline.
+        compact && styles.checkboxCompact,
+        { borderRadius: r.xs, borderWidth: 1 },
         {
-          borderColor: checked ? c.primary : c.line,
+          borderColor: checked ? c.primary : c.controlLine,
           backgroundColor: checked ? c.primary : c.card,
         },
         focus.ringStyle,
       ]}
     >
-      {/* A glyph in a fixed box, not body copy — keeps the platform face. */}
-      {checked ? <Text style={[styles.checkboxGlyph, { color: c.primaryText }]}>✓</Text> : null}
+      {checked ? (
+        <Icon
+          name="check"
+          size={INDICATOR_ICON_SIZE}
+          strokeWidth={INDICATOR_ICON_STROKE}
+          color={c.primaryText}
+        />
+      ) : null}
     </Pressable>
   );
 }
@@ -494,6 +520,8 @@ function FooterButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      // ~30dp tall (4 + 20 + 4 + borders); 7 above and below makes 44.
+      hitSlop={{ top: 7, bottom: 7 }}
       disabled={disabled}
       onPress={onPress}
       onFocus={focus.focus}
@@ -532,16 +560,20 @@ const styles = StyleSheet.create({
   headerButton: { width: '100%' },
   row: { flexDirection: 'row', alignItems: 'center' },
   lastRow: { borderBottomWidth: 0 },
-  // Fixed, not flexible — see this file's header comment. Every column gets
-  // an explicit width, from `column.width` or the `NATIVE_COLUMN_WIDTH`
-  // default, so the header row and every data row divide the same way and
-  // stay aligned regardless of what a given cell's content measures.
+  // Every column gets the same width rule in every row — `column.width`, or an
+  // equal share with a `NATIVE_COLUMN_WIDTH` floor (`columnWidthStyle`) — so
+  // the header row and every data row divide the same way and stay aligned
+  // regardless of what a given cell's content measures.
   cell: { justifyContent: 'center', paddingHorizontal: spacing.sm },
+  cellEnd: { alignItems: 'flex-end' },
   selectCell: { width: 40, alignItems: 'flex-start' },
   headerText: { ...textScale.sm, fontWeight: '600' },
   headerTextCompact: { ...textScale.xs, fontWeight: '500' },
   cellText: { ...textScale.sm },
   textEnd: { textAlign: 'right' },
+  headerContent: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerContentEnd: { flexDirection: 'row-reverse', justifyContent: 'flex-start' },
+  headerTextShrink: { flexShrink: 1 },
   emptyCell: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.sm },
   emptyText: { ...textScale.sm, textAlign: 'center' },
   // `borderRadius` applied at render time via `useNativeRadii()` — see this
@@ -552,7 +584,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxGlyph: { fontSize: 14, fontWeight: '700', lineHeight: 16 },
+  checkboxCompact: { height: 16, width: 16 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -6,11 +6,12 @@ import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import type { ChipSize } from './chip.props';
+import { hugContent } from '../lib/native-hug.native';
 
 // `children` is Omit-ed because PressableProps types it as a render function
 // as well as a node, and this component puts its child inside a <Text> — a
@@ -117,7 +118,8 @@ export function Chip({
                   : c.control,
           opacity: disabled ? 0.5 : 1,
         },
-        focus.ringStyle,
+        // The web leaf is `outline-none` outside `focus-visible`.
+        focus.ringStyle ?? suppressPlatformFocusRing,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
@@ -137,6 +139,11 @@ export function Chip({
   );
 }
 
+// Hug the content, as the web leaf's `inline-flex` does, WITHOUT
+// `alignSelf: 'flex-start'` under react-native-web: that beat a row parent's
+// `alignItems: 'center'` and top-aligned this leaf in it. `fit-content` hugs in
+// a column and leaves a row's alignment alone. A device has no `fit-content`
+// (hence the cast) and keeps `alignSelf`. See button.native.tsx.
 const styles = StyleSheet.create({
   base: {
     flexDirection: 'row',
@@ -148,7 +155,7 @@ const styles = StyleSheet.create({
     // same markup on web hugs its label — and a chip row is the whole point of
     // the component. Badge and Calendar declare the same thing for the same
     // reason; IconButton gets it from a definite width instead.
-    alignSelf: 'flex-start',
+    ...hugContent,
   },
   label: { ...textScale.sm, fontWeight: '500' },
 });

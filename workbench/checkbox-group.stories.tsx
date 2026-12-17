@@ -7,10 +7,10 @@ import { CheckboxGroup as CheckboxGroupWeb } from '@design-system/checkbox-group
 import { CheckboxGroup as CheckboxGroupNative } from '@design-system/checkbox-group/checkbox-group.native.tsx';
 import { Checkbox as CheckboxWeb } from '@design-system/checkbox/checkbox.web.tsx';
 import { Checkbox as CheckboxNative } from '@design-system/checkbox/checkbox.native.tsx';
-import { colors, type ColorSchemeName } from '@tokens/tokens.ts';
+import { colors, typeScale, type ColorSchemeName } from '@tokens/tokens.ts';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
-import { InkText } from './ink-text.tsx';
+import { InkText, MutedText } from './ink-text.tsx';
 
 const CARGO_TYPES = [
   { value: 'spice', label: 'Spice crates' },
@@ -76,14 +76,20 @@ type Story = StoryObj<typeof meta>;
  * `CargoManifestWeb`/`CargoManifestNative` below) and that selecting an unlisted
  * member appends it to the shared `onValueChange` array, in both panes.
  */
-/** The checked glyph's rendered colour, read from the deepest node carrying it. */
+/**
+ * The checked mark's rendered colour: the STROKE of the drawn check, since
+ * 0.24.4 the Indicator's own mark rather than a text glyph. The web leaf
+ * strokes in `currentColor` and the native one in a passed colour; computed
+ * style resolves both to `rgb(…)`, so the two are comparable.
+ */
 function checkGlyphColour(scope: HTMLElement): string {
   const box = [...scope.querySelectorAll('[role="checkbox"]')].find(
     (el) => el.getAttribute('aria-checked') === 'true',
   );
   if (!box) throw new Error('No checked checkbox in this pane.');
-  const glyph = [...box.querySelectorAll('*')].reverse().find((el) => el.textContent?.trim());
-  return getComputedStyle(glyph ?? box).color;
+  const path = box.querySelector('path');
+  if (!path) throw new Error('The checked checkbox draws no mark.');
+  return getComputedStyle(path).stroke;
 }
 
 /** `#RRGGBB` in the tokens → the `rgb(r, g, b)` form `getComputedStyle` reports. */
@@ -96,7 +102,7 @@ export const Basic: Story = {
   play: async ({ canvasElement, args, step, globals }) => {
     const { web, native } = pair(canvasElement);
 
-    await step('both leaves paint the tick the same colour', async () => {
+    await step('both leaves paint the check the same colour', async () => {
       // Colour does not inherit through a React Native View and
       // react-native-web's Text defaults to BLACK, so the native tick rendered
       // rgb(0,0,0) on the primary-filled box while the web one was white —
@@ -175,9 +181,10 @@ function CargoManifestWeb(props: Partial<React.ComponentProps<typeof CheckboxGro
         {CARGO_TYPES.map(({ value, label }) => (
           <div key={value} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <CheckboxWeb.Root aria-label={label} value={value}>
-              <CheckboxWeb.Indicator>✓</CheckboxWeb.Indicator>
+              <CheckboxWeb.Indicator />
             </CheckboxWeb.Root>
-            <span>{label}</span>
+            {/* text-sm, the compact body size, on both panes; dimmed with the group. */}
+            <span className={props.disabled ? 'text-sm text-muted' : 'text-sm'}>{label}</span>
           </div>
         ))}
       </CheckboxGroupWeb.Root>
@@ -195,12 +202,13 @@ function CargoManifestNative(
         {CARGO_TYPES.map(({ value, label }) => (
           <View key={value} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <CheckboxNative.Root accessibilityLabel={label} value={value}>
-              {/* Raw glyph, exactly like the web call site — the native
-                  Indicator colours it. A bare <Text> here inherits nothing and
-                  paints black on the filled box. */}
-              <CheckboxNative.Indicator>✓</CheckboxNative.Indicator>
+              <CheckboxNative.Indicator />
             </CheckboxNative.Root>
-            <InkText>{label}</InkText>
+            {props.disabled ? (
+              <MutedText style={typeScale.sm}>{label}</MutedText>
+            ) : (
+              <InkText style={typeScale.sm}>{label}</InkText>
+            )}
           </View>
         ))}
       </CheckboxGroupNative.Root>

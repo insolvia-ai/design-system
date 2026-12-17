@@ -109,11 +109,13 @@ page's submission flow.
 
 | Rule | Web leaf (`.web.tsx`) | Native leaf (`.native.tsx`) |
 |---|---|---|
-| Honour reduced motion | `motion-reduce:` — see `accordion.web.tsx`'s panel transition | `AccessibilityInfo.isReduceMotionEnabled()` at mount, plus the `reduceMotionChanged` event listener for a live toggle |
+| Honour reduced motion | `motion-reduce:` — see `accordion.web.tsx`'s panel transition | `useReduceMotion()` from `lib/native-motion.native.ts` — never a private `AccessibilityInfo` call. It is the initial query plus the `reduceMotionChanged` listener for a live toggle, through ONE shared subscription: react-native-web keys handlers by source text, so per-leaf listeners unsubscribe each other |
 | Animate `transform`/`opacity` only | compositor-friendly transitions | `Animated` driven with `useNativeDriver: true` accepts only `transform`/`opacity` too — the same constraint, enforced by the API instead of by convention |
 | Never `transition: all` | list properties explicitly | n/a as a violation class — `Animated`/`LayoutAnimation` configs name properties by construction |
 | Animations are interruptible | respond to input mid-transition | same |
-| A platform indicator already respects reduce motion | the web ring is hand-drawn and needs an explicit `motion-reduce:` rule | `ActivityIndicator` (`spinner.native.tsx`) honours OS reduce-motion on its own; a hand-rolled `Animated.loop` would not, and must check `AccessibilityInfo` itself |
+| Durations and curve come from `motion` tokens | `duration-fast`/`duration-base`, `ease-standard` | `motion.durationFast`/`durationBase`; `easingStandard` from `lib/native-motion` (the token's `cubic-bezier()` as an `Easing`) |
+| A `Modal` animates without breaking react-native-web | n/a | `useModalMotion(open)`: `animationType="fade"` on a device, `none` in a browser — react-native-web holds a fading Modal role-less and un-trapped until `animationend` — with the leaf fading its own scrim and moving its panel by transform instead. Never fade a panel holding text: mid-fade it reads as a contrast failure |
+| A platform indicator already respects reduce motion | the web ring is hand-drawn and needs an explicit `motion-reduce:` rule | `ActivityIndicator` (`spinner.native.tsx`) honours OS reduce-motion on its own; a hand-rolled `Animated.loop` would not, and must read `useReduceMotion()` itself |
 
 ### Typography
 
@@ -177,7 +179,7 @@ Flag on sight:
 ## Known open findings in this package
 
 Flagged here so a reviewer does not re-report them as new — they are being
-fixed in 0.21.0, in the same PR cycle as this skill. If a diff you are
+fixed in 0.20.0, in the same PR cycle as this skill. If a diff you are
 reviewing still shows one of these, it regressed; keep it fixed, don't wave it
 through:
 
@@ -186,4 +188,9 @@ through:
 - Dialog/Drawer panels lacked `overscroll-contain`.
 - No pressable web leaf carried `touch-manipulation`.
 - No native leaf checked `AccessibilityInfo.isReduceMotionEnabled()` — reduce
-  motion was a web-only concern in this package until now.
+  motion was a web-only concern in this package. Skeleton was the first; the
+  hook now lives in `lib/native-motion.native.ts` and every animating native
+  leaf reads it: Skeleton, the Modal leaves (Dialog, AlertDialog, Drawer,
+  Backdrop), Switch's thumb, Accordion/Collapsible's `LayoutAnimation`, and
+  Button/IconButton's press scale. A native leaf that animates without it, or
+  that calls `AccessibilityInfo` itself, is a regression.

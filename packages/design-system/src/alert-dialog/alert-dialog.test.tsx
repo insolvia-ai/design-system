@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { buttonClass } from '../button/button.props';
 import { AlertDialog } from './alert-dialog';
 
 function DiscardIntake({ container }: { container?: HTMLElement }) {
@@ -121,6 +122,17 @@ describe('AlertDialog', () => {
     await user.click(backdrop as HTMLElement);
 
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+
+  it('renders Close as a ghost sm Button, like Dialog.Close', async () => {
+    const user = userEvent.setup();
+    render(<DiscardIntake />);
+    await user.click(screen.getByRole('button', { name: 'Discard intake' }));
+
+    expect(screen.getByRole('button', { name: 'Keep editing' })).toHaveClass(
+      buttonClass({ intent: 'ghost', size: 'sm' }),
+      { exact: true },
+    );
   });
 
   it('closes from the Close part', async () => {

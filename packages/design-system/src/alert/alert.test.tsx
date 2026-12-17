@@ -79,6 +79,17 @@ describe('Alert', () => {
     );
   });
 
+  // The × used to be a Unicode MULTIPLICATION SIGN, whose shape and baseline
+  // belonged to whatever font the platform fell back to. Now it is a drawn,
+  // decorative icon and the name stays on the button.
+  it('draws its dismiss mark as a hidden SVG, not a glyph', () => {
+    render(<Alert.Root onDismiss={() => undefined}>Saved</Alert.Root>);
+
+    const dismiss = screen.getByRole('button', { name: DEFAULT_DISMISS_LABEL });
+    expect(dismiss.textContent).toBe('');
+    expect(dismiss.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('keeps title and description in one inline text block, with a hidden icon', () => {
     render(
       <Alert.Root intent="warning">

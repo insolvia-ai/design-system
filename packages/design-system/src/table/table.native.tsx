@@ -64,6 +64,10 @@ export interface TableRootProps extends ViewProps, TableRootOwnProps {
   children?: React.ReactNode;
 }
 
+// Set by `Foot` so its cells take the web leaf's `<tfoot>` `font-medium`,
+// which on web arrives by cascade.
+const TableFootContext = React.createContext(false);
+
 const TableRoot = ({
   striped = false,
   dense = false,
@@ -74,7 +78,13 @@ const TableRoot = ({
 }: TableRootProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const ctx = React.useMemo(() => ({ striped, dense }), [striped, dense]);
+  const table = (
+    <View {...webRole('table')} style={[styles.table, style]} {...props}>
+      {children}
+    </View>
+  );
   return (
     <TableContext.Provider value={ctx}>
       <View style={styles.wrapper}>
@@ -93,15 +103,21 @@ const TableRoot = ({
             third of its column. `flexGrow` makes the content container at
             least as wide as the viewport, so the cells divide the real width
             and only scroll once their minimums genuinely exceed it. */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          <View {...webRole('table')} style={[styles.table, style]} {...props}>
-            {children}
-          </View>
-        </ScrollView>
+        {/* Compact is the web leaf's `table-fixed`: the table is exactly as
+            wide as its column and a long cell ends in an ellipsis, so there
+            is nothing to scroll — and inside an unbounded ScrollView a
+            one-line Text would never be made to truncate. */}
+        {compact ? (
+          table
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            {table}
+          </ScrollView>
+        )}
       </View>
     </TableContext.Provider>
   );
@@ -112,20 +128,16 @@ const TableHead = ({ style, children, ...props }: ViewProps & { children?: React
   const bw = useNativeBorderWidths();
   const r = useNativeRadii();
   return (
+    // The rule runs straight under the rounded fill, not round its corners:
+    // on web the `<thead>` carries the border and the `<th>`s the rounded fill.
     <View
       {...webRole('rowgroup')}
-      style={[
-        {
-          borderBottomWidth: bw.hairline,
-          borderBottomColor: c.line,
-          backgroundColor: c.header,
-          borderRadius: r.md,
-        },
-        style,
-      ]}
+      style={[{ borderBottomWidth: bw.hairline, borderBottomColor: c.line }, style]}
       {...props}
     >
-      {positioned(children, false)}
+      <View style={{ backgroundColor: c.header, borderRadius: r.md }}>
+        {positioned(children, false)}
+      </View>
     </View>
   );
 };
@@ -145,7 +157,7 @@ const TableFoot = ({ style, children, ...props }: ViewProps & { children?: React
       style={[{ borderTopWidth: bw.hairline, borderTopColor: c.line }, style]}
       {...props}
     >
-      {positioned(children, false)}
+      <TableFootContext.Provider value>{positioned(children, false)}</TableFootContext.Provider>
     </View>
   );
 };
@@ -192,7 +204,11 @@ const TableHeaderCell = ({ style, width, children, ...props }: TableCellProps) =
   return (
     <View
       {...webRole('columnheader')}
-      style={[styles.cell, width === undefined ? styles.flexCell : { width }, style]}
+      style={[
+        styles.cell,
+        width === undefined ? [styles.flexCell, compact && styles.flexCellFixed] : { width },
+        style,
+      ]}
       {...props}
     >
       <Text
@@ -211,13 +227,18 @@ const TableHeaderCell = ({ style, width, children, ...props }: TableCellProps) =
 };
 
 const TableCell = ({ style, width, children, ...props }: TableCellProps) => {
+  const inFoot = React.useContext(TableFootContext);
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
   return (
     <View
       {...webRole('cell')}
-      style={[styles.cell, width === undefined ? styles.flexCell : { width }, style]}
+      style={[
+        styles.cell,
+        width === undefined ? [styles.flexCell, compact && styles.flexCellFixed] : { width },
+        style,
+      ]}
       {...props}
     >
       {/* A string child is wrapped so it inherits the ink colour; anything
@@ -226,7 +247,12 @@ const TableCell = ({ style, width, children, ...props }: TableCellProps) => {
       {typeof children === 'string' || typeof children === 'number' ? (
         <Text
           numberOfLines={compact ? 1 : undefined}
-          style={[compact ? textScale.ui : styles.cellText, { fontFamily: body }, { color: c.ink }]}
+          style={[
+            compact ? textScale.ui : styles.cellText,
+            inFoot ? styles.footText : null,
+            { fontFamily: body },
+            { color: c.ink },
+          ]}
         >
           {children}
         </Text>
@@ -256,6 +282,9 @@ const styles = StyleSheet.create({
   lastRow: { borderBottomWidth: 0 },
   cell: { justifyContent: 'center', paddingHorizontal: spacing.sm },
   flexCell: { flex: 1, minWidth: 120 },
+  // `table-fixed` imposes no minimum: the column shrinks and its text truncates.
+  flexCellFixed: { minWidth: 0 },
+  footText: { fontWeight: '500' },
   headerText: { ...textScale.sm, fontWeight: '600' },
   headerTextCompact: { ...textScale.xs, fontWeight: '500' },
   cellText: { ...textScale.sm },

@@ -18,6 +18,7 @@
 // helper — which is the shape of a gap in this package rather than a gap in
 // that app.
 import { cn } from '../lib/cn';
+import { pressTransition } from '../lib/motion';
 import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 
 export type ChipSize = 'sm' | 'md';
@@ -88,7 +89,8 @@ export interface ChipClassOptions {
  */
 export function chipClass({ pressed, size = 'md', className }: ChipClassOptions = {}) {
   return cn(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pill border-hairline font-body font-medium no-underline transition-colors',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pill border-hairline font-body font-medium no-underline',
+    pressTransition,
     focusRing,
     'touch-manipulation',
     disabledStyles,

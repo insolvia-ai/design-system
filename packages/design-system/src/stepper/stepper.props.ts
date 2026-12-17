@@ -180,7 +180,9 @@ export interface StepOwnProps {
 export const stepIndicatorClass: Record<StepStatus, string> = {
   completed: 'bg-primary text-primary-text',
   active: 'border-2 border-primary text-primary-ink',
-  upcoming: 'border-2 border-line text-muted',
+  // `line-strong`, not `line`: the ring is all an upcoming step draws, so it
+  // takes the 3:1 a control edge does — `line` all but vanished in dark.
+  upcoming: 'border-2 border-line-strong text-muted',
   error: 'border-2 border-danger text-danger',
 };
 

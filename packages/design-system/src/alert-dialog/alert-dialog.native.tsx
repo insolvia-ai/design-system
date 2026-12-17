@@ -10,10 +10,13 @@
 // trap the user. Treat it as the user declining — a caller needing a
 // confirmed choice must handle onOpenChange(false) accordingly.
 import * as React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
+import { Button, type ButtonProps } from '../button/button.native';
+import { useModalMotion } from '../lib/native-motion';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
@@ -22,6 +25,9 @@ import {
   useAlertDialogState,
   type AlertDialogRootOwnProps,
 } from './alert-dialog.props';
+
+/** How much the scrim dims the page. Matches the web leaf's `/40`. */
+const SCRIM_OPACITY = 0.4;
 
 export interface AlertDialogRootProps extends AlertDialogRootOwnProps {
   children?: React.ReactNode;
@@ -37,12 +43,15 @@ const AlertDialogTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { open, setOpen } = useAlertDialogRootContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       onPress={() => setOpen(true)}
-      style={styles.trigger}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.trigger, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
@@ -55,10 +64,16 @@ const AlertDialogBackdrop = (_props: { children?: React.ReactNode }) => null;
 
 export type AlertDialogPopupProps = ViewProps;
 
+// How far a centred card rises as it enters under react-native-web — a
+// transform, never an opacity, for the reason `useModalMotion` gives.
+const ENTRANCE_RISE = spacing.sm;
+
 const AlertDialogPopup = ({ children, style, ...props }: AlertDialogPopupProps) => {
   const { open, setOpen, titleId, descriptionId } = useAlertDialogRootContext('Popup');
   const c = useNativeColors();
   const r = useNativeRadii();
+  // Same motion as Dialog's native leaf — see `useModalMotion`.
+  const { animationType, entrance } = useModalMotion(open);
   const density = useNativeDensity();
 
   // Same child-presence scan as Field.Root — point only at rendered parts.
@@ -100,18 +115,25 @@ const AlertDialogPopup = ({ children, style, ...props }: AlertDialogPopupProps) 
     <Modal
       transparent
       visible={open}
+      animationType={animationType}
       onRequestClose={() => setOpen(false)}
       aria-labelledby={hasTitle ? titleId : undefined}
     >
       <View style={styles.overlay}>
-        {/* The scrim colour at 40%, painted as its own layer with `opacity` so any
-          colour format a theme gives `overlayScrim` works. Appending a hex
-          alpha suffix broke for anything but a 6-digit hex. */}
-        <View
+        {/* The scrim is `overlayScrim` — near-black in BOTH schemes — at 40%.
+            The strength is an opacity rather than an alpha suffix, so a themed
+            value in any colour syntax still works. Its own layer, so it fades alone. */}
+        <Animated.View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { backgroundColor: c.overlayScrim, opacity: 0.4 }]}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: c.overlayScrim,
+              opacity: Animated.multiply(entrance, SCRIM_OPACITY),
+            },
+          ]}
         />
-        <View
+        <Animated.View
           role="alertdialog"
           aria-modal
           aria-labelledby={hasTitle ? titleId : undefined}
@@ -119,14 +141,24 @@ const AlertDialogPopup = ({ children, style, ...props }: AlertDialogPopupProps) 
           style={[
             styles.card,
             { borderRadius: r.xl },
-            { backgroundColor: c.raised },
+            { backgroundColor: c.raised, boxShadow: shadows.dialog },
             density === 'compact' && { padding: spacing.md },
+            {
+              transform: [
+                {
+                  translateY: entrance.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [ENTRANCE_RISE, 0],
+                  }),
+                },
+              ],
+            },
             style,
           ]}
           {...props}
         >
           {children}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -161,14 +193,19 @@ const AlertDialogDescription = ({ children }: { children?: React.ReactNode }) =>
   );
 };
 
-const AlertDialogClose = ({ children }: { children?: React.ReactNode }) => {
+// A ghost `Button`, like `Dialog.Close` — dialog.web.tsx has why.
+const AlertDialogClose = ({ intent = 'ghost', size = 'sm', onPress, ...props }: ButtonProps) => {
   const { setOpen } = useAlertDialogRootContext('Close');
-  const c = useNativeColors();
-  const body = useNativeBodyFamily();
   return (
-    <Pressable accessibilityRole="button" onPress={() => setOpen(false)} style={styles.close}>
-      <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
-    </Pressable>
+    <Button
+      intent={intent}
+      size={size}
+      onPress={(event) => {
+        onPress?.(event);
+        setOpen(false);
+      }}
+      {...props}
+    />
   );
 };
 
@@ -184,7 +221,8 @@ export const AlertDialog = {
 
 const styles = StyleSheet.create({
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.base, fontWeight: '500' },
+  // Regular weight: the web trigger is a bare button and sets none.
+  triggerLabel: { ...textScale.base },
   overlay: {
     flex: 1,
     alignItems: 'center',
@@ -199,6 +237,4 @@ const styles = StyleSheet.create({
   },
   title: { ...textScale.lg, fontWeight: '600' },
   description: { ...textScale.ui },
-  close: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
-  closeLabel: { ...textScale.ui, fontWeight: '500' },
 });

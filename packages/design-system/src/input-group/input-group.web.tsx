@@ -24,11 +24,13 @@ const InputGroupRoot = React.forwardRef<HTMLDivElement, InputGroupRootProps>(
         <div
           ref={ref}
           className={cn(
-            'flex w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+            'flex w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
             'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
             // The same 40px every plain text control draws; see input.props.ts.
             'h-10 compact:h-8',
-            invalid && 'border-danger',
+            // Every border state, so hover and focus cannot repaint an invalid edge.
+            invalid &&
+              'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
             disabled && 'bg-surface-alt opacity-50',
             className,
           )}

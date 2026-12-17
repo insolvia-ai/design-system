@@ -23,9 +23,9 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { radii, spacing } from '@insolvia-ai/tokens';
+import { radii, shadows, spacing } from '@insolvia-ai/tokens';
 
-import { suppressPlatformFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import {
   useNativeBorderWidths,
   useNativeColors,
@@ -84,6 +84,7 @@ const SearchPickerTrigger = ({ children, 'aria-label': ariaLabel }: SearchPicker
     'aria-haspopup': 'listbox',
     ...(open ? { 'aria-controls': panelId } : {}),
   } as object;
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       ref={triggerRef}
@@ -95,7 +96,9 @@ const SearchPickerTrigger = ({ children, 'aria-label': ariaLabel }: SearchPicker
       aria-expanded={open}
       {...webAria}
       onPress={() => setOpen(!open)}
-      style={styles.trigger}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.trigger, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       {typeof children === 'string' ? (
         <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>
@@ -172,7 +175,7 @@ const SearchPickerContent = ({
       style={[
         styles.panel,
         { borderRadius: r.lg, borderWidth: bw.hairline },
-        { borderColor: c.popoverLine, backgroundColor: c.popover },
+        { borderColor: c.popoverLine, backgroundColor: c.popover, boxShadow: shadows.popover },
         style,
       ]}
       {...props}
@@ -409,7 +412,8 @@ const styles = StyleSheet.create({
   root: { position: 'relative', alignSelf: 'flex-start' },
   rootOpen: { zIndex: 20 },
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.base, fontWeight: '500' },
+  // Regular weight: the web trigger is a bare button and sets none.
+  triggerLabel: { ...textScale.base },
   panel: {
     position: 'absolute',
     top: '100%',

@@ -13,6 +13,13 @@ import { colors } from '@insolvia-ai/tokens';
 import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
 import { ButtonGroup } from './button-group';
 
+// Hugs its content WITHOUT `alignSelf`, which would also override a row
+// parent's `alignItems` (react-native-web: `width: fit-content`).
+function expectHugs(element: HTMLElement) {
+  expect(element).toHaveStyle({ width: 'fit-content' });
+  expect(element).not.toHaveStyle({ alignSelf: 'flex-start' });
+}
+
 describe('ButtonGroup (native leaf)', () => {
   it('renders its member Items and fires onPress', async () => {
     const user = userEvent.setup();
@@ -95,6 +102,21 @@ describe('ButtonGroup (native leaf)', () => {
     // Root is the day button's parent View, which react-native-web renders
     // as the button's containing element — assert on the group instead of
     // reaching for a role Root does not carry.
-    expect(day.parentElement).toHaveStyle({ alignSelf: 'flex-start' });
+    expectHugs(day.parentElement!);
+  });
+
+  // Button's `secondary` fill, as the web leaf's `buttonClass` gives it. The
+  // old `surfaceAlt` fill matched the dark `line`, so the group's border and
+  // dividers vanished in dark.
+  it('fills a secondary Item with the secondary token', () => {
+    setPrefersColorScheme('dark');
+    render(
+      <ButtonGroup.Root>
+        <ButtonGroup.Item>Day</ButtonGroup.Item>
+      </ButtonGroup.Root>,
+    );
+
+    const day = screen.getByRole('button', { name: 'Day' });
+    expect(rgb(day.style.backgroundColor)).toEqual(rgb(colors.dark.secondary));
   });
 });

@@ -25,7 +25,7 @@ import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeBorderWidths,
@@ -35,6 +35,7 @@ import {
 } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { useToggleState, type ToggleOwnProps, type ToggleSize } from './toggle.props';
+import { hugContent } from '../lib/native-hug.native';
 
 // The web leaf's `toggleSizeStyles` / `toggleIconSizeStyles` in this leaf's
 // dialect. `md` is 44 on both — the WCAG 2.5.5 floor every other `md` control
@@ -50,9 +51,8 @@ const sizePadX: Record<ToggleSize, number> = { sm: spacing.sm, md: spacing.md };
  * The 44dp hit area for the one size that is under it, exactly as
  * icon-button.native.tsx does it: `hitSlop` grows the touch area without
  * touching layout or paint, and there is no pointer query because a React
- * Native surface is a touchscreen. Only `iconOnly` needs it — a text toggle at
- * `sm` is 32 tall but as wide as its label, and RN cannot express a
- * height-only expansion without also guessing at the width.
+ * Native surface is a touchscreen. A text toggle at `sm` is 32 tall but as
+ * wide as its label, so it grows in height only (`{ top, bottom }`).
  */
 const iconHitSlop: Record<ToggleSize, number> = { sm: 6, md: 0 };
 
@@ -119,7 +119,11 @@ export function Toggle({
       // Required by the type when `iconOnly`; `undefined` sets no label at all
       // otherwise, so a text toggle keeps its name-from-content.
       accessibilityLabel={label}
-      hitSlop={iconOnly ? iconHitSlop[state.size] : 0}
+      hitSlop={
+        iconOnly
+          ? iconHitSlop[state.size]
+          : { top: iconHitSlop[state.size], bottom: iconHitSlop[state.size] }
+      }
       {...webAria}
       disabled={state.disabled}
       onPress={() => state.toggle()}
@@ -153,7 +157,8 @@ export function Toggle({
                 : 'transparent',
           opacity: state.disabled ? 0.5 : 1,
         },
-        focus.ringStyle,
+        // The web leaf is `outline-none` outside `focus-visible`.
+        focus.ringStyle ?? suppressPlatformFocusRing,
         typeof style === 'function' ? style(pressableState) : style,
       ]}
       {...props}
@@ -166,6 +171,11 @@ export function Toggle({
   );
 }
 
+// Hug the content, as the web leaf's `inline-flex` does, WITHOUT
+// `alignSelf: 'flex-start'` under react-native-web: that beat a row parent's
+// `alignItems: 'center'` and top-aligned this leaf in it. `fit-content` hugs in
+// a column and leaves a row's alignment alone. A device has no `fit-content`
+// (hence the cast) and keeps `alignSelf`. See button.native.tsx.
 const styles = StyleSheet.create({
   // Height and horizontal padding moved OUT to the per-size blocks above; what
   // is left is scheme- and size-independent, which is all StyleSheet.create can
@@ -175,13 +185,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    // Shrink-wrap, as the web leaf's `inline-flex` does. A React Native parent
-    // defaults to `alignItems: 'stretch'`, so without this a TEXT toggle fills
-    // its parent's width while the web one hugs its label — `iconOnly` already
-    // escaped that through the definite width it sets per size, which is why
-    // this only ever showed on half the component. See chip.native.tsx for the
-    // long version.
-    alignSelf: 'flex-start',
+    // A TEXT toggle hugs its label; `iconOnly` sets a definite width per size.
+    ...hugContent,
   },
   label: { ...textScale.sm, fontWeight: '500' },
 });

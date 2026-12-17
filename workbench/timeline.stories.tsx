@@ -45,6 +45,9 @@ const EVENTS = [
   detail: string;
 }[];
 
+// `text-sm` on both panes: the web pane's bare `<p>` took the page's 16/24.
+const TEXT_SM = { fontSize: 14, lineHeight: 20 } as const;
+
 /** Three shipping events, web pane in plain `<p>`/`<strong>`, native in `InkText`/`MutedText`. */
 function EventsTimelineWeb({ position }: { position?: TimelinePosition | undefined }) {
   return (
@@ -55,10 +58,8 @@ function EventsTimelineWeb({ position }: { position?: TimelinePosition | undefin
           <TimelineWeb.Marker intent={event.intent} />
           <TimelineWeb.Connector />
           <TimelineWeb.Content>
-            <p>
-              <strong>{event.title}</strong>
-            </p>
-            <p>{event.detail}</p>
+            <p className="font-body text-sm font-semibold text-ink">{event.title}</p>
+            <p className="font-body text-sm text-muted">{event.detail}</p>
           </TimelineWeb.Content>
         </TimelineWeb.Item>
       ))}
@@ -75,8 +76,8 @@ function EventsTimelineNative({ position }: { position?: TimelinePosition | unde
           <TimelineNative.Marker intent={event.intent} />
           <TimelineNative.Connector />
           <TimelineNative.Content>
-            <InkText style={{ fontWeight: '600' }}>{event.title}</InkText>
-            <MutedText>{event.detail}</MutedText>
+            <InkText style={[TEXT_SM, { fontWeight: '600' }]}>{event.title}</InkText>
+            <MutedText style={TEXT_SM}>{event.detail}</MutedText>
           </TimelineNative.Content>
         </TimelineNative.Item>
       ))}
@@ -181,7 +182,7 @@ export const Intents: Story = {
               <TimelineWeb.Marker intent={intent} />
               <TimelineWeb.Connector />
               <TimelineWeb.Content>
-                <p>{intent}</p>
+                <p className="font-body text-sm text-ink">{intent}</p>
               </TimelineWeb.Content>
             </TimelineWeb.Item>
           ))}
@@ -194,7 +195,7 @@ export const Intents: Story = {
               <TimelineNative.Marker intent={intent} />
               <TimelineNative.Connector />
               <TimelineNative.Content>
-                <InkText>{intent}</InkText>
+                <InkText style={TEXT_SM}>{intent}</InkText>
               </TimelineNative.Content>
             </TimelineNative.Item>
           ))}
@@ -248,9 +249,8 @@ export const CustomMarker: Story = {
             </TimelineWeb.Marker>
             <TimelineWeb.Connector />
             <TimelineWeb.Content>
-              <p>
-                <strong>Delivered</strong>
-              </p>
+              {/* One 24px line, so the label centres on the 24px marker. */}
+              <p className="font-body text-sm/6 font-semibold text-ink">Delivered</p>
             </TimelineWeb.Content>
           </TimelineWeb.Item>
         </TimelineWeb.Root>
@@ -263,7 +263,9 @@ export const CustomMarker: Story = {
             </TimelineNative.Marker>
             <TimelineNative.Connector />
             <TimelineNative.Content>
-              <InkText style={{ fontWeight: '600' }}>Delivered</InkText>
+              <InkText style={{ fontSize: 14, lineHeight: 24, fontWeight: '600' }}>
+                Delivered
+              </InkText>
             </TimelineNative.Content>
           </TimelineNative.Item>
         </TimelineNative.Root>

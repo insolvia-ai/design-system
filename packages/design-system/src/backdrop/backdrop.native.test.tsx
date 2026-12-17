@@ -7,17 +7,21 @@
 // on a text node parented directly to a `View` (which is what Backdrop wraps
 // its content in), so a bare string here would test something no real
 // consumer could actually render.
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Text } from 'react-native';
-import { describe, expect, it, vi } from 'vitest';
+import { Animated, Text } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { colors } from '@insolvia-ai/tokens';
 
-import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
+import { rgb, setPrefersColorScheme, setPrefersReducedMotion } from '../../vitest.native.setup';
 import { Backdrop } from './backdrop';
 
 describe('Backdrop (native leaf)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders nothing while closed', () => {
     render(<Backdrop open={false} />);
 
@@ -87,6 +91,38 @@ describe('Backdrop (native leaf)', () => {
 
     const scrim = screen.getByTestId('backdrop-scrim');
     expect(rgb(scrim.style.backgroundColor)).toEqual(rgb(colors.dark.overlayScrim));
+  });
+
+  // Same motion contract as Dialog's native leaf — see dialog.native.test.tsx.
+  it('fades its layer in, and not under reduce motion', () => {
+    const timing = vi.spyOn(Animated, 'timing');
+    const { rerender } = render(
+      <Backdrop open={false}>
+        <Text>Loading…</Text>
+      </Backdrop>,
+    );
+    rerender(
+      <Backdrop open>
+        <Text>Loading…</Text>
+      </Backdrop>,
+    );
+    expect(timing).toHaveBeenCalled();
+    expect(screen.getByTestId('backdrop-scrim').style.opacity).toBe('1');
+
+    rerender(
+      <Backdrop open={false}>
+        <Text>Loading…</Text>
+      </Backdrop>,
+    );
+    timing.mockClear();
+    act(() => setPrefersReducedMotion(true));
+    rerender(
+      <Backdrop open>
+        <Text>Loading…</Text>
+      </Backdrop>,
+    );
+    expect(screen.getByTestId('backdrop-scrim').style.opacity).toBe('1');
+    expect(timing).not.toHaveBeenCalled();
   });
 
   it('paints a transparent scrim when invisible', () => {

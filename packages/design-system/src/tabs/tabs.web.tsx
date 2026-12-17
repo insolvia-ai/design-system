@@ -6,7 +6,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   TabsRootContext,
   getPanelId,
@@ -112,6 +112,8 @@ const Tab = React.forwardRef<HTMLButtonElement, TabProps>(
             : 'border-transparent text-muted hover:bg-surface-alt active:bg-surface-alt compact:bg-raised compact:hover:bg-surface-alt',
           focusRing,
           'touch-manipulation',
+          // 36px tall: the overlay brings the target to 44 without moving the underline.
+          coarseTouchTarget,
           disabledStyles,
           className,
         )}

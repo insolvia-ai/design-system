@@ -12,6 +12,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -71,9 +72,13 @@ const Tab = ({ value, children }: TabProps) => {
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  // The theme's keyboard ring instead of the browser's blue default.
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="tab"
+      // 36dp tall (8 + 20 + 8) and as wide as its label: 4 above and below.
+      hitSlop={{ top: 4, bottom: 4 }}
       accessibilityState={{ selected: active }}
       // `accessibilityState.selected` is what real iOS/Android accessibility
       // reads. The react-native-web this package ships (the web build) does NOT
@@ -85,6 +90,8 @@ const Tab = ({ value, children }: TabProps) => {
       aria-selected={active}
       onPress={() => setValue(value)}
       {...hoverProps}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
       style={({ pressed }) => [
         styles.tab,
         { borderBottomColor: active && !compact ? c.primary : 'transparent' },
@@ -92,6 +99,9 @@ const Tab = ({ value, children }: TabProps) => {
         compact && { borderRadius: radii.pill, borderWidth: bw.hairline },
         compact ? { backgroundColor: active ? c.control : c.raised } : null,
         !active && (hovered || pressed) ? { backgroundColor: c.surfaceAlt } : null,
+        // The web leaf's `outline-none`: no browser ring when the theme ring is off.
+        suppressPlatformFocusRing,
+        ring.ringStyle,
       ]}
     >
       <Text

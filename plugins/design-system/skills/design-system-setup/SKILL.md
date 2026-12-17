@@ -91,7 +91,18 @@ Two differences from web:
   you get the default theme. See the `design-system-theming` skill.
 
 `react-native` is deliberately not declared as a dependency of this package —
-it resolves from your own. Same for `@insolvia-ai/tokens`.
+it resolves from your own. Same for `@insolvia-ai/tokens`, and same for
+**`react-native-svg`, which you must install**: the native leaves draw their
+chevrons, ticks and close marks with it.
+
+```bash
+npx expo install react-native-svg   # Expo; or npm install react-native-svg
+```
+
+It is undeclared for the reason `react-native` is — declaring it would make
+every web consumer install a native renderer it never loads. It renders through
+react-native-web too, so nothing extra is needed to run the native leaves in a
+browser.
 
 ## 5. These packages publish TypeScript source
 
@@ -153,6 +164,7 @@ under `0.x` caret rules you take every removal since your last move in one step.
 | `401`/`404` installing `@insolvia-ai/*` | No `NODE_AUTH_TOKEN`, or a token without `read:packages`. A 404 here usually means unauthenticated, not missing. |
 | Components render with no styling, your own Tailwind classes work | Missing `@source` for the package — Tailwind never saw the class strings. |
 | Nothing is styled, including your own markup | `theme.css` imported before `tailwindcss`, or not imported at all. |
+| `Unable to resolve module react-native-svg` (Metro) | It is not installed — see section 4. |
 | Build fails on a type annotation inside `node_modules` | Your bundler excludes `node_modules` from TypeScript transformation. |
 | Dark mode does nothing on web | `data-theme="dark"` is not on a root element. A `prefers-color-scheme` media query alone will not do it. |
 | A colour moved but its hover state did not, on native | Expected — see the `design-system-theming` skill. |

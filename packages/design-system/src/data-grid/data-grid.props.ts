@@ -32,6 +32,7 @@
 import * as React from 'react';
 
 import { useControllableState } from '../lib/controllable';
+import type { IconName } from '../lib/icon/icon-paths';
 
 /**
  * One column's definition. Generic over the row type so a consumer's own
@@ -64,6 +65,11 @@ export interface DataGridColumn<Row> {
 }
 
 export type DataGridSortDirection = 'asc' | 'desc';
+
+/** The header's sort mark: an arrow per direction, a double arrow when unsorted. */
+export function sortIcon(direction: DataGridSortDirection | null): IconName {
+  return direction === 'asc' ? 'arrow-up' : direction === 'desc' ? 'arrow-down' : 'arrow-up-down';
+}
 
 export interface DataGridSort {
   /** A `DataGridColumn.key`. */
@@ -228,7 +234,7 @@ export function sortAccessibilityLabel(
   return `Sort by ${header}, currently ${state}`;
 }
 
-/** Column width on native, absent an explicit `column.width` — see the native leaf's header comment. */
+/** Minimum column width on native, absent an explicit `column.width`: such columns share the spare width equally, never narrower than this. */
 export const NATIVE_COLUMN_WIDTH = 140;
 
 export interface DataGridOwnProps<Row> {

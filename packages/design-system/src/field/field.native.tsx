@@ -192,7 +192,7 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
     },
     style: [
       styles.control,
-      compact && { height: 32, ...textScale.ui },
+      compact && { height: 32, paddingHorizontal: 12, ...textScale.ui },
       { borderRadius: r.md, borderWidth: bw.hairline },
       {
         borderColor: invalid ? c.danger : c.fieldLine,
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     height: 40,
     width: '100%',
     paddingHorizontal: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   // The focus ring moved to lib/native-focus.native.ts, so every native
   // control draws the same one — it lived here alone for too long.

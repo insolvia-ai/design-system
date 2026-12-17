@@ -39,7 +39,12 @@ describe('Textarea (native leaf)', () => {
     render(<Textarea aria-label="Log entry" rows={4} />);
 
     const textarea = screen.getByRole('textbox', { name: 'Log entry' });
-    expect(getComputedStyle(textarea).minHeight).toBe(`${minHeightForRows(4)}px`);
+    // Compact is the default density; the 0.5px hairline border sits on top,
+    // as it does around the web leaf's `rows` box.
+    expect(parseFloat(getComputedStyle(textarea).minHeight)).toBeCloseTo(
+      minHeightForRows(4, true) + 1,
+      3,
+    );
   });
 
   // `props` is spread LAST onto the TextInput, so a caller's `onFocus` left in

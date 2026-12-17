@@ -365,3 +365,25 @@ describe('Select (native leaf)', () => {
     expect(getComputedStyle(chip).height).toBe('28px');
   });
 });
+
+describe('Select — option icons', () => {
+  const PEOPLE: SelectOption[] = [
+    { value: 'a', label: 'Ada', icon: <View testID="icon-a" /> },
+    { value: 'b', label: 'Bo' },
+  ];
+
+  it('draws the chosen option’s icon on the trigger, hidden from the accessible name', () => {
+    render(<Select options={PEOPLE} value="a" aria-label="Person" />);
+    const icon = screen.getByTestId('icon-a');
+    expect(screen.getByRole('combobox')).toContainElement(icon);
+    expect(icon.parentElement).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('names each option by its label alone, icon or not', async () => {
+    const user = userEvent.setup();
+    render(<Select options={PEOPLE} aria-label="Person" />);
+    await user.click(screen.getByRole('combobox'));
+    expect(screen.getByRole('option', { name: 'Ada' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bo' })).toBeTruthy();
+  });
+});

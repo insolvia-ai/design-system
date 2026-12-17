@@ -44,13 +44,6 @@ export const underlineStyles: Record<LinkUnderline, string> = {
 };
 
 /**
- * The decorative glyph marking an external link on web. `aria-hidden` in the
- * leaf — it carries no meaning a screen reader should stop on, because
- * `EXTERNAL_HINT_TEXT` says the same thing in words.
- */
-export const EXTERNAL_GLYPH = '↗';
-
-/**
  * The screen-reader-only text appended after an external link's visible
  * content. Not sourced from a shared visually-hidden component — this
  * package does not have one yet — so the web leaf writes its own `sr-only`

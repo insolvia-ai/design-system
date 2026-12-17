@@ -115,8 +115,14 @@ export const Basic: Story = {
     await userEvent.click(web.getByRole('button', { name: 'Week' }));
     await expect(args.onPress).toHaveBeenCalledTimes(1);
 
-    await userEvent.click(native.getByRole('button', { name: 'Week' }));
+    const nativeWeek = native.getByRole('button', { name: 'Week' });
+    await userEvent.click(nativeWeek);
     await expect(args.onPress).toHaveBeenCalledTimes(2);
+    // Leave the pointer and focus where a real one would not linger, so the
+    // story rests as both panes look at rest: a synthetic hover never reaches
+    // the web leaf's CSS `:hover`, but it does reach the native Item's state.
+    await userEvent.unhover(nativeWeek);
+    nativeWeek.blur();
   },
 };
 

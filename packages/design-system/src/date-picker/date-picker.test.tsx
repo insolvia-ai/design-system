@@ -1,6 +1,5 @@
 // Behavioural tests for the WEB leaf. Driven by keyboard and clicks — see the
 // note at the top of wheel.test.tsx for why nothing here scrolls.
-import * as React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -95,11 +94,16 @@ describe('DatePicker', () => {
   });
 
   describe('min and max', () => {
-    it('strikes out the days before min in the month that contains it', () => {
+    it('leaves out the days before min in the month that contains it', () => {
       render(<DatePicker defaultValue="2026-03-20" min="2026-03-15" max="2026-05-31" />);
       const days = column('Day');
-      expect(days.getByRole('option', { name: '14' })).toHaveAttribute('aria-disabled', 'true');
+      expect(days.queryByRole('option', { name: '14' })).toBeNull();
       expect(days.getByRole('option', { name: '15' })).not.toHaveAttribute('aria-disabled');
+    });
+
+    it('keeps the selected row when a controlled value is outside the window', () => {
+      render(<DatePicker value="2026-03-01" min="2026-03-15" max="2026-05-31" />);
+      expect(selectedIn('Day')).toBe('1');
     });
 
     it('allows a month that is only PARTLY in range', () => {
@@ -110,10 +114,7 @@ describe('DatePicker', () => {
       expect(column('Month').getByRole('option', { name: 'Mar' })).not.toHaveAttribute(
         'aria-disabled',
       );
-      expect(column('Month').getByRole('option', { name: 'Feb' })).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      );
+      expect(column('Month').queryByRole('option', { name: 'Feb' })).toBeNull();
     });
 
     it('pulls the value inside the window when a legal column lands outside it', async () => {

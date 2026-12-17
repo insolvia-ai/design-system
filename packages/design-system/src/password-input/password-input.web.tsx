@@ -24,7 +24,8 @@ import { FieldContext } from '../field/field.props';
 // header.
 import { controlBox, useInputState } from '../input/input.props';
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { Icon } from '../lib/icon/icon.web';
+import { coarseTouchTarget, focusRing } from '../lib/styles';
 import {
   DEFAULT_AUTO_COMPLETE,
   DEFAULT_HIDE_LABEL,
@@ -79,10 +80,14 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
         className={cn(
           'flex items-center gap-xs',
           controlBox,
-          'rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+          'rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
           'focus-within:outline-none focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
-          isInvalid && 'border-danger',
-          disabled && 'bg-surface-alt opacity-50',
+          // Every border state, so hover and focus cannot repaint an invalid edge.
+          isInvalid &&
+            'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
+          // Input's disabled look — fill and muted text, no fade — which the
+          // native leaf can also draw without failing contrast.
+          disabled && 'bg-surface-alt',
           className,
         )}
       >
@@ -125,52 +130,20 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           // field a Tab press must be able to land on.
           tabIndex={0}
           className={cn(
-            'flex shrink-0 items-center justify-center text-muted hover:text-ink',
+            // `rounded-sm` so the focus ring follows a corner, as the native leaf's does.
+            'flex shrink-0 items-center justify-center rounded-sm text-muted hover:text-ink',
             'disabled:pointer-events-none disabled:opacity-50',
+            // A 16px eye: the overlay is the target, the field keeps its look.
+            coarseTouchTarget,
             focusRing,
             'touch-manipulation',
           )}
         >
-          <EyeGlyph revealed={isRevealed} />
+          {/* The open eye while hidden (press to reveal), slashed while revealed. */}
+          <Icon name={isRevealed ? 'eye-off' : 'eye'} strokeWidth={1.5} />
         </button>
       </div>
     );
   },
 );
 PasswordInput.displayName = 'PasswordInput';
-
-/**
- * The open eye (hidden state — click to reveal) and the slashed eye (revealed
- * state — click to hide), two paths each. Decorative in every context it is
- * used from: the accessible name lives on the toggle `<button>`, never here,
- * so `aria-hidden` is unconditional.
- */
-function EyeGlyph({ revealed }: { revealed: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-4">
-      {revealed ? (
-        <>
-          <path
-            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinejoin="round"
-          />
-          <path d="M3 3l18 18" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <path
-            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinejoin="round"
-          />
-          <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth={1.5} />
-        </>
-      )}
-    </svg>
-  );
-}

@@ -8,7 +8,7 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   DEFAULT_TOAST_DISMISS_LABEL,
   DEFAULT_VIEWPORT_LABEL,
@@ -17,6 +17,7 @@ import {
   useToastList,
   useToastStore,
 } from './toast.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface ToastProviderProps {
   children?: React.ReactNode;
@@ -71,6 +72,10 @@ const ToastViewport = React.forwardRef<HTMLDivElement, ToastViewportProps>(
               // otherwise swallow presses on whatever is under it, for as long
               // as the app runs.
               'pointer-events-auto flex items-start gap-sm rounded-lg border-hairline border-popover-line bg-popover p-md shadow-popover',
+              // Rises into the bottom-corner stack it lives in; a fade alone
+              // under reduced motion.
+              'transition-[opacity,translate] duration-base ease-standard starting:translate-y-2 starting:opacity-0',
+              'motion-reduce:transition-opacity',
               intentStripe[toast.intent],
             )}
           >
@@ -85,13 +90,15 @@ const ToastViewport = React.forwardRef<HTMLDivElement, ToastViewportProps>(
               aria-label={dismissLabel}
               onClick={() => api.remove(toast.id)}
               className={cn(
-                'shrink-0 cursor-pointer rounded-sm px-xs font-body text-sm leading-none text-muted',
+                'inline-flex shrink-0 cursor-pointer items-center rounded-sm px-xs text-muted',
+                // A 22×14 mark; the overlay makes it a finger's target.
+                coarseTouchTarget,
                 focusRing,
                 'touch-manipulation',
                 disabledStyles,
               )}
             >
-              <span aria-hidden="true">&#215;</span>
+              <Icon name="close" size={14} />
             </button>
           </div>
         ))}

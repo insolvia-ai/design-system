@@ -54,6 +54,22 @@ describe('Checkbox', () => {
     expect(screen.getByText('—')).toBeVisible();
   });
 
+  it('an empty Indicator draws a check, or a bar when indeterminate', () => {
+    const { container } = render(
+      <>
+        <Checkbox.Root aria-label="Checked" defaultChecked>
+          <Checkbox.Indicator />
+        </Checkbox.Root>
+        <Checkbox.Root aria-label="Mixed" indeterminate>
+          <Checkbox.Indicator />
+        </Checkbox.Root>
+      </>,
+    );
+
+    expect(container.querySelector('svg[data-icon="check"]')).not.toBeNull();
+    expect(container.querySelector('svg[data-icon="minus"]')).not.toBeNull();
+  });
+
   it('a disabled checkbox ignores clicks', async () => {
     const user = userEvent.setup();
     const onCheckedChange = vi.fn();

@@ -5,6 +5,8 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { DatePicker as DatePickerWeb } from '@design-system/date-picker/date-picker.web.tsx';
 import { DatePicker as DatePickerNative } from '@design-system/date-picker/date-picker.native.tsx';
 import type { DatePickerMode } from '@design-system/date-picker/date-picker.props.ts';
+import { Button as ButtonNative } from '@design-system/button/button.native.tsx';
+import { buttonClass } from '@design-system/button/button.props.ts';
 import { Drawer as DrawerWeb } from '@design-system/drawer/drawer.web.tsx';
 import { Drawer as DrawerNative } from '@design-system/drawer/drawer.native.tsx';
 
@@ -47,7 +49,7 @@ type DatePickerArgs = {
  * refused — it is not a row. Changing month CLAMPS the day rather than rolling
  * over: 31 January plus a switch to February is the 28th, where JS's own `Date`
  * gives 3 March and the month change skips February entirely. And a row outside
- * `min`/`max` is struck through and skipped by both the keyboard and a flick.
+ * `min`/`max` is not offered at all.
  *
  * There is no modal here on purpose. `Dialog` and `Drawer` already own
  * presentation, focus trapping and dismissal in this package; see the
@@ -218,13 +220,9 @@ export const TwelveHourClock: Story = {
 };
 
 /**
- * A bounded window, and the thing worth staring at: a row outside it is struck
- * through rather than faded further.
- *
- * Another opacity step would drop those rows under the 4.5:1 contrast floor the
- * fade already sits just above, and WCAG 1.4.1 wants a state like this carried
- * by more than colour. The strike is also what a screen reader's
- * `aria-disabled` says out loud.
+ * A bounded window: a row outside it is left out, not shown and refused. A
+ * column of struck-through dates reads as an error and offers rows nobody can
+ * pick.
  *
  * A month is forbidden only when NO date inside it is reachable, so March
  * survives a `min` of the 15th — and choosing March then lands on the 15th
@@ -235,17 +233,14 @@ export const Bounded: Story = {
   play: async ({ canvasElement, args, step }) => {
     const { web, native } = pair(canvasElement);
 
-    await step('a month with no reachable day is struck out; a partial one is not', async () => {
-      await expect(column(web, 'Month').getByRole('option', { name: 'Feb' })).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      );
+    await step('a month with no reachable day is left out; a partial one is not', async () => {
+      await expect(column(web, 'Month').queryByRole('option', { name: 'Feb' })).toBeNull();
       await expect(column(web, 'Month').getByRole('option', { name: 'Mar' })).not.toHaveAttribute(
         'aria-disabled',
       );
     });
 
-    await step('the year column is bounded rather than struck out', async () => {
+    await step('the year column is bounded to the window', async () => {
       const labels = column(web, 'Year')
         .getAllByRole('option')
         .map((option) => option.textContent);
@@ -257,13 +252,9 @@ export const Bounded: Story = {
       await expect(args.onValueChange).toHaveBeenLastCalledWith('2026-03-15');
     });
 
-    await step('the native pane marks the same rows', async () => {
-      // Asserted, not clicked: react-native-web can only speak ARIA here,
-      // never the real `disabled` attribute.
-      await expect(column(native, 'Month').getByRole('option', { name: 'Feb' })).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      );
+    await step('the native pane leaves out the same rows', async () => {
+      await expect(column(native, 'Month').queryByRole('option', { name: 'Feb' })).toBeNull();
+      await expect(column(native, 'Month').getByRole('option', { name: 'Mar' })).toBeTruthy();
     });
   },
 };
@@ -280,6 +271,32 @@ export const Bounded: Story = {
  * by the sheet or painted underneath it. That failure class is the 0.7.1 Select
  * bug, which every test in this repo passed.
  */
+/**
+ * The native pane's sheet, opened from a native `Button`: the native
+ * `Drawer.Trigger` takes no style, so the story holds the open state itself to
+ * give the opener the same Button look as the web pane's.
+ */
+function NativeDrawerDemo({
+  today,
+  defaultValue,
+  onValueChange,
+}: Pick<DatePickerArgs, 'today' | 'defaultValue' | 'onValueChange'>) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <DrawerNative.Root side="bottom" open={open} onOpenChange={setOpen}>
+      <ButtonNative intent="secondary" size="sm" onPress={() => setOpen(true)}>
+        Pick a date
+      </ButtonNative>
+      <DrawerNative.Backdrop />
+      <DrawerNative.Panel>
+        <DrawerNative.Title>When does it start?</DrawerNative.Title>
+        <DatePickerNative today={today} defaultValue={defaultValue} onValueChange={onValueChange} />
+        <DrawerNative.Close>Done</DrawerNative.Close>
+      </DrawerNative.Panel>
+    </DrawerNative.Root>
+  );
+}
+
 export const InsideADrawer: Story = {
   render: (args) => (
     <LeafPair
@@ -287,7 +304,10 @@ export const InsideADrawer: Story = {
       note="Open ONE pane at a time — two modals at once fight over focus. The sheet covers the whole window, not its pane."
       web={
         <DrawerWeb.Root side="bottom">
-          <DrawerWeb.Trigger>Pick a date</DrawerWeb.Trigger>
+          {/* A Button's look, as every other story's opener; Drawer.Trigger alone is unstyled. */}
+          <DrawerWeb.Trigger className={buttonClass({ intent: 'secondary', size: 'sm' })}>
+            Pick a date
+          </DrawerWeb.Trigger>
           <DrawerWeb.Backdrop />
           <DrawerWeb.Panel>
             <DrawerWeb.Title>When does it start?</DrawerWeb.Title>
@@ -301,19 +321,11 @@ export const InsideADrawer: Story = {
         </DrawerWeb.Root>
       }
       native={
-        <DrawerNative.Root side="bottom">
-          <DrawerNative.Trigger>Pick a date</DrawerNative.Trigger>
-          <DrawerNative.Backdrop />
-          <DrawerNative.Panel>
-            <DrawerNative.Title>When does it start?</DrawerNative.Title>
-            <DatePickerNative
-              today={args.today}
-              defaultValue={args.defaultValue}
-              onValueChange={args.onValueChange}
-            />
-            <DrawerNative.Close>Done</DrawerNative.Close>
-          </DrawerNative.Panel>
-        </DrawerNative.Root>
+        <NativeDrawerDemo
+          today={args.today}
+          defaultValue={args.defaultValue}
+          onValueChange={args.onValueChange}
+        />
       }
     />
   ),

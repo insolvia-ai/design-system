@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
@@ -15,6 +16,7 @@ import {
   useAlertContext,
   type AlertIntent,
 } from './alert.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface AlertRootProps extends ViewProps {
   intent?: AlertIntent | undefined;
@@ -48,6 +50,8 @@ const AlertRoot = ({
   );
   const accent = c[alertAccent[intent]];
   const body = useNativeBodyFamily();
+  // The theme's keyboard ring instead of the browser's blue default.
+  const dismissRing = useNativeFocusRing();
   // Close is a block-level button; everything else is ONE inline Text block.
   const kids = React.Children.toArray(children);
   const isClose = (k: React.ReactNode) => React.isValidElement(k) && k.type === AlertClose;
@@ -101,11 +105,20 @@ const AlertRoot = ({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={dismissLabel}
+            // A 22×24 box: 15 a side takes it past a 44dp target.
+            hitSlop={15}
             onPress={onDismiss}
-            style={styles.dismiss}
+            onFocus={dismissRing.focus}
+            onBlur={dismissRing.blur}
+            // `rounded-sm` on the web leaf, so the ring follows a corner.
+            style={[
+              styles.dismiss,
+              { borderRadius: r.sm },
+              suppressPlatformFocusRing,
+              dismissRing.ringStyle,
+            ]}
           >
-            {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-            <Text style={[styles.dismissGlyph, { color: c.muted }]}>&#215;</Text>
+            <Icon name="close" size={14} color={c.muted} />
           </Pressable>
         ) : null}
       </View>
@@ -128,9 +141,18 @@ const AlertClose = ({ children }: { children?: React.ReactNode }) => {
   const { onDismiss } = useAlertContext('Close');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   if (!onDismiss) return null;
   return (
-    <Pressable accessibilityRole="button" onPress={onDismiss} style={styles.close}>
+    <Pressable
+      accessibilityRole="button"
+      // 28dp tall (4 + 20 + 4): 8 above and below makes 44.
+      hitSlop={{ top: 8, bottom: 8 }}
+      onPress={onDismiss}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.close, suppressPlatformFocusRing, ring.ringStyle]}
+    >
       <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
   );
@@ -170,8 +192,6 @@ const styles = StyleSheet.create({
   text: { fontSize: 15, lineHeight: 24, fontWeight: '400' },
   title: { fontWeight: '500' },
   dismiss: { height: 24, justifyContent: 'center', paddingHorizontal: spacing.xs },
-  // Sized to the web leaf's `text-sm leading-none` × glyph.
-  dismissGlyph: { fontSize: 14, lineHeight: 14 },
   close: { alignSelf: 'flex-start', paddingVertical: spacing.xs, marginTop: spacing.xs },
   closeLabel: { ...textScale.ui, fontWeight: '500' },
 });

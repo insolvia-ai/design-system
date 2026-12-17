@@ -73,7 +73,8 @@ export const Basic: Story = {
       const trigger = web.getByRole('button', { name: args.trigger });
       await expect(trigger).not.toHaveAttribute('aria-describedby');
       await userEvent.hover(trigger);
-      const bubble = web.getByRole('tooltip');
+      // `findBy`: hover dwells before it opens (the leaf's OPEN_DELAY_MS).
+      const bubble = await web.findByRole('tooltip');
       await expect(trigger).toHaveAttribute('aria-describedby', bubble.id);
       await expect(trigger).toHaveAccessibleDescription(args.content);
     });

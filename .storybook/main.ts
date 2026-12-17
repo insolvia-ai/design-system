@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -252,6 +253,17 @@ const config: StorybookConfig = {
         '@design-system': join(repoRoot, 'packages/design-system/src'),
         '@tokens': join(repoRoot, 'packages/tokens/src'),
 
+        // react-native-svg's BROWSER entry, as in packages/design-system's
+        // vitest config. Resolved by name it takes the native build, which
+        // imports `react-native/Libraries/...` — through the shim alias above
+        // that becomes a path INSIDE workbench/react-native.ts, and the
+        // production build fails ENOTDIR. A React Native consumer's bundler
+        // takes this file when it targets a browser; so does the workbench.
+        'react-native-svg': join(
+          dirname(createRequire(import.meta.url).resolve('react-native-svg/package.json')),
+          'lib/module/ReactNativeSVG.web.js',
+        ),
+
         // NO `react-native` entry here — that substitution is the resolver
         // plugin at the top of this function. An alias with that key used to
         // live here, with a comment claiming spread order made it win over the
@@ -285,6 +297,10 @@ const config: StorybookConfig = {
       // every specifier here has exactly one answer. If a story ever renders
       // visibly wrong internals, check that invariant first.
       extensions: [
+        // For DEPENDENCIES only (this repo has no `.web.js`): react-native-svg's
+        // browser entry imports its siblings extensionlessly and expects the
+        // `.web.js` twin, exactly as a React Native consumer's web bundler does.
+        '.web.js',
         ...(viteConfig.resolve?.extensions ?? [
           '.mjs',
           '.js',

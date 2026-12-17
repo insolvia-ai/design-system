@@ -41,6 +41,7 @@ type ButtonArgs = {
   size: ButtonSize;
   disabled: boolean;
   wrap: boolean;
+  loading: boolean;
   children: string;
   onPress: () => void;
 };
@@ -57,6 +58,7 @@ const meta = {
     size: 'md',
     disabled: false,
     wrap: false,
+    loading: false,
     children: 'Continue',
     onPress: fn(),
   },
@@ -72,6 +74,7 @@ const meta = {
           size={args.size}
           disabled={args.disabled}
           wrap={args.wrap}
+          loading={args.loading}
           onClick={args.onPress}
         >
           {args.children}
@@ -83,6 +86,7 @@ const meta = {
           size={args.size}
           disabled={args.disabled}
           wrap={args.wrap}
+          loading={args.loading}
           onPress={args.onPress}
         >
           {args.children}
@@ -144,8 +148,8 @@ export const Intents: Story = {
  * Sizes matter here for a reason that is not aesthetic.
  *
  * WCAG 2.5.5 puts the minimum touch target at 44dp. `md` and `lg` are over it
- * (44 and 48); `sm` is 32, which is a DELIBERATE opt-in to a smaller target
- * for dense chrome and is under the floor. Seeing the three together at real
+ * (44 and 48); `sm` is drawn at 32 for dense chrome, and its TARGET is grown to
+ * 44 on touch without growing the box. Seeing the three together at real
  * scale is the cheapest way to keep that in view — the a11y panel will not
  * flag it, because axe cannot know what a target is for.
  *
@@ -154,7 +158,7 @@ export const Intents: Story = {
 export const Sizes: Story = {
   render: () => (
     <LeafPair
-      note="At the default compact density `sm` is 28dp, `md` 32dp and `lg` 36dp — all below the 44dp WCAG 2.5.5 floor, above the 24px 2.5.8 floor, and a deliberate trade for dense chrome. Comfortable density restores 32, 44 and 48."
+      note="At the default compact density `sm` is DRAWN at 28dp, `md` 32dp and `lg` 36dp — below the 44dp WCAG 2.5.5 floor, a deliberate trade for dense chrome. The touch target is grown to 44 without moving the box: `sm`'s on web (`coarseTouchTarget`), every size under 44 on native (`hitSlop`). Comfortable density draws 32, 44 and 48."
       web={
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {SIZES.map((size) => (
@@ -232,6 +236,29 @@ export const Disabled: Story = {
 };
 
 /**
+ * Busy. The spinner sits over a transparent label, so the width does not jump;
+ * the button stays focusable and keeps its fill (a busy button is not a
+ * disabled one — button.props.ts); and a press does nothing. The play clicks
+ * both panes and counts: zero calls.
+ */
+export const Loading: Story = {
+  args: { loading: true, children: 'Save changes' },
+  play: async ({ canvasElement, args }) => {
+    const { web, native } = pair(canvasElement);
+    const webButton = web.getByRole('button', { name: args.children });
+    const nativeButton = native.getByRole('button', { name: args.children });
+    await expect(webButton).toHaveAttribute('aria-busy', 'true');
+    await expect(nativeButton).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(webButton);
+    await userEvent.click(nativeButton);
+    await expect(args.onPress).toHaveBeenCalledTimes(0);
+    // A synthetic hover reaches the native leaf's hover fill but never the web
+    // leaf's CSS `:hover`; release it so both panes rest as they would.
+    await userEvent.unhover(nativeButton);
+  },
+};
+
+/**
  * The case `wrap` exists for, at the width where it went wrong.
  *
  * An armed destructive button spells out what it will destroy. At the default
@@ -267,12 +294,16 @@ export const Wrapping: Story = {
         </div>
       }
       native={
+        // The web column is a flex container, which STRETCHES an inline-flex
+        // child; a native Button hugs by design, so the stretch is asked for.
         <View style={{ flexDirection: 'column', gap: 12, width: 150 }}>
-          <ButtonNative intent="danger">Confirm — delete 54 files</ButtonNative>
-          <ButtonNative intent="danger" wrap>
+          <ButtonNative intent="danger" style={{ width: '100%' }}>
             Confirm — delete 54 files
           </ButtonNative>
-          <ButtonNative intent="danger" wrap>
+          <ButtonNative intent="danger" wrap style={{ width: '100%' }}>
+            Confirm — delete 54 files
+          </ButtonNative>
+          <ButtonNative intent="danger" wrap style={{ width: '100%' }}>
             Delete
           </ButtonNative>
         </View>

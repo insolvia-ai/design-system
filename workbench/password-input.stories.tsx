@@ -136,13 +136,13 @@ export const Basic: Story = {
 };
 
 /**
- * PERMANENT REGRESSION STORY — 0.23.0. The native row draws the design
+ * PERMANENT REGRESSION STORY — 0.21.4. The native row draws the design
  * system's own focus ring; the `TextInput` inside it was also painting
  * CHROME's, `outline: auto 1px`, nested within it — a browser default in a
  * colour this package does not own.
  *
  * Not to be confused with the row's two rings by design (the field and, on
- * PasswordInput, the toggle each own one, 0.23.0). The invariant here is about
+ * PasswordInput, the toggle each own one, 0.21.2). The invariant here is about
  * a single FOCUSED element: it paints one ring, and that ring is ours.
  *
  * Look at the native pane's field with the caret in it. The play pins it — see

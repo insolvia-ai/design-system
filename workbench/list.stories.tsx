@@ -196,7 +196,7 @@ export const Static: Story = {
           <ListNative.Item>
             <ListNative.Text primary="Total" />
             <ListNative.Trailing>
-              <InkText style={{ fontWeight: '600' }}>$46.99</InkText>
+              <InkText style={{ fontWeight: '500' }}>$46.99</InkText>
             </ListNative.Trailing>
           </ListNative.Item>
         </ListNative.Root>

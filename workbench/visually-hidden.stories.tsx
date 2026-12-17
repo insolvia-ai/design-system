@@ -107,12 +107,16 @@ export const SkipLink: Story = {
     <LeafPair
       note="focusable is web-only — tab into the web pane below to see it. There is nothing to tab to on the native pane; see the note there."
       web={
-        <a
-          href="#skip-link-target"
-          className="rounded-sm bg-primary px-md py-sm font-body text-primary-text no-underline"
-        >
-          <VisuallyHiddenWeb focusable>{args.children}</VisuallyHiddenWeb>
-        </a>
+        // The link INSIDE the hidden span: the other way round, the link's own
+        // fill and padding drew an empty indigo box at rest.
+        <VisuallyHiddenWeb focusable>
+          <a
+            href="#skip-link-target"
+            className="inline-block rounded-sm bg-primary px-md py-sm font-body text-primary-text no-underline outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          >
+            {args.children}
+          </a>
+        </VisuallyHiddenWeb>
       }
       native={
         <View style={{ padding: 12 }}>

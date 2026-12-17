@@ -1,0 +1,10 @@
+{
+  "//": [
+    "The native leaves again, under the Pressable typings an Expo app adds",
+    "(typecheck/expo-react-native-web.d.ts). Expo is the React Native consumer",
+    "these leaves are built for, and its augmentation makes fields required",
+    "that plain react-native leaves optional or absent."
+  ],
+  "extends": "./tsconfig.native.json",
+  "include": ["src", "typecheck/expo-react-native-web.d.ts"]
+}

@@ -14,13 +14,18 @@ import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
 import { useNativeFocusRing } from '../lib/native-focus';
 import {
+  useNativeBorderWidths,
   useNativeColors,
   useNativeDensity,
   useNativeRadii,
-  useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
-import { minHeightForRows, useTextareaState, type TextareaOwnProps } from './textarea.props';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
+import {
+  minHeightForRows,
+  textareaLineHeight,
+  useTextareaState,
+  type TextareaOwnProps,
+} from './textarea.props';
 
 export interface TextareaProps
   extends
@@ -58,6 +63,7 @@ export const Textarea = ({
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
+  const inputFontSize = nativeInputFontSize();
   const [text, setText] = useTextareaState({ value, defaultValue, onValueChange });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -92,7 +98,13 @@ export const Textarea = ({
       style={[
         styles.base,
         compact && styles.compactText,
-        { minHeight: minHeightForRows(rows), color: disabled ? c.muted : c.inkStrong },
+        compact && { lineHeight: textareaLineHeight(true) },
+        {
+          // The box is border-box, so the hairline border is added on top of
+          // the content height, as the web leaf's `rows` box is.
+          minHeight: minHeightForRows(rows, compact) + (group ? 0 : 2 * bw.hairline),
+          color: disabled ? c.muted : c.inkStrong,
+        },
         group
           ? styles.bare
           : [
@@ -102,7 +114,15 @@ export const Textarea = ({
                 backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ],
-        { fontFamily: body },
+        // 16px on a touch browser wins over compact's 13px (iOS zoom);
+        // otherwise compact keeps its `ui` size.
+        {
+          fontFamily: body,
+          fontSize:
+            compact && inputFontSize === textScale.sm.fontSize
+              ? textScale.ui.fontSize
+              : inputFontSize,
+        },
         focus.ringStyle,
         style,
       ]}
@@ -116,10 +136,11 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
     // Android centres the first line of a multiline input without this.
     textAlignVertical: 'top',
   },
-  compactText: textScale.ui,
+  // 12/6dp, the web leaf's `compact:px-3 compact:py-1.5`.
+  compactText: { ...textScale.ui, paddingHorizontal: 12, paddingVertical: 6 },
   bare: { flex: 1, minWidth: 0, width: 'auto', backgroundColor: 'transparent' },
 });

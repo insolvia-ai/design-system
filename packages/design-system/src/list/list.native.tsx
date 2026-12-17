@@ -21,7 +21,7 @@ import {
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeBorderWidths,
@@ -86,10 +86,13 @@ const ListItem = ({
   const focus = useNativeFocusRing();
   const interactive = onPress !== undefined || href !== undefined;
 
+  const minHeight = (compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT)[dense ? 'dense' : 'normal'];
+  const rowSlop = (44 - minHeight) / 2;
+
   const rowStyle: StyleProp<ViewStyle> = [
     styles.row,
     {
-      minHeight: (compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT)[dense ? 'dense' : 'normal'],
+      minHeight,
       borderRadius: r.md,
       paddingLeft: inset ? spacing.xl : spacing.md,
       paddingRight: spacing.md,
@@ -122,6 +125,8 @@ const ListItem = ({
         // A row with an `href` is a destination, so it is a link, as the web
         // leaf's `<a>` is.
         accessibilityRole={href !== undefined ? 'link' : 'button'}
+        // Rows are 32–48dp tall; slop takes the shorter ones to 44.
+        hitSlop={rowSlop > 0 ? { top: rowSlop, bottom: rowSlop } : undefined}
         // `accessibilityState` for the real native platforms — react-native-
         // web's DOM translation does NOT flatten it into an `aria-*`
         // attribute on its own (`disabled` is the one exception, derived
@@ -154,6 +159,8 @@ const ListItem = ({
           rowStyle,
           !selected && hovered ? { backgroundColor: c.surfaceAlt } : null,
           pressed ? { backgroundColor: c.line } : null,
+          // The web leaf's `outline-none`: no browser ring when the theme ring is off.
+          suppressPlatformFocusRing,
           focus.ringStyle,
           style,
         ]}

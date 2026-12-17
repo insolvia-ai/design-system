@@ -53,7 +53,7 @@ const meta = {
     <LeafPair
       web={
         <div style={{ display: 'grid', gap: 6, width: 260 }}>
-          <span style={{ fontSize: 13 }}>{args.label}</span>
+          <span style={{ fontSize: 13, lineHeight: '18px' }}>{args.label}</span>
           <ProgressWeb.Root value={args.value} max={args.max} aria-label={args.ariaLabel}>
             <ProgressWeb.Track>
               <ProgressWeb.Indicator />
@@ -63,7 +63,7 @@ const meta = {
       }
       native={
         <View style={{ gap: 6, width: 260 }}>
-          <InkText style={{ fontSize: 13 }}>{args.label}</InkText>
+          <InkText style={{ fontSize: 13, lineHeight: 18 }}>{args.label}</InkText>
           <ProgressNative.Root
             value={args.value}
             max={args.max}
@@ -114,7 +114,7 @@ export const Determinate: Story = {
         <div style={{ display: 'grid', gap: 20, width: 260 }}>
           {UPLOADS.map((upload) => (
             <div key={upload.name} style={{ display: 'grid', gap: 6 }}>
-              <span style={{ fontSize: 13 }}>{upload.name}</span>
+              <span style={{ fontSize: 13, lineHeight: '18px' }}>{upload.name}</span>
               <ProgressWeb.Root value={upload.value} aria-label={`${upload.name} upload progress`}>
                 <ProgressWeb.Track>
                   <ProgressWeb.Indicator />
@@ -128,7 +128,7 @@ export const Determinate: Story = {
         <View style={{ gap: 20, width: 260 }}>
           {UPLOADS.map((upload) => (
             <View key={upload.name} style={{ gap: 6 }}>
-              <InkText style={{ fontSize: 13 }}>{upload.name}</InkText>
+              <InkText style={{ fontSize: 13, lineHeight: 18 }}>{upload.name}</InkText>
               <ProgressNative.Root
                 value={upload.value}
                 accessibilityLabel={`${upload.name} upload progress`}

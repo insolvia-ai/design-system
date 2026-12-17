@@ -1,6 +1,9 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
+import { View } from 'react-native';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
+
+import { spacing } from '@insolvia-ai/tokens';
 
 import { Dialog as DialogWeb } from '@design-system/dialog/dialog.web.tsx';
 import { Dialog as DialogNative } from '@design-system/dialog/dialog.native.tsx';
@@ -213,8 +216,12 @@ function MissionNoteDialogWeb({
       <DialogWeb.Popup>
         <DialogWeb.Title>{title}</DialogWeb.Title>
         <DialogWeb.Description>{description}</DialogWeb.Description>
-        <DialogWeb.Close>Cancel</DialogWeb.Close>
-        <ButtonWeb intent="primary">Save note</ButtonWeb>
+        <div className="flex justify-end gap-sm">
+          <DialogWeb.Close>Cancel</DialogWeb.Close>
+          <ButtonWeb intent="primary" size="sm">
+            Save note
+          </ButtonWeb>
+        </div>
       </DialogWeb.Popup>
     </DialogWeb.Root>
   );
@@ -234,8 +241,12 @@ function MissionNoteDialogNative({
       <DialogNative.Popup>
         <DialogNative.Title>{title}</DialogNative.Title>
         <DialogNative.Description>{description}</DialogNative.Description>
-        <DialogNative.Close>Cancel</DialogNative.Close>
-        <ButtonNative intent="primary">Save note</ButtonNative>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm }}>
+          <DialogNative.Close>Cancel</DialogNative.Close>
+          <ButtonNative intent="primary" size="sm">
+            Save note
+          </ButtonNative>
+        </View>
       </DialogNative.Popup>
     </DialogNative.Root>
   );

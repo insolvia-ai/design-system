@@ -85,17 +85,35 @@ export const PinInput = React.forwardRef<HTMLDivElement, PinInputProps>(
       const raw = event.target.value;
       // Empty means the browser just cleared the box (a select-all
       // Backspace, or a deleted selection) — deletion is `handleKeyDown`'s
-      // job, this handler only ever ADDS a character.
+      // job, this handler only ever ADDS characters.
       if (raw === '') return;
-      const ch = raw.slice(-1);
-      if (!acceptChar(type, ch)) {
+      const old = value[index] ?? '';
+      // What arrived: one keystroke beside the box's character (the caret was
+      // not on a selection), or the whole of what was written into the box.
+      const arrived = old !== '' && raw.length === old.length + 1 ? raw.replace(old, '') : raw;
+      if (arrived.length > 1) {
+        // A whole code written into one box at once: iOS's one-time-code
+        // autofill, dictation, a keyboard's paste. It fires no paste event, so
+        // it is spread here exactly as `handlePaste` spreads a paste. The
+        // boxes carry no `maxLength` for this — iOS clipped the code to its
+        // first digit to fit one.
+        const next = distributePaste(value, index, arrived, length, type);
+        if (next === value) {
+          event.target.value = old;
+          return;
+        }
+        setValue(next);
+        focusBox(Math.min(next.length, length - 1));
+        return;
+      }
+      if (!acceptChar(type, arrived)) {
         // Reject imperatively: this input is controlled by `value` below, but
         // React only resets the DOM back to that value on a re-render, and
         // nothing here triggers one for a keystroke we're refusing to apply.
-        event.target.value = value[index] ?? '';
+        event.target.value = old;
         return;
       }
-      const next = setCharAt(value, index, normalizeChar(type, ch));
+      const next = setCharAt(value, index, normalizeChar(type, arrived));
       setValue(next);
       if (index < length - 1) focusBox(nextIndex(index, length));
     };
@@ -152,7 +170,6 @@ export const PinInput = React.forwardRef<HTMLDivElement, PinInputProps>(
               }}
               type="text"
               inputMode={type === 'numeric' ? 'numeric' : 'text'}
-              maxLength={1}
               autoComplete={index === 0 ? 'one-time-code' : 'off'}
               aria-label={`Digit ${index + 1} of ${length}`}
               aria-invalid={isInvalid ? true : undefined}
@@ -162,16 +179,13 @@ export const PinInput = React.forwardRef<HTMLDivElement, PinInputProps>(
               value={ch}
               data-state={ch === '' ? 'empty' : 'filled'}
               // Selects the box's existing character on focus so the very
-              // next keystroke overwrites it. Without this, `maxLength={1}`
-              // blocks a second keystroke outright — the browser enforces the
-              // limit by refusing to INSERT past it, and refuses even when
-              // the caller's intent is plainly "replace what's there".
+              // next keystroke replaces it rather than landing beside it.
               onFocus={(event) => event.target.select()}
               onChange={(event) => handleChange(index, event)}
               onKeyDown={(event) => handleKeyDown(index, event)}
               onPaste={(event) => handlePaste(index, event)}
               className={cn(
-                'size-10 rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover text-center font-mono text-lg tabular-nums text-ink-strong compact:size-8 compact:text-base hover:bg-surface-alt',
+                'size-10 rounded-md border-hairline border-field-line bg-field transition-colors duration-fast ease-standard hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover text-center font-mono text-lg tabular-nums text-ink-strong compact:size-8 compact:text-base hover:bg-surface-alt',
                 'touch-manipulation',
                 focusRing,
                 mask && '[-webkit-text-security:disc]',

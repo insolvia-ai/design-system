@@ -80,7 +80,9 @@ describe('NumberInput (native leaf)', () => {
 
     render(<NumberInput aria-label="Quantity" defaultValue={5} />);
 
-    expect(rgb(getComputedStyle(screen.getByText('+')).color)).toEqual(rgb(colors.dark.ink));
+    const increment = screen.getByRole('button', { name: 'Increase' });
+    const plus = increment.querySelector('path');
+    expect(rgb(plus?.getAttribute('stroke') ?? '')).toEqual(rgb(colors.dark.ink));
   });
 
   // The body-family seam on this leaf's TextInput — the same path
@@ -101,9 +103,33 @@ describe('NumberInput (native leaf)', () => {
     );
 
     expect(screen.getByRole('spinbutton', { name: 'Quantity' }).style.fontFamily).toBe('BrandSans');
-    // −/+ are glyphs in a fixed box: they keep the platform face on purpose,
-    // so a brand face missing either character never blanks a stepper.
-    expect(screen.getByText('+').style.fontFamily).toBe('');
-    expect(screen.getByText('−').style.fontFamily).toBe('');
+    // −/+ are drawn, not typed, so no brand face can blank a stepper: there
+    // is no text in either button for a family to reach.
+    expect(screen.getByRole('button', { name: 'Increase' }).textContent).toBe('');
+    expect(screen.getByRole('button', { name: 'Decrease' }).textContent).toBe('');
+  });
+
+  // The web leaf's steppers are `tabIndex={-1}`; a focusable native stepper
+  // drew its ring inside the row's `overflow: hidden`, clipped to one line.
+  it('keeps the steppers out of the tab order, as the web leaf does', () => {
+    render(<NumberInput aria-label="Quantity" defaultValue={5} />);
+
+    expect(screen.getByRole('button', { name: 'Increase' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: 'Decrease' })).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('dims a stepper at its bound but never fades the disabled box', () => {
+    setPrefersColorScheme('light');
+    const { rerender } = render(
+      <NumberInput aria-label="Quantity" defaultValue={10} min={0} max={10} />,
+    );
+    const plus = screen.getByRole('button', { name: 'Increase' });
+    expect(getComputedStyle(plus.firstElementChild as HTMLElement).opacity).toBe('0.4');
+    expect(getComputedStyle(plus).opacity).not.toBe('0.4');
+
+    rerender(<NumberInput aria-label="Quantity" defaultValue={10} disabled />);
+    const row = screen.getByRole('spinbutton').parentElement as HTMLElement;
+    expect(getComputedStyle(row).opacity).not.toBe('0.5');
+    expect(rgb(getComputedStyle(row).backgroundColor)).toEqual(rgb(colors.light.surfaceAlt));
   });
 });

@@ -7,7 +7,7 @@ import { Dropdown as DropdownNative } from '@design-system/dropdown/dropdown.nat
 import { SplitButton as SplitButtonWeb } from '@design-system/split-button/split-button.web.tsx';
 import { SplitButton as SplitButtonNative } from '@design-system/split-button/split-button.native.tsx';
 
-import { LeafPair, pair } from './leaf-pair.tsx';
+import { LeafPair, pair, withinPortaled } from './leaf-pair.tsx';
 
 type SplitButtonArgs = { onOpen: () => void };
 
@@ -102,10 +102,9 @@ export const OpenIn: Story = {
         'aria-checked',
         'true',
       );
-      await expect(native.getByRole('menuitemradio', { name: 'Hosted workspace' })).toHaveAttribute(
-        'aria-checked',
-        'true',
-      );
+      await expect(
+        withinPortaled().getByRole('menuitemradio', { name: 'Hosted workspace' }),
+      ).toHaveAttribute('aria-checked', 'true');
     });
 
     // Leave both leaves in the SAME state for the screenshot. The native leaf
@@ -115,7 +114,9 @@ export const OpenIn: Story = {
     await step('rest the native segments; light the same row on both', async () => {
       await userEvent.unhover(native.getByRole('button', { name: 'Open in' }));
       await userEvent.unhover(native.getByRole('button', { name: 'More open options' }));
-      await userEvent.hover(native.getByRole('menuitemradio', { name: 'Hosted workspace' }));
+      await userEvent.hover(
+        withinPortaled().getByRole('menuitemradio', { name: 'Hosted workspace' }),
+      );
       await expect(web.getByRole('menuitemradio', { name: 'Hosted workspace' })).toHaveFocus();
     });
   },

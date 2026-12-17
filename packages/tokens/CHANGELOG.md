@@ -16,6 +16,26 @@ the PR is why, what was rejected, and how it was verified.
 > `0.1.x` is absent because it was never published — the package was
 > `private: true` while every consumer resolved it from the same workspace.
 
+## 0.9.0 — minor
+
+**Widen your range to take this:** `^0.8.x` will not resolve it.
+
+- **New `lineStrong` colour role** for an outline that is all a thing draws
+  (an unfilled rating star, an upcoming step's ring, a grouped avatar's edge):
+  3.3:1 or better against every surface in both schemes. Unchecked controls
+  keep `controlLine` (0.8.0), and `fieldLine` stays a text field's edge.
+- **New `typeScale` export** (xs–3xl, size and line height), the steps
+  `theme.css` hands Tailwind's `text-*` utilities.
+- **`theme.css` sets `color-scheme`** — `light` on the root, `dark` under the
+  dark scheme — so native form controls and scrollbars follow it.
+- Typechecks under `noUnusedLocals`.
+
+- **`shadows` is exported from `tokens.ts`**, as the same CSS `box-shadow`
+  strings `theme.css` uses. React Native 0.76+ takes them in its `boxShadow`
+  style, so a native surface lifts exactly as the web one does.
+
+[#42](https://github.com/insolvia-ai/design-system/pull/42)
+
 ## 0.8.0 — minor
 
 **Widen your range to take this:** `^0.7.x` will not resolve it.

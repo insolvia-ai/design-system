@@ -9,6 +9,15 @@
 // react-native-web does not derive `aria-checked` from `accessibilityState`,
 // so setting only the latter would leave the web build's DOM (and this leaf's own
 // tests) with no observable checked state.
+//
+// SPACE IS WIRED BY HAND, for the browser. This leaf also renders on web
+// through react-native-web, and RNW's press responder (0.21,
+// `usePressEvents/PressResponder`) presses on Enter for any role but on Space
+// only for `role="button"` or `"menuitem"` — so a checkbox there took Enter
+// and ignored Space, the one key the WAI-ARIA checkbox pattern requires. The
+// web leaf gets Space free from its real `<button>`. On a real device there is
+// no keydown and the handler is inert. Enter keeps working: RNW presses on it
+// unconditionally, and removing it would mean fighting the responder.
 import * as React from 'react';
 import {
   Pressable,
@@ -20,9 +29,13 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { Icon } from '../lib/icon/icon.native';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
+import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
+  INDICATOR_ICON_SIZE,
+  INDICATOR_ICON_STROKE,
   CheckboxRootContext,
   useCheckboxRootContext,
   useCheckboxState,
@@ -46,6 +59,8 @@ const CheckboxRoot = ({
   value,
   style,
   onPress,
+  onFocus,
+  onBlur,
   children,
   ...props
 }: CheckboxRootProps) => {
@@ -61,6 +76,7 @@ const CheckboxRoot = ({
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  const focus = useNativeFocusRing(state.disabled);
 
   const ctx: CheckboxIndicatorContextValue = {
     checked: state.checked,
@@ -69,10 +85,32 @@ const CheckboxRoot = ({
 
   const active = state.checked || state.indeterminate;
 
+  // `onKeyDown` is web-only and outside RN's PressableProps, so it arrives in
+  // `props` untyped and is composed rather than overwritten. Pressable runs
+  // its own responder first, then this. `repeat` is skipped so a held Space
+  // toggles once, as a native `<input type="checkbox">` does; the default is
+  // prevented so Space does not also scroll the page.
+  const { onKeyDown: callerKeyDown } = props as {
+    onKeyDown?: (event: React.KeyboardEvent) => void;
+  };
+  const webOnly = {
+    onKeyDown: (event: React.KeyboardEvent) => {
+      callerKeyDown?.(event);
+      if (event.key !== ' ' && event.key !== 'Spacebar') return;
+      // A caller that prevented the default has claimed the key — the same
+      // rule the web leaf applies to `onClick`.
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      if (!event.repeat) state.toggle();
+    },
+  } as Partial<PressableProps>;
+
   return (
     <CheckboxRootContext.Provider value={ctx}>
       <Pressable
         accessibilityRole="checkbox"
+        // A 20dp box (16 compact); 12 (14) a side is the 44dp floor, with no change to layout.
+        hitSlop={compact ? 14 : 12}
         accessibilityState={{
           checked: state.indeterminate ? 'mixed' : state.checked,
           disabled: state.disabled,
@@ -83,8 +121,14 @@ const CheckboxRoot = ({
           onPress?.(event);
           state.toggle();
         }}
-        // Compact draws a 16dp box; the slop restores the 24dp target floor.
-        hitSlop={compact ? 4 : undefined}
+        onFocus={(event) => {
+          focus.focus();
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          focus.blur();
+          onBlur?.(event);
+        }}
         style={(pressState) => [
           styles.base,
           compact && styles.baseCompact,
@@ -99,10 +143,12 @@ const CheckboxRoot = ({
                 : c.card,
             opacity: state.disabled ? 0.5 : 1,
           },
+          focus.ringStyle,
           style,
         ]}
         {...hoverProps}
         {...props}
+        {...webOnly}
       >
         {children}
       </Pressable>
@@ -132,10 +178,22 @@ const CheckboxIndicator = ({ children }: { children?: React.ReactNode }) => {
   //
   // No body family here either: the tick is a glyph in a fixed box, not body
   // copy, so it keeps the platform face when a ThemeProvider names one.
+  //
+  // WITH NO CHILDREN IT DRAWS ITS OWN MARK — a check, or a bar when
+  // indeterminate — from the package's icon paths, so both leaves paint the
+  // same shape. Before 0.24.4 an empty Indicator painted nothing and a checked
+  // box read as a filled square; every caller had to bring its own glyph.
   const isGlyph = typeof children === 'string' || typeof children === 'number';
   return (
     <View style={styles.indicator}>
-      {isGlyph ? (
+      {children === undefined || children === null ? (
+        <Icon
+          name={indeterminate ? 'minus' : 'check'}
+          size={INDICATOR_ICON_SIZE}
+          strokeWidth={INDICATOR_ICON_STROKE}
+          color={c.primaryText}
+        />
+      ) : isGlyph ? (
         <Text
           style={[styles.indicatorGlyph, compact && { fontSize: 12 }, { color: c.primaryText }]}
         >
