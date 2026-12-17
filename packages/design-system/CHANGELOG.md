@@ -42,6 +42,11 @@ nothing existing changes unless you pass a new prop.
   other.
 - **`Dropdown.Item` `checked`** — a defined `checked` makes the row a choice
   (`menuitemradio` with `aria-checked`) with a trailing check when true.
+- **Native `Dropdown` keyboard, under react-native-web**: opening focuses
+  the first row, Up/Down/Home/End move between rows, a focused row is
+  highlighted, and closing returns focus to the trigger, as on web. The
+  panel also hugs its rows instead of wrapping them at its trigger's width.
+  Nothing changes on a device.
 - **`Select` `variant="chip"`** — a 28px borderless pill trigger for view
   filters in a header, hugging its label. It opens the same list, which is
   at least wide enough to read.

@@ -107,6 +107,17 @@ export const OpenIn: Story = {
         'true',
       );
     });
+
+    // Leave both leaves in the SAME state for the screenshot. The native leaf
+    // tracks hover from these synthetic pointer events, which never send a
+    // leave, so its segments would stay on the hover fill; and focus (the web
+    // row's highlight) can sit in only one of the two menus.
+    await step('rest the native segments; light the same row on both', async () => {
+      await userEvent.unhover(native.getByRole('button', { name: 'Open in' }));
+      await userEvent.unhover(native.getByRole('button', { name: 'More open options' }));
+      await userEvent.hover(native.getByRole('menuitemradio', { name: 'Hosted workspace' }));
+      await expect(web.getByRole('menuitemradio', { name: 'Hosted workspace' })).toHaveFocus();
+    });
   },
 };
 
