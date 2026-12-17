@@ -358,4 +358,10 @@ describe('Select (native leaf)', () => {
       expect(option).toHaveAttribute('tabindex', '-1');
     }
   });
+
+  it('chip trigger is 28px tall in compact and keeps its accessible name', () => {
+    render(<Select variant="chip" options={DISTRICTS} aria-label="District" />);
+    const chip = screen.getByRole('combobox', { name: 'District' });
+    expect(getComputedStyle(chip).height).toBe('28px');
+  });
 });

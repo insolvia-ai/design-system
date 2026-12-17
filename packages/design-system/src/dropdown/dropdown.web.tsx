@@ -29,7 +29,8 @@ import {
   type DropdownSubOwnProps,
 } from './dropdown.props';
 
-const ITEM_SELECTOR = '[role="menuitem"]:not([aria-disabled="true"])';
+const ITEM_SELECTOR =
+  '[role="menuitem"]:not([aria-disabled="true"]), [role="menuitemradio"]:not([aria-disabled="true"])';
 const MENU_SELECTOR = '[role="menu"]';
 
 function items(menu: HTMLElement | null): HTMLElement[] {
@@ -254,13 +255,17 @@ export interface DropdownItemProps
   extends Omit<React.ComponentPropsWithoutRef<'button'>, 'onSelect'>, DropdownItemOwnProps {}
 
 const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
-  ({ className, children, disabled = false, onSelect, onClick, shortcut, icon, ...props }, ref) => {
+  (
+    { className, children, disabled = false, onSelect, onClick, shortcut, icon, checked, ...props },
+    ref,
+  ) => {
     const { setOpen } = useDropdownContext('Item');
     return (
       <button
         ref={ref}
         type="button"
-        role="menuitem"
+        role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+        aria-checked={checked}
         // Roving tabindex: the menu is one tab stop, and the arrows move
         // within it. Every item is reachable by focus() and none by Tab.
         tabIndex={-1}
@@ -293,6 +298,28 @@ const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
         {shortcut !== undefined && (
           <span aria-hidden="true" className="ml-auto pl-md text-[11px] font-medium text-muted">
             {shortcut}
+          </span>
+        )}
+        {checked !== undefined && (
+          // The box is reserved whether or not it is checked, so a column of
+          // choices keeps its trailing edge.
+          <span
+            aria-hidden="true"
+            className={cn('size-3.5 shrink-0', shortcut === undefined ? 'ml-auto pl-md' : 'ml-sm')}
+          >
+            {checked && (
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-3.5"
+              >
+                <path d="M3 8.5l3.2 3L13 4.5" />
+              </svg>
+            )}
           </span>
         )}
       </button>

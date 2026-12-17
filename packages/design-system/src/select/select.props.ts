@@ -258,6 +258,13 @@ export function useTypeahead(
   return React.useMemo(() => ({ push, isTyping }), [push, isTyping]);
 }
 
+/**
+ * `field` is the form control (full width, field border). `chip` is a quiet,
+ * content-width pill for view filters in a header: no border, a `secondary`
+ * fill, a small chevron. It opens the same list.
+ */
+export type SelectVariant = 'field' | 'chip';
+
 export interface SelectOwnProps {
   /** The options, in the order they are shown and navigated. */
   options: readonly SelectOption[];
@@ -272,6 +279,8 @@ export interface SelectOwnProps {
   /** Shown on the trigger while nothing is chosen. */
   placeholder?: string | undefined;
   disabled?: boolean | undefined;
+  /** Trigger look. Defaults to `'field'`; `'chip'` hugs its content. */
+  variant?: SelectVariant | undefined;
   /** Submitted name. The web leaf renders a hidden input so a plain form post
    * carries the value; the native leaf has no form to post to and ignores it. */
   name?: string | undefined;

@@ -356,7 +356,7 @@ const ICONS = { rename: '✎', duplicate: '⧉', move: '→', archive: '▤' } a
 /**
  * The measured menu: leading icons in a 16px slot (`muted` at rest, `ink` on
  * the highlighted row), a shortcut hint, a divider, and a sub-menu flown out
- * to the right. Every highlight — hover, keyboard focus, an open sub trigger —
+ * to the right, and a `checked` choice with its trailing check. Every highlight — hover, keyboard focus, an open sub trigger —
  * is a pill inset 6px from the panel edge, not a full-bleed band. Ends with
  * both sub-menus OPEN, so a capture shows the flyout on both leaves.
  */
@@ -387,6 +387,7 @@ export const Icons: Story = {
                 <DropdownWeb.Item onSelect={() => args.onSelect('Orbit')}>Orbit</DropdownWeb.Item>
               </DropdownWeb.SubContent>
             </DropdownWeb.Sub>
+            <DropdownWeb.Item checked>Pinned</DropdownWeb.Item>
             <DropdownWeb.Divider />
             <DropdownWeb.Item icon={ICONS.archive} onSelect={() => args.onSelect('Archive')}>
               Archive
@@ -419,6 +420,7 @@ export const Icons: Story = {
                 </DropdownNative.Item>
               </DropdownNative.SubContent>
             </DropdownNative.Sub>
+            <DropdownNative.Item checked>Pinned</DropdownNative.Item>
             <DropdownNative.Divider />
             <DropdownNative.Item icon={ICONS.archive} onSelect={() => args.onSelect('Archive')}>
               Archive
@@ -436,6 +438,17 @@ export const Icons: Story = {
       await expect(native.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
       await userEvent.click(web.getByRole('button', { name: args.trigger }));
       await expect(web.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+    });
+
+    await step('a choice reports its checked state on both leaves', async () => {
+      await expect(web.getByRole('menuitemradio', { name: 'Pinned' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      await expect(native.getByRole('menuitemradio', { name: 'Pinned' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
     });
 
     await step('leave both sub-menus open for the capture and the a11y pass', async () => {
