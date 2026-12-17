@@ -245,7 +245,7 @@ const ListSubheader = ({ style, children, ...props }: TextProps) => {
           {
             fontFamily: body,
             color: c.muted,
-            backgroundColor: c.raised,
+            backgroundColor: c.header,
             borderRadius: r.md,
             ...(compact ? { paddingVertical: 10 } : null), // 16 line + 20 = 36
           },
@@ -301,7 +301,7 @@ const ListGroup = ({ label, count, children, style }: ListGroupProps) => {
           styles.groupHeader,
           {
             minHeight: compact ? ROW_HEIGHT_COMPACT.normal : ROW_HEIGHT.normal,
-            backgroundColor: c.raised,
+            backgroundColor: c.header,
             borderRadius: r.md,
           },
         ]}

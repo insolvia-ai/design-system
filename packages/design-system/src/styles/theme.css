@@ -30,6 +30,7 @@
   --color-bg: #f9f9fa;
   --color-card: #ffffff;
   --color-raised: #ffffff;
+  --color-header: #ededef;
   --color-control: #f0f0f2;
   --color-field: #ffffff;
   --color-field-line: #8a8c91;
@@ -183,6 +184,7 @@
   --color-bg: #121213;
   --color-card: #161617;
   --color-raised: #1a1a1b;
+  --color-header: #1a1a1b;
   --color-control: #2a2b2d;
   --color-field: #1f1f21;
   --color-field-line: #68696d;

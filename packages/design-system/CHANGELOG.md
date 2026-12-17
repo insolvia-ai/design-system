@@ -27,11 +27,15 @@ Alert and every menu look different. Pin `~0.24.0` to keep the 0.24.0 look.
 **React Native consumers: take `@insolvia-ai/tokens` 0.7.0 with it**, because
 Alert reads the new `info` and `caution` roles.
 
-- **`List.Group`** is new. It draws a 36px header bar on `raised`, with a 13px
+- **`List.Group`** is new. It draws a 36px header bar on the new `header` role, with a 13px
   label and a muted `count`, 6px above its own rows. Those rows are a nested
   list that the header names for a screen reader. **`List.Meta`** is new too:
   a single-line muted text for an id, a date or a detail. Put it in
   `List.Trailing` to right-align it. Both leaves.
+- **List subheaders and Table and DataGrid header rows paint `header`** instead
+  of `raised`. In light, `raised` is white and the band vanished against a
+  card; `header` is a grey step that keeps muted labels at 4.58:1. Dark is
+  unchanged.
 - **A native `List.Item` with `href` is now a `link`**, matching the web
   leaf's `<a>`. It used to be a `button`.
 - **Table cells stay on one line under compact density** and end in an

@@ -48,6 +48,9 @@ export interface ColorScheme {
   /** A surface one step above [card]: Dialog, AlertDialog and Drawer panels, and the group header row of a List or Table. [ink] is 13.7:1 on it (dark), 15.3:1 (light); [muted] 5.82:1 and 5.36:1. */
   readonly raised: string;
 
+  /** The band behind a group header or a table header row. Light it is a grey step below the page, where [raised] (white) would vanish against a card; dark it matches [raised]. [muted] on it is 4.58:1 light and 5.82:1 dark. */
+  readonly header: string;
+
   /** The filled resting surface of a small control — a Chip at rest. [muted] on it is 4.74:1 (dark) and 4.71:1 (light). */
   readonly control: string;
 
@@ -240,6 +243,7 @@ export const colors = {
     bg: '#F9F9FA',
     card: '#FFFFFF',
     raised: '#FFFFFF',
+    header: '#EDEDEF',
     control: '#F0F0F2',
     field: '#FFFFFF',
     fieldLine: '#8A8C91',
@@ -308,6 +312,7 @@ export const colors = {
     bg: '#121213',
     card: '#161617',
     raised: '#1A1A1B',
+    header: '#1A1A1B',
     control: '#2A2B2D',
     field: '#1F1F21',
     fieldLine: '#68696D',

@@ -27,6 +27,9 @@ the PR is why, what was rejected, and how it was verified.
 - **`field`, `fieldLine` and `fieldLineHover`** are new: a text field's fill,
   border and hovered border. The border clears 3:1 against the field and `bg`
   in both schemes (dark #68696D, 3.00:1; light #8A8C91, 3.36:1).
+- **`header`** is new: the band behind a group header or a table header row.
+  Light it is #EDEDEF, a visible step below a white card where `raised`
+  vanished, with `muted` on it at 4.58:1. Dark it equals `raised`.
 - **`inkStrong`** is new: typed text. It is white in dark and `ink` in light.
 - **`secondary` and `secondaryHover`** are new: a secondary button's fill.
 - **Dark floating surfaces moved slightly.** `popover` is #1E1E20, `popoverLine`

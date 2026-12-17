@@ -99,7 +99,7 @@ export function DataGrid<Row>({
           <thead className="border-b-hairline border-line">
             <tr>
               {selectable ? (
-                <th scope="col" className={cn('w-10 rounded-l-md bg-raised px-sm', rowHeightClass)}>
+                <th scope="col" className={cn('w-10 rounded-l-md bg-header px-sm', rowHeightClass)}>
                   <input
                     ref={headerCheckboxRef}
                     type="checkbox"
@@ -128,7 +128,7 @@ export function DataGrid<Row>({
                     }
                     style={{ width: column.width }}
                     className={cn(
-                      'bg-raised px-sm align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:text-xs compact:font-medium',
+                      'bg-header px-sm align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:text-xs compact:font-medium',
                       rowHeightClass,
                       alignEnd ? 'text-right' : 'text-left',
                     )}

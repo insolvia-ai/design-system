@@ -118,7 +118,7 @@ const TableHead = ({ style, children, ...props }: ViewProps & { children?: React
         {
           borderBottomWidth: bw.hairline,
           borderBottomColor: c.line,
-          backgroundColor: c.raised,
+          backgroundColor: c.header,
           borderRadius: r.md,
         },
         style,

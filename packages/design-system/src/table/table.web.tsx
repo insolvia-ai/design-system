@@ -138,7 +138,7 @@ const TableHeaderCell = React.forwardRef<
       // header passes `scope="row"`.
       scope={scope}
       className={cn(
-        'bg-raised px-sm text-left align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:truncate compact:text-xs compact:font-medium',
+        'bg-header px-sm text-left align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:truncate compact:text-xs compact:font-medium',
         dense ? 'h-9' : 'h-12 compact:h-9',
         className,
       )}

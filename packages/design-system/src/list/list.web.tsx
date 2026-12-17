@@ -204,7 +204,7 @@ const ListSubheader = React.forwardRef<HTMLLIElement, React.ComponentPropsWithou
     <li
       ref={ref}
       className={cn(
-        'rounded-md bg-raised px-md py-sm font-body text-xs font-medium uppercase tracking-wide text-muted compact:flex compact:min-h-9 compact:items-center',
+        'rounded-md bg-header px-md py-sm font-body text-xs font-medium uppercase tracking-wide text-muted compact:flex compact:min-h-9 compact:items-center',
         className,
       )}
       {...props}
@@ -249,7 +249,7 @@ const ListGroup = React.forwardRef<HTMLLIElement, ListGroupProps>(
       <li ref={ref} className={cn('flex flex-col gap-1.5', className)} {...props}>
         <div
           id={id}
-          className="flex min-h-12 items-center gap-sm rounded-md bg-raised px-md font-body text-sm font-medium text-ink compact:min-h-9 compact:text-[13px]/[18px]"
+          className="flex min-h-12 items-center gap-sm rounded-md bg-header px-md font-body text-sm font-medium text-ink compact:min-h-9 compact:text-[13px]/[18px]"
         >
           <span className="truncate">{label}</span>
           {count !== undefined ? <span className="font-normal text-muted">{count}</span> : null}
