@@ -16,6 +16,24 @@ the PR is why, what was rejected, and how it was verified.
 > `0.1.x` is absent because it was never published — the package was
 > `private: true` while every consumer resolved it from the same workspace.
 
+## 0.7.0 — minor
+
+**Widen your range to take this:** `^0.6.x` will not resolve it.
+
+- **`info`** (teal) and **`caution`** (orange) are new semantic roles: the
+  accent of an informational and a cautionary callout. `caution` is warmer
+  than `warning`, which is unchanged. Light values are darkened to keep an
+  icon past 3:1: `info` is 4.45:1 and `caution` 4.55:1 on `bg`.
+- **`field`, `fieldLine` and `fieldLineHover`** are new: a text field's fill,
+  border and hovered border. The border clears 3:1 against the field and `bg`
+  in both schemes (dark #68696D, 3.00:1; light #8A8C91, 3.36:1).
+- **`inkStrong`** is new: typed text. It is white in dark and `ink` in light.
+- **`secondary` and `secondaryHover`** are new: a secondary button's fill.
+- **Dark floating surfaces moved slightly.** `popover` is #1E1E20, `popoverLine`
+  #3A3B3E and `popoverHover` #2E2E31. `muted` on a highlighted row is 4.53:1.
+
+[#37](https://github.com/insolvia-ai/design-system/pull/37)
+
 ## 0.6.0 — minor
 
 **Widen your range to take this:** `^0.5.x` will not resolve it.

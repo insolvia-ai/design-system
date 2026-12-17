@@ -36,25 +36,17 @@ export function alertRole(intent: AlertIntent): 'alert' | 'status' {
   return intent === 'danger' || intent === 'warning' ? 'alert' : 'status';
 }
 
-/** The left stripe that carries the intent. Web class names; see the note below. */
-export const stripeStyles: Record<AlertIntent, string> = {
-  info: 'border-l-primary',
-  success: 'border-l-success',
-  warning: 'border-l-warning',
-  danger: 'border-l-danger',
-};
-
 /**
- * The intent is a STRIPE, and the text stays `ink`/`muted`.
- *
- * Same constraint `badge.props.ts` documents at length: `warning` as a text
- * colour is 3.2:1 on `card` in light, so an intent-coloured heading would fail
- * the a11y gate for one of the four intents. A border has no text-contrast
- * requirement, and the alert's own words say what happened — colour is never
- * the only carrier.
- *
- * The `success` half of that sentence ("3.5:1 in dark") was true until tokens
- * 0.3.0 and is now 6.5:1; it was a dark-scheme token bug, not a constraint.
- * `warning` in light is what still holds this shape in place.
+ * The semantic colour that tints and outlines each intent. `warning` maps to
+ * `caution`, not `warning`: the alert's accent is a 16px icon and a hairline,
+ * and `caution` is the orange measured for that (>= 3:1 non-text). The words
+ * stay `ink`, so colour is never the only carrier of the intent.
  */
+export const alertAccent = {
+  info: 'info',
+  success: 'success',
+  warning: 'caution',
+  danger: 'danger',
+} as const satisfies Record<AlertIntent, string>;
+
 export const DEFAULT_DISMISS_LABEL = 'Dismiss';

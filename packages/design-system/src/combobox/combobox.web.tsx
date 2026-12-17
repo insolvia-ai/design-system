@@ -132,8 +132,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
           className={cn(
             // `h-11` (44px), the WCAG 2.5.5 target-size floor the Select
             // trigger and every Wheel row already hold.
-            'h-11 w-full rounded-md border-hairline border-line bg-card px-sm font-body text-sm text-ink compact:h-8 compact:text-[13px]',
-            'hover:bg-surface-alt',
+            'h-11 w-full rounded-md border-hairline border-field-line bg-field px-sm font-body text-sm text-ink-strong compact:h-8 compact:px-3 compact:text-[13px]',
+            'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
             'placeholder:text-muted',
             focusRing,
             'touch-manipulation',
@@ -160,7 +160,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
               'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border-hairline border-popover-line bg-popover py-xs',
-              'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:p-xs',
+              'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:px-0 compact:py-[7px]',
             )}
           >
             {visible.map((option) => {
@@ -182,7 +182,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
                     // `min-h-[44px]` + centring, matching the native leaf and
                     // Select's list exactly — see the note in select.web.tsx.
                     'flex min-h-[44px] cursor-pointer items-center px-sm py-xs',
-                    'compact:min-h-8 compact:rounded-md compact:py-0 compact:text-[13px]',
+                    // Compact: an inset pill 6px in from each panel edge, its label 14px in.
+                    'compact:mx-[6px] compact:min-h-8 compact:rounded-md compact:py-0 compact:pl-sm compact:pr-[12px] compact:text-[13px]',
                     option.value === active && 'bg-popover-hover',
                     isSelected && 'font-medium',
                     option.disabled && 'cursor-not-allowed text-muted',

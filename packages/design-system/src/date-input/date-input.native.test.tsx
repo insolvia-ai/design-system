@@ -175,7 +175,7 @@ describe('DateInput (native leaf)', () => {
     setPrefersColorScheme('dark');
     render(<DateInput aria-label="Date" />);
     expect(rgb(getComputedStyle(screen.getByRole('textbox')).borderTopColor)).toEqual(
-      rgb(colors.dark.line),
+      rgb(colors.dark.fieldLine),
     );
   });
 

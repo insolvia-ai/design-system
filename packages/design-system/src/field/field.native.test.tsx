@@ -66,7 +66,7 @@ describe('Field (native leaf)', () => {
     );
 
     const input = screen.getByLabelText('Work email');
-    expect(rgb(input.style.backgroundColor)).toEqual(rgb(colors.dark.card));
+    expect(rgb(input.style.backgroundColor)).toEqual(rgb(colors.dark.field));
   });
 
   it('greys a read-only control the way the web leaf greys a disabled one', () => {

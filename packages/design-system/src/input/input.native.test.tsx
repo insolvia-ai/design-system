@@ -58,7 +58,7 @@ describe('Input (native leaf)', () => {
     render(<Input aria-label="Callsign" defaultValue="Wayfarer" />);
 
     expect(rgb(getComputedStyle(screen.getByRole('textbox', { name: 'Callsign' })).color)).toEqual(
-      rgb(colors.dark.ink),
+      rgb(colors.dark.inkStrong),
     );
   });
 

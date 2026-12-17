@@ -7,10 +7,57 @@ import {
   AlertContext,
   alertRole,
   DEFAULT_DISMISS_LABEL,
-  stripeStyles,
   useAlertContext,
   type AlertIntent,
 } from './alert.props';
+
+// Literal class strings: Tailwind cannot see a name assembled at runtime.
+const tint: Record<AlertIntent, string> = {
+  info: 'border-info/20 bg-info/[0.02]',
+  success: 'border-success/20 bg-success/[0.02]',
+  warning: 'border-caution/20 bg-caution/[0.02]',
+  danger: 'border-danger/20 bg-danger/[0.02]',
+};
+const iconColor: Record<AlertIntent, string> = {
+  info: 'text-info',
+  success: 'text-success',
+  warning: 'text-caution',
+  danger: 'text-danger',
+};
+
+/** A filled circle in the accent with the glyph knocked out in the canvas colour. */
+function AlertIcon({ intent }: { intent: AlertIntent }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 16 16"
+      className={cn('absolute left-[15px] top-[14px] size-4', iconColor[intent])}
+    >
+      <circle cx="8" cy="8" r="8" fill="currentColor" />
+      {intent === 'info' ? (
+        <>
+          <circle cx="8" cy="4.9" r="1" className="fill-bg" />
+          <rect x="7.25" y="7" width="1.5" height="5" rx="0.5" className="fill-bg" />
+        </>
+      ) : intent === 'success' ? (
+        <path
+          d="M4.8 8.3l2.1 2.1 4.3-4.5"
+          fill="none"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-bg"
+        />
+      ) : (
+        <>
+          <rect x="7.25" y="3.9" width="1.5" height="5.6" rx="0.5" className="fill-bg" />
+          <circle cx="8" cy="11.9" r="0.95" className="fill-bg" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export interface AlertRootProps extends React.ComponentPropsWithoutRef<'div'> {
   intent?: AlertIntent | undefined;
@@ -46,20 +93,24 @@ const AlertRoot = React.forwardRef<HTMLDivElement, AlertRootProps>(
           ref={ref}
           role={alertRole(intent)}
           className={cn(
-            'flex w-full items-start gap-sm rounded-md border-hairline border-line border-l-4 bg-card p-md',
-            stripeStyles[intent],
+            'relative flex w-full items-start gap-sm rounded-md border-hairline py-[10px] pl-[38px] pr-[16px]',
+            tint[intent],
             className,
           )}
           {...props}
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-xs">{children}</div>
+          <AlertIcon intent={intent} />
+          {/* One inline text block: Title and Description flow together. */}
+          <div className="min-w-0 flex-1 font-body text-[15px]/6 font-normal text-ink">
+            {children}
+          </div>
           {onDismiss ? (
             <button
               type="button"
               aria-label={dismissLabel}
               onClick={onDismiss}
               className={cn(
-                'shrink-0 cursor-pointer rounded-sm px-xs font-body text-sm leading-none text-muted',
+                'flex h-6 shrink-0 cursor-pointer items-center rounded-sm px-xs font-body text-sm leading-none text-muted',
                 focusRing,
                 disabledStyles,
               )}
@@ -76,25 +127,22 @@ const AlertRoot = React.forwardRef<HTMLDivElement, AlertRootProps>(
 );
 AlertRoot.displayName = 'Alert.Root';
 
-const AlertTitle = React.forwardRef<HTMLParagraphElement, React.ComponentPropsWithoutRef<'p'>>(
+const AlertTitle = React.forwardRef<HTMLSpanElement, React.ComponentPropsWithoutRef<'span'>>(
   ({ className, children, ...props }, ref) => (
-    <p
-      ref={ref}
-      className={cn('font-body text-[13px]/[18px] font-semibold text-ink', className)}
-      {...props}
-    >
-      {children}
-    </p>
+    <>
+      <span ref={ref} className={cn('font-medium text-ink', className)} {...props}>
+        {children}
+      </span>{' '}
+    </>
   ),
 );
 AlertTitle.displayName = 'Alert.Title';
 
-const AlertDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.ComponentPropsWithoutRef<'p'>
->(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('font-body text-[13px]/[18px] text-muted', className)} {...props} />
-));
+const AlertDescription = React.forwardRef<HTMLSpanElement, React.ComponentPropsWithoutRef<'span'>>(
+  ({ className, ...props }, ref) => (
+    <span ref={ref} className={cn('text-ink', className)} {...props} />
+  ),
+);
 AlertDescription.displayName = 'Alert.Description';
 
 /**
@@ -115,7 +163,7 @@ const AlertClose = React.forwardRef<HTMLButtonElement, React.ComponentPropsWitho
           if (!event.defaultPrevented) onDismiss();
         }}
         className={cn(
-          'cursor-pointer self-start py-xs font-body text-sm font-medium text-ink',
+          'mt-xs block w-fit cursor-pointer py-xs font-body text-sm font-medium text-ink',
           focusRing,
           disabledStyles,
           className,

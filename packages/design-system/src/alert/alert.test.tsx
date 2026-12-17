@@ -78,4 +78,18 @@ describe('Alert', () => {
       /Alert.Close must be rendered inside/,
     );
   });
+
+  it('keeps title and description in one inline text block, with a hidden icon', () => {
+    render(
+      <Alert.Root intent="warning">
+        <Alert.Title>Low fuel</Alert.Title>
+        <Alert.Description>Reserve only.</Alert.Description>
+      </Alert.Root>,
+    );
+
+    const block = screen.getByText('Low fuel').parentElement!;
+    expect(block).toHaveTextContent('Low fuel Reserve only.');
+    expect(screen.getByRole('alert').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('alert').className).toContain('bg-caution/[0.02]');
+  });
 });

@@ -151,8 +151,8 @@ export const PasswordInput = ({
           // further — 0.5 dropped it to ~2:1 against the page canvas, well
           // under the 4.5:1 floor. `muted` on `surfaceAlt` alone clears
           // 4.5:1 in both schemes, so the box only needs to swap colours.
-          borderColor: isInvalid ? c.danger : c.line,
-          backgroundColor: disabled ? c.surfaceAlt : c.card,
+          borderColor: isInvalid ? c.danger : c.fieldLine,
+          backgroundColor: disabled ? c.surfaceAlt : c.field,
         },
         focus.ringStyle,
       ]}
@@ -197,7 +197,7 @@ export const PasswordInput = ({
           compact && styles.inputCompact,
           suppressPlatformFocusRing,
           { fontFamily: body },
-          { color: disabled ? c.muted : c.ink },
+          { color: disabled ? c.muted : c.inkStrong },
           style,
         ]}
         {...props}

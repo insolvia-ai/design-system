@@ -35,8 +35,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export const intentStyles: Record<ButtonIntent, string> = {
   primary:
     'bg-primary text-primary-text shadow-button hover:bg-primary-hover active:bg-primary-active',
-  secondary: 'bg-surface-alt text-ink hover:bg-line active:bg-line',
-  ghost: 'bg-transparent text-ink hover:bg-surface-alt active:bg-line',
+  secondary: 'bg-secondary text-ink hover:bg-secondary-hover active:bg-surface-alt',
+  // Muted at rest, so a row of toolbar actions reads quieter than its content;
+  // ink once the pointer or a press lands on it.
+  ghost:
+    'bg-transparent text-muted hover:bg-surface-alt hover:text-ink active:bg-line active:text-ink',
   danger: 'bg-danger text-danger-text shadow-button hover:bg-danger-hover active:bg-danger-hover',
 };
 
@@ -69,6 +72,18 @@ export const sizeStyles: Record<ButtonSize, string> = {
  * a wrapped label stays centred. A caller wanting a ragged-right block adds
  * `text-start`, which is one utility and now merges cleanly.
  */
+/**
+ * The tighter leading padding of a button that opens with an `icon`, so the
+ * glyph sits close to the pill's curve: 8px before the icon (4px on a ghost),
+ * keeping the trailing side.
+ */
+export const iconPaddingStyles: Record<ButtonIntent, string> = {
+  primary: 'compact:pl-2',
+  secondary: 'compact:pl-2',
+  ghost: 'compact:pl-1 compact:pr-2',
+  danger: 'compact:pl-2',
+};
+
 export const wrapSizeStyles: Record<ButtonSize, string> = {
   sm: 'min-h-8 gap-1.5 px-3 py-1.5 text-sm compact:min-h-7 compact:px-2.5 compact:text-xs',
   md: 'min-h-11 gap-2 px-4 py-2 text-sm compact:min-h-8 compact:px-3 compact:py-1.5 compact:text-[13px]/[18px]',
@@ -103,7 +118,9 @@ export function buttonClass({
   className,
 }: ButtonClassOptions = {}) {
   return cn(
-    'inline-flex cursor-pointer items-center justify-center rounded-pill font-body font-medium no-underline transition-colors',
+    // A transparent hairline on every intent, so a caller's border colour has
+    // a width to land on and no intent's box differs from another's.
+    'inline-flex cursor-pointer items-center justify-center rounded-pill border-hairline border-transparent font-body font-medium no-underline transition-colors',
     // Emitted as a pair with the size row rather than in the base string: a
     // later `whitespace-normal` would merge the earlier `whitespace-nowrap`
     // away, but the fixed `h-*` in `sizeStyles` would survive it and clip the

@@ -280,3 +280,47 @@ export const Wrapping: Story = {
     />
   ),
 };
+
+/**
+ * The toolbar look: a ghost and a secondary button each opening with a 14px
+ * `icon`. A ghost's label and icon are `muted` until the pointer lands on it.
+ * The icon is a string glyph here so both leaves draw it in the label's colour.
+ */
+export const WithIcon: Story = {
+  render: () => (
+    <LeafPair
+      web={
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <ButtonWeb intent="ghost" size="sm" icon="+">
+            Link item
+          </ButtonWeb>
+          <ButtonWeb intent="secondary" size="sm" icon="✓">
+            Merge
+          </ButtonWeb>
+          <ButtonWeb intent="primary" size="sm">
+            Save
+          </ButtonWeb>
+        </div>
+      }
+      native={
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          <ButtonNative intent="ghost" size="sm" icon="+">
+            Link item
+          </ButtonNative>
+          <ButtonNative intent="secondary" size="sm" icon="✓">
+            Merge
+          </ButtonNative>
+          <ButtonNative intent="primary" size="sm">
+            Save
+          </ButtonNative>
+        </View>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { web, native } = pair(canvasElement);
+    // The icon is hidden, so the label alone names each button.
+    await expect(web.getByRole('button', { name: 'Link item' })).toBeInTheDocument();
+    await expect(native.getByRole('button', { name: 'Link item' })).toBeInTheDocument();
+  },
+};

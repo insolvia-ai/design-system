@@ -4,7 +4,7 @@
 // defect that no rendering test would call out.
 import { describe, expect, it } from 'vitest';
 
-import { alertRole, stripeStyles, type AlertIntent } from './alert.props';
+import { alertRole, alertAccent, type AlertIntent } from './alert.props';
 
 const INTENTS: readonly AlertIntent[] = ['info', 'success', 'warning', 'danger'];
 
@@ -20,10 +20,9 @@ describe('alertRole', () => {
   });
 });
 
-describe('stripeStyles', () => {
-  it('covers every intent', () => {
-    for (const intent of INTENTS) {
-      expect(stripeStyles[intent]).toMatch(/^border-l-/);
-    }
+describe('alertAccent', () => {
+  it('maps warning to caution, never to the warning token', () => {
+    expect(alertAccent.warning).toBe('caution');
+    for (const intent of INTENTS) expect(alertAccent[intent]).toBeTruthy();
   });
 });

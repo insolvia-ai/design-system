@@ -65,7 +65,8 @@ export const controlHeightPx = (compact: boolean) =>
   compact ? CONTROL_HEIGHT_COMPACT_PX : CONTROL_HEIGHT_PX;
 
 /** The box every plain text control draws. Web class names. */
-export const controlBox = 'h-10 w-full px-sm text-sm compact:h-8 compact:text-[13px]';
+export const controlBox =
+  'h-10 w-full px-sm text-sm compact:h-8 compact:px-3 compact:py-1.5 compact:text-[13px]';
 
 /**
  * The native keyboard for a web `type`.

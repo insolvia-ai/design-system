@@ -337,8 +337,8 @@ export const Select = ({
           compact && styles.triggerCompact,
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
-            backgroundColor: disabled || hovered ? c.surfaceAlt : c.card,
-            borderColor: invalid ? c.danger : c.line,
+            backgroundColor: disabled ? c.surfaceAlt : c.field,
+            borderColor: invalid ? c.danger : hovered ? c.fieldLineHover : c.fieldLine,
           },
           focus.ringStyle,
         ]}
@@ -351,7 +351,7 @@ export const Select = ({
             styles.triggerLabel,
             compact && textScale.ui,
             { fontFamily: body },
-            { color: selected && !disabled ? c.ink : c.muted },
+            { color: selected && !disabled ? c.inkStrong : c.muted },
           ]}
         >
           {selected?.label ?? placeholder}
@@ -399,7 +399,8 @@ const styles = StyleSheet.create({
     maxHeight: 240,
     paddingVertical: spacing.xs,
   },
-  listCompact: { padding: spacing.xs },
+  // Compact: 7dp above the first row, rows inset as pills (see optionCompact).
+  listCompact: { paddingVertical: 7, paddingHorizontal: 0 },
   listInline: {
     position: 'absolute',
     top: 44 + spacing.xs,
@@ -414,7 +415,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
-  optionCompact: { minHeight: 32, paddingVertical: 0 },
+  optionCompact: {
+    minHeight: 32,
+    paddingVertical: 0,
+    // The highlight is a pill 6dp in from each panel edge; the label sits 14dp in.
+    marginHorizontal: 6,
+    paddingLeft: spacing.sm,
+    paddingRight: 12,
+  },
   optionLabel: { ...textScale.sm },
   optionLabelCompact: { fontSize: 13, lineHeight: 18 },
   optionLabelSelected: { fontWeight: '500' },

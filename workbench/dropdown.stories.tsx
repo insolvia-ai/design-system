@@ -138,11 +138,15 @@ export const Basic: Story = {
 };
 
 /**
- * A `Dropdown.Sub` nests a second menu inside the first. THE SHAPE IS THE
- * DIVERGENCE: the web leaf flies out to the right, opening on hover or on
- * ArrowRight/Enter, with ArrowLeft and Escape closing one level; the native
- * leaf unfolds in place beneath its trigger, because a phone has no room
- * beside the menu. Both are a `menuitem` with `aria-haspopup="menu"` and
+ * A `Dropdown.Sub` nests a second menu inside the first. On a wide window
+ * BOTH leaves fly it out to the right, overlapping the parent panel by 2px
+ * with its first row level with the trigger, and mirror it to the left when
+ * only that side has room. The web leaf opens it on hover (after a short
+ * delay) or on ArrowRight/Enter, with ArrowLeft and Escape closing one level;
+ * the native leaf opens it on press, or on hover where the platform has one.
+ * Below a 640-wide window — a phone — the native leaf unfolds the rows in
+ * place beneath the trigger instead, because there is no room beside the
+ * menu. Both are a `menuitem` with `aria-haspopup="menu"` and
  * `aria-expanded`, opening a second `menu` labelled by it, and choosing a row
  * at any depth closes the whole tree.
  *
@@ -152,7 +156,7 @@ export const Basic: Story = {
 export const SubMenus: Story = {
   render: (args) => (
     <LeafPair
-      note="Hover 'Move to' in the web pane, or arrow to it and press ArrowRight. Press it in the native pane — it unfolds in place."
+      note="Hover 'Move to' in the web pane, or arrow to it and press ArrowRight. Press it in the native pane — it flies out on a wide window and unfolds in place on a phone-width one."
       web={
         <DropdownWeb.Root>
           <DropdownWeb.Trigger>{args.trigger}</DropdownWeb.Trigger>
@@ -206,7 +210,7 @@ export const SubMenus: Story = {
   play: async ({ canvasElement, args, step }) => {
     const { web, native } = pair(canvasElement);
 
-    await step('native leaf: the sub trigger unfolds a labelled menu in place', async () => {
+    await step('native leaf: the sub trigger opens a labelled menu', async () => {
       await userEvent.click(native.getByRole('button', { name: args.trigger }));
       const subTrigger = native.getByRole('menuitem', { name: 'Move to' });
       await expect(subTrigger).toHaveAttribute('aria-haspopup', 'menu');
@@ -338,6 +342,109 @@ export const Comfortable: Story = {
 
     await step('leave both sub-menus open for the capture and the a11y pass', async () => {
       await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+      await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+      await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+    });
+  },
+};
+
+// Story-local glyphs for the icon slot: plain text, so both leaves draw them
+// without an icon dependency. A string reaches the native leaf as a glyph it
+// colours itself; on web the slot's `currentColor` does the same.
+const ICONS = { rename: '✎', duplicate: '⧉', move: '→', archive: '▤' } as const;
+
+/**
+ * The measured menu: leading icons in a 16px slot (`muted` at rest, `ink` on
+ * the highlighted row), a shortcut hint, a divider, and a sub-menu flown out
+ * to the right. Every highlight — hover, keyboard focus, an open sub trigger —
+ * is a pill inset 6px from the panel edge, not a full-bleed band. Ends with
+ * both sub-menus OPEN, so a capture shows the flyout on both leaves.
+ */
+export const Icons: Story = {
+  render: (args) => (
+    <LeafPair
+      note="Icons are decorative — hidden from assistive tech, so each row's name stays its label. Both flyouts are open: the native leaf flies out too on a window this wide."
+      web={
+        <DropdownWeb.Root>
+          <DropdownWeb.Trigger>{args.trigger}</DropdownWeb.Trigger>
+          <DropdownWeb.Content>
+            <DropdownWeb.Item
+              icon={ICONS.rename}
+              shortcut="⌘R"
+              onSelect={() => args.onSelect('Rename')}
+            >
+              Rename
+            </DropdownWeb.Item>
+            <DropdownWeb.Item icon={ICONS.duplicate} onSelect={() => args.onSelect('Duplicate')}>
+              Duplicate
+            </DropdownWeb.Item>
+            <DropdownWeb.Sub>
+              <DropdownWeb.SubTrigger icon={ICONS.move}>Move to</DropdownWeb.SubTrigger>
+              <DropdownWeb.SubContent>
+                <DropdownWeb.Item onSelect={() => args.onSelect('Drydock')}>
+                  Drydock
+                </DropdownWeb.Item>
+                <DropdownWeb.Item onSelect={() => args.onSelect('Orbit')}>Orbit</DropdownWeb.Item>
+              </DropdownWeb.SubContent>
+            </DropdownWeb.Sub>
+            <DropdownWeb.Divider />
+            <DropdownWeb.Item icon={ICONS.archive} onSelect={() => args.onSelect('Archive')}>
+              Archive
+            </DropdownWeb.Item>
+          </DropdownWeb.Content>
+        </DropdownWeb.Root>
+      }
+      native={
+        <DropdownNative.Root>
+          <DropdownNative.Trigger>{args.trigger}</DropdownNative.Trigger>
+          <DropdownNative.Content>
+            <DropdownNative.Item
+              icon={ICONS.rename}
+              shortcut="⌘R"
+              onSelect={() => args.onSelect('Rename')}
+            >
+              Rename
+            </DropdownNative.Item>
+            <DropdownNative.Item icon={ICONS.duplicate} onSelect={() => args.onSelect('Duplicate')}>
+              Duplicate
+            </DropdownNative.Item>
+            <DropdownNative.Sub>
+              <DropdownNative.SubTrigger icon={ICONS.move}>Move to</DropdownNative.SubTrigger>
+              <DropdownNative.SubContent>
+                <DropdownNative.Item onSelect={() => args.onSelect('Drydock')}>
+                  Drydock
+                </DropdownNative.Item>
+                <DropdownNative.Item onSelect={() => args.onSelect('Orbit')}>
+                  Orbit
+                </DropdownNative.Item>
+              </DropdownNative.SubContent>
+            </DropdownNative.Sub>
+            <DropdownNative.Divider />
+            <DropdownNative.Item icon={ICONS.archive} onSelect={() => args.onSelect('Archive')}>
+              Archive
+            </DropdownNative.Item>
+          </DropdownNative.Content>
+        </DropdownNative.Root>
+      }
+    />
+  ),
+  play: async ({ canvasElement, args, step }) => {
+    const { web, native } = pair(canvasElement);
+
+    await step('the icon stays out of the accessible name on both leaves', async () => {
+      await userEvent.click(native.getByRole('button', { name: args.trigger }));
+      await expect(native.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+      await userEvent.click(web.getByRole('button', { name: args.trigger }));
+      await expect(web.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+    });
+
+    await step('leave both sub-menus open for the capture and the a11y pass', async () => {
+      // Native first, by press, for the reason `Basic` gives — that press is
+      // outside the web root and closes its menu — then the web flyout last,
+      // by keyboard, so no later pointer event lands outside its root.
+      await userEvent.click(native.getByRole('menuitem', { name: 'Move to' }));
+      await userEvent.click(web.getByRole('button', { name: args.trigger }));
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}');
       await expect(web.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
       await expect(native.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
     });

@@ -319,9 +319,9 @@ export const DateInput = ({
           compact && { height: h, paddingRight: h, ...textScale.ui },
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
-            borderColor: invalid ? c.danger : c.line,
-            backgroundColor: disabled ? c.surfaceAlt : c.card,
-            color: disabled ? c.muted : c.ink,
+            borderColor: invalid ? c.danger : c.fieldLine,
+            backgroundColor: disabled ? c.surfaceAlt : c.field,
+            color: disabled ? c.muted : c.inkStrong,
           },
           { fontFamily: body },
           focus.ringStyle,

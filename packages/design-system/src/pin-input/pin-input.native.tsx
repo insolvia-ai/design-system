@@ -155,8 +155,8 @@ export const PinInput = ({
               {
                 borderRadius: r.md,
                 borderWidth: isActive ? 2 : bw.hairline,
-                borderColor: isInvalid ? c.danger : isActive ? c.accent : c.line,
-                backgroundColor: disabled ? c.surfaceAlt : c.card,
+                borderColor: isInvalid ? c.danger : isActive ? c.accent : c.fieldLine,
+                backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ]}
           >
@@ -164,7 +164,7 @@ export const PinInput = ({
               style={[
                 styles.glyph,
                 compact && styles.glyphCompact,
-                { fontFamily: mono, color: disabled ? c.muted : c.ink },
+                { fontFamily: mono, color: disabled ? c.muted : c.inkStrong },
               ]}
             >
               {ch === '' ? '' : mask ? '•' : ch}

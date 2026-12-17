@@ -22,8 +22,10 @@ the PR is why, what was rejected, and how it was verified.
 
 **Widen your range to take this:** `^0.24.x` will not resolve it.
 
-**Breaking, visually:** compact Tabs, pressed Toggles and narrow Table columns
-look different. Pin `~0.24.0` to keep the 0.24.0 look.
+**Breaking, visually:** compact Tabs, pressed Toggles, narrow Table columns,
+Alert and every menu look different. Pin `~0.24.0` to keep the 0.24.0 look.
+**React Native consumers: take `@insolvia-ai/tokens` 0.7.0 with it**, because
+Alert reads the new `info` and `caution` roles.
 
 - **`List.Group`** is new. It draws a 36px header bar on `raised`, with a 13px
   label and a muted `count`, 6px above its own rows. Those rows are a nested
@@ -43,6 +45,38 @@ look different. Pin `~0.24.0` to keep the 0.24.0 look.
 - **A pressed Toggle is quiet**: a `control` fill, `ink` text and a `line`
   hairline, no longer a `primary` fill. This applies to ToggleGroup items too.
   It is a state, not a call to action, and `aria-pressed` still carries it.
+- **Menus** (Dropdown, and the Select and Combobox lists) have a 7px panel
+  padding inside a `lg` corner. Rows are 32px, with the highlight a pill
+  inset 6px from the panel's sides on `popover-hover`.
+- **`Dropdown.Item` and `Dropdown.SubTrigger` take an `icon`**: a 16px glyph,
+  `muted` at rest and `ink` when highlighted, hidden from assistive tech.
+  A SubTrigger shows a chevron. Its submenu opens after a 100ms hover,
+  overlapping the parent by 2px with its first row level with the trigger,
+  and flips left when the right has no room.
+- **The native Dropdown submenu flies out** beside its panel when the window
+  is at least 640 wide and there is room beside the panel, as on web. On a
+  narrow window it unfolds inline, as before.
+- **Alert is a tinted callout.** Its intent is an accent (info → `info`,
+  success → `success`, warning → `caution`, danger → `danger`). The box is
+  filled with that accent at 2% and edged with a 20% hairline, at radius `md`,
+  with no stripe and no shadow. A 16px filled glyph icon (i, ✓, !) sits at the
+  top left, hidden from assistive tech. Text is 15px/24 in `ink`, and a
+  `Title` now runs inline as the first words of the same block, in weight 500.
+  Roles, live regions, `Close` and dismiss are unchanged.
+- **Button:** every intent carries a transparent hairline. Secondary fills
+  with the new `secondary` / `secondary-hover` roles: quieter at rest, no longer
+  `surface-alt` hovering to `line`. Ghost is `muted` at rest and `ink` on hover
+  or press. A new **`icon`** prop puts a 14px glyph before the label, hidden
+  from assistive tech, with tighter leading padding (8px, 4px on a ghost).
+  Dark primary hover still darkens where a lightening hover would be usual,
+  because white text on a lighter indigo fails 4.5:1.
+- **Text fields** (Input, Textarea, PasswordInput, NumberInput, DateInput,
+  InputGroup, PinInput, `Field.Control`, and the Select and Combobox triggers) fill with `field` inside a `field-line`
+  border, which clears 3:1 against the field and the page in both schemes.
+  Hover and focus strengthen the border to `field-line-hover` (the 1px focus
+  ring is unchanged), and typed text is `ink-strong`. Compact fields pad 12px.
+- **`Input type="search"`** outside a group is a 28px pill with a magnifier,
+  `--shadow-button` and 13px/500 text.
 - **The native scrim is a separate layer at 40% opacity.** Dialog,
   AlertDialog, Drawer and Backdrop used to append a hex alpha to
   `overlayScrim`, which only worked for a 6-digit hex. An `overlayScrim` given

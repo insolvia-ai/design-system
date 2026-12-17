@@ -69,7 +69,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       <div
         data-state={state.value === null ? 'empty' : 'filled'}
         className={cn(
-          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-line bg-card',
+          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
           'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
           isInvalid && 'border-danger',
           disabled && 'bg-surface-alt opacity-50',
@@ -133,7 +133,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             }
           }}
           className={cn(
-            'min-w-0 flex-1 border-0 bg-transparent px-sm font-body text-sm text-ink outline-none compact:text-[13px]',
+            'min-w-0 flex-1 border-0 bg-transparent px-sm font-body text-sm text-ink-strong outline-none compact:px-3 compact:text-[13px]',
             'placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted',
             'touch-manipulation',
           )}

@@ -187,7 +187,7 @@ describe('Select (native leaf)', () => {
   it('resolves dark colors when the OS scheme is dark', () => {
     setPrefersColorScheme('dark');
     render(<Select options={DISTRICTS} value="ny" aria-label="District" />);
-    expect(rgb(screen.getByText('New York').style.color)).toEqual(rgb(colors.dark.ink));
+    expect(rgb(screen.getByText('New York').style.color)).toEqual(rgb(colors.dark.inkStrong));
   });
 
   it('resolves light colors when the OS scheme is light', () => {

@@ -5,9 +5,9 @@
 // different species. Colors resolve at render time; StyleSheet.create keeps
 // only the scheme-independent box.
 import * as React from 'react';
-import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
@@ -66,6 +66,8 @@ export const Input = ({
   const [text, setText] = useInputState({ value, defaultValue, onValueChange });
 
   const isInvalid = invalid || (field?.invalid ?? false);
+  // A standalone search field is a 28px pill with a magnifier — see the web leaf.
+  const search = type === 'search' && !group;
 
   // `aria-describedby` and `aria-invalid` are web-only and outside RN's own
   // types; react-native-web forwards them to the DOM regardless. OMITTED
@@ -77,7 +79,7 @@ export const Input = ({
     ...(isInvalid ? { 'aria-invalid': true } : {}),
   } as TextInputProps;
 
-  return (
+  const control = (
     <TextInput
       nativeID={field?.controlId}
       aria-labelledby={field?.labelId}
@@ -105,8 +107,9 @@ export const Input = ({
       }}
       style={[
         styles.base,
-        { height: controlHeightPx(compact), color: disabled ? c.muted : c.ink },
+        { height: controlHeightPx(compact), color: disabled ? c.muted : c.inkStrong },
         compact && styles.compactText,
+        compact && styles.compactPad,
         group
           ? // Inside a group the Root draws the box; the control keeps only
             // its text and its share of the row. `flex: 1` is what lets the
@@ -115,10 +118,11 @@ export const Input = ({
           : [
               { borderRadius: r.md, borderWidth: bw.hairline },
               {
-                borderColor: isInvalid ? c.danger : c.line,
-                backgroundColor: disabled ? c.surfaceAlt : c.card,
+                borderColor: isInvalid ? c.danger : c.fieldLine,
+                backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ],
+        search && [styles.search, { borderRadius: radii.pill }, compact ? { height: 28 } : null],
         { fontFamily: body },
         focus.ringStyle,
         style,
@@ -126,9 +130,49 @@ export const Input = ({
       {...props}
     />
   );
+  if (!search) return control;
+  return (
+    <View style={styles.searchWrap}>
+      {control}
+      {/* A magnifier drawn from two Views — a glyph in a fixed box, decorative. */}
+      <View
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        // react-native-web maps only this one to the DOM.
+        aria-hidden
+        pointerEvents="none"
+        style={styles.searchGlyph}
+      >
+        <View style={[styles.searchLens, { borderColor: c.muted }]} />
+        <View style={[styles.searchHandle, { backgroundColor: c.muted }]} />
+      </View>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
+  compactPad: { paddingHorizontal: 12 },
+  search: { paddingLeft: 32, paddingRight: 24, fontWeight: '500' },
+  searchWrap: { width: '100%', justifyContent: 'center' },
+  searchGlyph: { position: 'absolute', left: 12, width: 14, height: 14 },
+  searchLens: {
+    position: 'absolute',
+    left: 1,
+    top: 1,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1.5,
+  },
+  searchHandle: {
+    position: 'absolute',
+    left: 9,
+    top: 10,
+    width: 5,
+    height: 1.5,
+    borderRadius: 1,
+    transform: [{ rotate: '45deg' }],
+  },
   base: {
     width: '100%',
     paddingHorizontal: spacing.sm,

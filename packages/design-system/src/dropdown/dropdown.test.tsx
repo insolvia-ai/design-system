@@ -206,7 +206,8 @@ describe('Dropdown sub-menus', () => {
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     await user.hover(screen.getByRole('menuitem', { name: 'Move to' }));
 
-    expect(screen.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+    // After a short delay, so a pointer passing over the row does not flash it.
+    expect(await screen.findByRole('menu', { name: 'Move to' })).toBeInTheDocument();
     // The pointer opened it; the keyboard is still where it was.
     expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus();
   });
@@ -224,5 +225,21 @@ describe('Dropdown sub-menus', () => {
     expect(onSelect).toHaveBeenLastCalledWith('Orbit');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
+  });
+
+  it('keeps a leading icon out of the accessible name', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown.Root>
+        <Dropdown.Trigger>Actions</Dropdown.Trigger>
+        <Dropdown.Content>
+          <Dropdown.Item icon="✎">Rename</Dropdown.Item>
+        </Dropdown.Content>
+      </Dropdown.Root>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
   });
 });

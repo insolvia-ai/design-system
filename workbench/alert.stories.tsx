@@ -116,12 +116,9 @@ export const Basic: Story = {
 };
 
 /**
- * The four intents stacked. Watch the left stripe, not the text: every intent
- * renders its title in `ink` and its body in `muted`, in both schemes.
- *
- * These are not dismissible, so neither leaf renders a control — with no
- * `onDismiss` there is nothing a dismiss button could do, and a dead button is
- * worse than no button.
+ * The four intents stacked, each with a title and without one, and all
+ * dismissible. Watch the icon and hairline, not the text: every intent renders
+ * its words in `ink`, in both schemes.
  */
 export const Intents: Story = {
   render: (args) => (
@@ -129,20 +126,30 @@ export const Intents: Story = {
       web={
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {INTENTS.map((intent) => (
-            <AlertWeb.Root key={intent} intent={intent}>
-              <AlertWeb.Title>{intent}</AlertWeb.Title>
-              <AlertWeb.Description>{args.description}</AlertWeb.Description>
-            </AlertWeb.Root>
+            <React.Fragment key={intent}>
+              <AlertWeb.Root intent={intent} onDismiss={args.onDismiss}>
+                <AlertWeb.Title>{intent}</AlertWeb.Title>
+                <AlertWeb.Description>{args.description}</AlertWeb.Description>
+              </AlertWeb.Root>
+              <AlertWeb.Root intent={intent} onDismiss={args.onDismiss}>
+                <AlertWeb.Description>{args.description}</AlertWeb.Description>
+              </AlertWeb.Root>
+            </React.Fragment>
           ))}
         </div>
       }
       native={
         <View style={{ gap: 12 }}>
           {INTENTS.map((intent) => (
-            <AlertNative.Root key={intent} intent={intent}>
-              <AlertNative.Title>{intent}</AlertNative.Title>
-              <AlertNative.Description>{args.description}</AlertNative.Description>
-            </AlertNative.Root>
+            <React.Fragment key={intent}>
+              <AlertNative.Root intent={intent} onDismiss={args.onDismiss}>
+                <AlertNative.Title>{intent}</AlertNative.Title>
+                <AlertNative.Description>{args.description}</AlertNative.Description>
+              </AlertNative.Root>
+              <AlertNative.Root intent={intent} onDismiss={args.onDismiss}>
+                <AlertNative.Description>{args.description}</AlertNative.Description>
+              </AlertNative.Root>
+            </React.Fragment>
           ))}
         </View>
       }

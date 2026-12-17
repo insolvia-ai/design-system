@@ -38,8 +38,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const [text, setText] = useInputState({ value, defaultValue, onValueChange });
 
     const isInvalid = invalid || (field?.invalid ?? false);
+    // A standalone search field is a 28px pill with a magnifier at its left.
+    const search = type === 'search' && !group;
 
-    return (
+    const input = (
       <input
         ref={ref}
         type={type}
@@ -65,7 +67,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             : props.onWheel
         }
         className={cn(
-          'font-body text-ink placeholder:text-muted',
+          'font-body text-ink-strong placeholder:text-muted',
           controlBox,
           group
             ? // Inside a group the Root owns the border, the radius and the
@@ -73,16 +75,41 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               // height too, so the row's own height governs.
               'h-auto min-w-0 flex-1 border-0 bg-transparent outline-none'
             : cn(
-                'rounded-md border-hairline border-line bg-card hover:bg-surface-alt',
+                'rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
                 focusRing,
                 'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
                 isInvalid && 'border-danger',
               ),
+          search &&
+            'rounded-pill pl-8 pr-6 font-medium shadow-button compact:h-7 compact:pl-8 compact:pr-6',
           className,
         )}
         {...props}
       />
     );
+    if (!search) return input;
+    return (
+      <span className="relative flex w-full items-center">
+        <SearchGlyph />
+        {input}
+      </span>
+    );
   },
 );
+
+/** A 14px magnifier in `muted`, decorative: the field's own label names it. */
+function SearchGlyph() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="pointer-events-none absolute left-3 size-3.5 fill-none stroke-muted"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+    >
+      <circle cx="7" cy="7" r="4.75" />
+      <path d="M10.5 10.5 14 14" />
+    </svg>
+  );
+}
 Input.displayName = 'Input';
