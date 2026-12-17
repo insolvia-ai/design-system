@@ -44,7 +44,8 @@ These are the names an override may use:
 | `surfaceAlt` | Secondary surface; hover and selected fills |
 | `control` | The filled resting surface of a small control (a chip, an active tab, a pressed toggle) |
 | `popover` / `popoverLine` / `popoverHover` | Floating surfaces (menus, listboxes, popovers), their border, a highlighted row |
-| `field` / `fieldLine` / `fieldLineHover` | A text field's fill, its border (measured to 3:1), its hovered border |
+| `field` / `fieldLine` / `fieldLineHover` | A text field's fill, its border, its hovered border. **`fieldLine` is below 3:1 on purpose** (about 2.4:1 against `bg`, matched to a reference): don't use it for an edge that is the only sign of a control |
+| `controlLine` | The edge of an unchecked Checkbox or Radio and an off Switch's track, held at 3:1 on `bg`, `card` and `raised` (tokens 0.8.0) |
 | `secondary` / `secondaryHover` | A secondary Button's fill |
 | `ink` | Body text |
 | `inkStrong` | What a user typed into a field |

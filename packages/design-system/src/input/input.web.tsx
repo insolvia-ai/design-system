@@ -75,7 +75,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               // height too, so the row's own height governs.
               'h-auto min-w-0 flex-1 border-0 bg-transparent outline-none'
             : cn(
-                'rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+                'rounded-md border-hairline border-field-line bg-field transition-colors duration-150 hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
                 focusRing,
                 'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
                 isInvalid && 'border-danger',

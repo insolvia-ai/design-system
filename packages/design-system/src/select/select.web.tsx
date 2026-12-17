@@ -176,7 +176,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               ? // Quiet chip: a transparent hairline keeps the box the size of a bordered one.
                 'inline-flex h-11 items-center gap-1 rounded-pill border-hairline border-transparent bg-secondary pl-[10px] pr-2 font-body text-xs font-medium text-ink compact:h-7 hover:bg-secondary-hover active:bg-surface-alt'
               : [
-                  'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-field-line bg-field px-sm',
+                  'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-field-line bg-field transition-colors duration-150 px-sm',
                   'font-body text-sm text-ink-strong compact:h-8 compact:px-3 compact:text-[13px]',
                   'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
                 ],
