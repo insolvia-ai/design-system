@@ -77,6 +77,12 @@ export interface DropdownItemOwnProps extends DropdownIconOwnProps {
    * name stays its label, and binding the key is the caller's job.
    */
   shortcut?: string | undefined;
+  /**
+   * Makes the item a CHOICE: when defined the row is a `menuitemradio` with
+   * `aria-checked`, and a 14px check closes the row's trailing edge (after any
+   * `shortcut`) when true. Undefined leaves a plain command item.
+   */
+  checked?: boolean | undefined;
 }
 
 // ---------------------------------------------------------------------------

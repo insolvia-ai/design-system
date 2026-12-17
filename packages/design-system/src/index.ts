@@ -7,6 +7,17 @@
 // exports.
 export { Accordion } from './accordion';
 export { Backdrop } from './backdrop';
+export { Comment } from './comment';
+export type {
+  CommentActivityOwnProps,
+  CommentActivityProps,
+  CommentComposerOwnProps,
+  CommentComposerProps,
+  CommentItemOwnProps,
+  CommentItemProps,
+  CommentReplyProps,
+  CommentThreadProps,
+} from './comment';
 export type { BackdropOwnProps } from './backdrop';
 export { ButtonGroup } from './button-group';
 export type {
@@ -115,8 +126,29 @@ export type { RatingProps, RatingSize } from './rating';
 export { RadioGroup } from './radio-group';
 export { Ribbon } from './ribbon';
 export type { RibbonPosition, RibbonTone } from './ribbon';
+export { SearchPicker } from './search-picker';
+export type {
+  SearchPickerContentProps,
+  SearchPickerCreateProps,
+  SearchPickerCreateShowWhen,
+  SearchPickerGroupProps,
+  SearchPickerItemProps,
+  SearchPickerRootProps,
+  SearchPickerSelectionMode,
+  SearchPickerTriggerProps,
+} from './search-picker';
 export { Select } from './select';
-export type { SelectOption, SelectValue } from './select';
+export type { SelectOption, SelectValue, SelectVariant } from './select';
+export { SplitButton } from './split-button';
+export type {
+  SplitButtonActionOwnProps,
+  SplitButtonActionProps,
+  SplitButtonIntent,
+  SplitButtonMenuOwnProps,
+  SplitButtonMenuProps,
+  SplitButtonRootOwnProps,
+  SplitButtonRootProps,
+} from './split-button';
 export { Separator } from './separator';
 export { Sidebar, useSidebar } from './sidebar';
 export { Skeleton } from './skeleton';

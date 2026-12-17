@@ -38,6 +38,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       placeholder = 'Select…',
       disabled: disabledProp = false,
       name: nameProp,
+      variant = 'field',
       onKeyDown,
       onBlur,
       ...props
@@ -130,10 +131,11 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     const disabled = disabledProp;
     const listboxId = getListboxId(rootId);
     const invalid = field?.invalid ?? false;
+    const chip = variant === 'chip';
     const name = nameProp ?? field?.name;
 
     return (
-      <div ref={rootRef} className="relative">
+      <div ref={rootRef} className={cn('relative', chip && 'inline-block')}>
         <button
           ref={ref}
           type="button"
@@ -170,9 +172,14 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // platform, and the two leaves disagreed for no stated reason.
             // Field.Control stays 40 on BOTH leaves — it already agrees, and
             // the distinction above is the reason.
-            'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-field-line bg-field px-sm',
-            'font-body text-sm text-ink-strong compact:h-8 compact:px-3 compact:text-[13px]',
-            'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+            chip
+              ? // Quiet chip: a transparent hairline keeps the box the size of a bordered one.
+                'inline-flex h-11 items-center gap-1 rounded-pill border-hairline border-transparent bg-secondary pl-[10px] pr-2 font-body text-xs font-medium text-ink compact:h-7 hover:bg-secondary-hover active:bg-surface-alt'
+              : [
+                  'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-field-line bg-field px-sm',
+                  'font-body text-sm text-ink-strong compact:h-8 compact:px-3 compact:text-[13px]',
+                  'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+                ],
             focusRing,
             'touch-manipulation',
             // Ringed while the list is OPEN, not only while focus-visible.
@@ -213,7 +220,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           <span className={cn('min-w-0 truncate', selected ? 'text-ink' : 'text-muted')}>
             {selected?.label ?? placeholder}
           </span>
-          <span aria-hidden="true" className="text-muted">
+          <span aria-hidden="true" className={cn('text-muted', chip && 'text-[10px]')}>
             ▾
           </span>
         </button>
@@ -236,6 +243,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             className={cn(
               'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border-hairline border-popover-line bg-popover py-xs',
               'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:px-0 compact:py-[7px]',
+              // A chip hugs its label, so its list would be too narrow to read.
+              chip && 'w-max min-w-full max-w-80',
             )}
           >
             {options.map((option) => {

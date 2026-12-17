@@ -242,4 +242,12 @@ describe('Select', () => {
     expect(label).toHaveClass('truncate');
     expect(label).toHaveClass('min-w-0');
   });
+
+  it('chip variant is a borderless content-width pill and still a named combobox', () => {
+    render(<Select variant="chip" options={DISTRICTS} aria-label="District" />);
+    const chip = screen.getByRole('combobox', { name: 'District' });
+    expect(chip).toHaveClass('rounded-pill', 'bg-secondary', 'compact:h-7', 'border-transparent');
+    expect(chip).not.toHaveClass('w-full');
+    expect(chip).not.toHaveClass('border-field-line');
+  });
 });

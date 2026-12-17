@@ -21,7 +21,7 @@ import { Pressable, StyleSheet, View, type PressableProps, type ViewProps } from
 import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeHover } from '../lib/native-hover';
-import { useNativeColors, useNativeDensity, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeColors, useNativeDensity } from '../lib/native-theme';
 import {
   RadioGroupItemContext,
   RadioGroupRootContext,
@@ -74,7 +74,6 @@ const RadioGroupItem = ({
   const root = useRadioGroupRootContext('Item');
   const itemState = useRadioGroupItemState(value, root.value, root.disabled, itemDisabled ?? false);
   const c = useNativeColors();
-  const bw = useNativeBorderWidths();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
 
@@ -94,8 +93,9 @@ const RadioGroupItem = ({
           styles.item,
           compact && styles.itemCompact,
           {
-            borderWidth: bw.hairline,
-            borderColor: itemState.checked ? c.primary : c.line,
+            // 1 in fieldLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
+            borderWidth: 1,
+            borderColor: itemState.checked ? c.primary : c.fieldLine,
             backgroundColor:
               !itemState.disabled && state.pressed
                 ? c.line

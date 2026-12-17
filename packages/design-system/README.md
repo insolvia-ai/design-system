@@ -17,21 +17,21 @@ pins it), so the catalogue and the place you look at it agree.
 **Data display** — what shows something.
 
 `Accordion` · `Alert` · `Avatar` · `Badge` · `Breadcrumbs` · `Card` ·
-`Collapsible` · `DataGrid` · `EmptyState` · `ImageList` · `List` · `Masonry` ·
+`Collapsible` · `Comment` · `DataGrid` · `EmptyState` · `ImageList` · `List` · `Masonry` ·
 `Meter` · `Progress` · `Ribbon` · `Skeleton` · `Spinner` · `Table` · `Tabs` ·
 `Text` · `Timeline` · `TreeView`
 
 **Overlays** — what floats above the page.
 
 `AlertDialog` · `Backdrop` · `Dialog` · `Drawer` · `Dropdown` · `Popover` ·
-`Sidebar` · `Toast` · `Tooltip`
+`SearchPicker` · `Sidebar` · `Toast` · `Tooltip`
 
 **Forms** — what takes input.
 
 `Button` · `ButtonGroup` · `Checkbox` · `CheckboxGroup` · `Chip` · `Combobox` ·
 `Field` · `IconButton` · `Input` · `InputGroup` · `NumberInput` ·
 `PasswordInput` · `PinInput` · `RadioGroup` · `Rating` · `Select` · `Slider` ·
-`Switch` · `Textarea` · `Toggle` · `ToggleGroup` · `TransferList`
+`SplitButton` · `Switch` · `Textarea` · `Toggle` · `ToggleGroup` · `TransferList`
 
 **Dates.** `DateInput` is the FIELD most callers want: a masked text input with
 a button that opens a picker. WHICH picker is its `picker` prop — `wheels` (the

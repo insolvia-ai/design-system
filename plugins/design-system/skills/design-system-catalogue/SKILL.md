@@ -150,6 +150,19 @@ hand because it did not know they exist, or to pass the wrong way:
   touch-first screen opts into the 44px sizes with `data-density="comfortable"`
   (web) or `ThemeProvider` `density: 'comfortable'` (native), not by passing a
   larger `size`.
+- **A menu you can type into is `SearchPicker`**, not a `Dropdown` with an
+  `Input` in it. It filters, groups, takes a `swatch` or `icon` per row,
+  selects one or many, and `SearchPicker.Create` turns an unmatched query
+  into a "Create new…" row. Since 0.26.0.
+- **A main action with a menu of alternatives is `SplitButton`.** Fill its
+  `SplitButton.Menu` with ordinary `Dropdown` rows; mark the current choice
+  with `Dropdown.Item checked` rather than drawing a ✓ into the label, so a
+  screen reader hears it. Since 0.26.0.
+- **A view filter in a header is `Select variant="chip"`**, not a full-width
+  field. Since 0.26.0.
+- **Comments and activity are `Comment`**: `Comment.Thread` of
+  `Comment.Item`s ending in a `Comment.Reply`, `Comment.Composer` for a new
+  thread, and `Comment.Activity` for one-line events. Since 0.26.0.
 - **`ThemeProvider` `scheme`** forces light or dark for the native leaves below
   it, for an in-app scheme switch. Web follows `data-theme` instead.
 

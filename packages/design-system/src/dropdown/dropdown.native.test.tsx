@@ -80,6 +80,24 @@ describe('Dropdown (native leaf)', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
+  it('in a browser, focuses the first row, walks rows by arrow key and returns focus on close', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+
+    await user.click(trigger);
+    const rows = screen
+      .getAllByRole('menuitem')
+      .filter((row) => row.getAttribute('aria-disabled') !== 'true');
+    expect(rows[0]).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(rows[rows.length - 1]).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(rows[0]).toHaveFocus();
+
+    await user.click(trigger);
+    expect(trigger).toHaveFocus();
+  });
   it('keeps a disabled item inert', async () => {
     const user = userEvent.setup();
     render(<Example />);
@@ -172,5 +190,30 @@ describe('Dropdown (native leaf)', () => {
     await user.click(screen.getByRole('button', { name: 'Actions' }));
 
     expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+  });
+
+  it('exposes a choice as a menuitemradio carrying aria-checked', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown.Root>
+        <Dropdown.Trigger>Actions</Dropdown.Trigger>
+        <Dropdown.Content>
+          <Dropdown.Item checked>Cloud</Dropdown.Item>
+          <Dropdown.Item checked={false}>Local</Dropdown.Item>
+          <Dropdown.Item>Plain</Dropdown.Item>
+        </Dropdown.Content>
+      </Dropdown.Root>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    expect(screen.getByRole('menuitemradio', { name: 'Cloud' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByRole('menuitemradio', { name: 'Local' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    expect(screen.getByRole('menuitem', { name: 'Plain' })).not.toHaveAttribute('aria-checked');
   });
 });

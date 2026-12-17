@@ -25,6 +25,7 @@
 // a second `menu` labelled by it.
 import * as React from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -32,6 +33,7 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
   type ViewProps,
+  type ViewStyle,
 } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
@@ -82,6 +84,70 @@ function usePanelRect(onLayout: ViewProps['onLayout']) {
     ref.current?.measureInWindow((x, _y, width) => setRect({ x, width }));
   };
   return { ref, rect, onLayout: handleLayout };
+}
+
+// The few DOM members this needs, typed here because the native program has
+// no DOM lib; reached only when react-native-web renders the leaf.
+interface WebNode {
+  querySelectorAll(selector: string): ArrayLike<WebNode>;
+  closest(selector: string): unknown;
+  getAttribute(name: string): string | null;
+  focus(): void;
+  addEventListener(type: 'keydown', listener: (event: WebKey) => void): void;
+  removeEventListener(type: 'keydown', listener: (event: WebKey) => void): void;
+}
+interface WebKey {
+  key: string;
+  preventDefault(): void;
+}
+const webDocument = () =>
+  (
+    globalThis as {
+      document?: { activeElement: unknown; getElementById(id: string): WebNode | null };
+    }
+  ).document;
+
+/**
+ * In a browser (react-native-web) the panel is a real DOM node, so it gets the
+ * web leaf's keyboard model: focus the first row on open, Up/Down/Home/End
+ * move between rows, and focus goes back to the trigger on close. A device
+ * has no focus to move for a touch menu, so this does nothing there.
+ */
+function useWebMenuKeyboard(ref: React.RefObject<View | null>, open: boolean, triggerId: string) {
+  React.useEffect(() => {
+    const doc = webDocument();
+    if (Platform.OS !== 'web' || !open || !doc) return undefined;
+    const node = ref.current as unknown as WebNode | null;
+    if (!node) return undefined;
+    // This panel's own rows; a flyout's rows sit inside its own [role="menu"].
+    const rows = () =>
+      Array.from(node.querySelectorAll('[role^="menuitem"]')).filter(
+        (row) =>
+          row.closest('[role="menu"]') === node && row.getAttribute('aria-disabled') !== 'true',
+      );
+    rows()[0]?.focus();
+    const onKeyDown = (event: WebKey) => {
+      const all = rows();
+      const at = all.indexOf(doc.activeElement as WebNode);
+      if (all.length === 0 || at < 0) return;
+      const to = (
+        {
+          ArrowDown: (at + 1) % all.length,
+          ArrowUp: (at - 1 + all.length) % all.length,
+          Home: 0,
+          End: all.length - 1,
+        } as Record<string, number>
+      )[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      all[to]?.focus();
+    };
+    node.addEventListener('keydown', onKeyDown);
+    return () => {
+      node.removeEventListener('keydown', onKeyDown);
+      doc.getElementById(triggerId)?.focus();
+    };
+  }, [ref, open, triggerId]);
 }
 
 function useFlyoutSide(): FlyoutSide {
@@ -145,6 +211,7 @@ const DropdownContent = ({ style, children, onLayout, ...props }: DropdownConten
   const { open, menuId, triggerId } = useDropdownContext('Content');
   const surface = usePanelSurface();
   const panel = usePanelRect(onLayout);
+  useWebMenuKeyboard(panel.ref, open, triggerId);
   if (!open) return null;
 
   // RN's `Role` union carries 'menu' and 'menuitem'; `aria-labelledby` on a
@@ -157,7 +224,7 @@ const DropdownContent = ({ style, children, onLayout, ...props }: DropdownConten
       nativeID={menuId}
       role="menu"
       {...webAria}
-      style={[styles.content, surface, style]}
+      style={[styles.content, contentWidth, surface, style]}
       {...props}
       ref={panel.ref}
       onLayout={panel.onLayout}
@@ -215,14 +282,23 @@ function useItemSurface(disabled: boolean, held = false) {
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const [hovered, setHovered] = React.useState(false);
+  // Keyboard focus highlights a row as hover does, as `focus:bg-popover-hover`
+  // does on web; react-native-web moves focus between rows (see Content).
+  const [focused, setFocused] = React.useState(false);
+  const lit = hovered || focused || held;
   return {
     compact,
-    highlighted: (hovered || held) && !disabled,
-    hoverProps: { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) },
+    highlighted: lit && !disabled,
+    hoverProps: {
+      onHoverIn: () => setHovered(true),
+      onHoverOut: () => setHovered(false),
+      onFocus: () => setFocused(true),
+      onBlur: () => setFocused(false),
+    },
     style: ({ pressed }: { pressed: boolean }) => [
       styles.item,
       compact && [styles.itemCompact, { borderRadius: r.md }],
-      (pressed || hovered || held) && !disabled ? { backgroundColor: c.popoverHover } : null,
+      (pressed || lit) && !disabled ? { backgroundColor: c.popoverHover } : null,
     ],
   };
 }
@@ -232,6 +308,7 @@ const DropdownItem = ({
   onSelect,
   shortcut,
   icon,
+  checked,
   children,
 }: DropdownItemProps) => {
   const { setOpen } = useDropdownContext('Item');
@@ -240,7 +317,15 @@ const DropdownItem = ({
   const surface = useItemSurface(disabled);
   return (
     <Pressable
-      role="menuitem"
+      // A choice: a device reads accessibilityRole + the nested state;
+      // react-native-web reads `role` and the flat `aria-checked`, and axe
+      // allows `aria-checked` only on `menuitemradio`, which RN's `Role` union
+      // lacks — hence the cast.
+      role={checked === undefined ? 'menuitem' : ('menuitemradio' as 'menuitem')}
+      {...(checked === undefined
+        ? null
+        : { accessibilityRole: 'menuitem' as const, accessibilityState: { checked, disabled } })}
+      aria-checked={checked}
       // Matches the web leaf: `aria-disabled` rather than removal, so the item
       // stays discoverable, with the press guard making it inert.
       aria-disabled={disabled}
@@ -268,6 +353,17 @@ const DropdownItem = ({
         <Text aria-hidden style={[styles.shortcut, { fontFamily: body }, { color: c.muted }]}>
           {shortcut}
         </Text>
+      )}
+      {checked !== undefined && (
+        // Reserved whether or not checked, as on web. A glyph in a fixed box.
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          style={[styles.check, shortcut === undefined ? styles.checkAuto : styles.checkAfter]}
+        >
+          {checked && <Text style={[styles.checkGlyph, { color: c.ink }]}>✓</Text>}
+        </View>
       )}
     </Pressable>
   );
@@ -456,6 +552,11 @@ export const Dropdown = {
 // Compact panel padding above the first row and below the last.
 const PANEL_PAD_COMPACT = 7;
 
+// In react-native-web an absolute box's width is capped by its containing
+// block (the Root, often just a small trigger), so long rows wrapped there.
+// Yoga sizes it to its content on a device; the web leaf says `w-max`.
+const contentWidth = (Platform.OS === 'web' ? { width: 'max-content' } : null) as ViewStyle | null;
+
 const styles = StyleSheet.create({
   root: { position: 'relative', alignSelf: 'flex-start' },
   rootOpen: { zIndex: 20 },
@@ -501,6 +602,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: '500',
   },
+  check: { width: 14, height: 14, alignItems: 'center', justifyContent: 'center' },
+  checkAuto: { marginLeft: 'auto', marginRight: 0 },
+  checkAfter: { marginLeft: spacing.sm },
+  checkGlyph: { fontSize: 12, lineHeight: 14, fontWeight: '600' },
   label: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   labelCompact: { paddingHorizontal: 14 },
   labelText: { ...textScale.xs, fontWeight: '600' },

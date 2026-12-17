@@ -132,7 +132,8 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
         onKeyDown={handleKeyDown}
         className={cn(
           // Compact draws a 16px circle; the ::after grows the hit area back to the 24px target floor.
-          'relative flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-pill border-hairline border-line bg-card',
+          // 1px in fieldLine: the unchecked outline is the only boundary, so it must meet 3:1 (WCAG 1.4.11).
+          'relative flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-pill border border-field-line bg-card',
           'compact:size-4 compact:after:absolute compact:after:-inset-1 compact:after:content-[""]',
           'enabled:hover:bg-surface-alt enabled:active:bg-line',
           focusRing,
