@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Dropdown } from './dropdown';
 
@@ -269,5 +269,134 @@ describe('Dropdown sub-menus', () => {
     // The roving walk reaches choices too.
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitemradio', { name: 'Local' })).toHaveFocus();
+  });
+});
+
+describe('Dropdown sub-menus, tapped', () => {
+  it('opens on a tap, which arrives as a hover first', async () => {
+    const user = userEvent.setup();
+    render(<Nested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const subTrigger = screen.getByRole('menuitem', { name: 'Move to' });
+    // iOS Safari's order for a tap: the pointer arrives (pointerType
+    // "touch"), then the click, then it lifts away. The arrival used to open
+    // the sub and the click toggle it straight shut.
+    fireEvent.pointerOver(subTrigger, { pointerType: 'touch' });
+    fireEvent.click(subTrigger);
+    fireEvent.pointerOut(subTrigger, { pointerType: 'touch' });
+
+    expect(screen.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+  });
+});
+
+function DeepNested({ onSelect = () => {} }: { onSelect?: (item: string) => void }) {
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger>Actions</Dropdown.Trigger>
+      <Dropdown.Content>
+        <Dropdown.Label>Ship</Dropdown.Label>
+        <Dropdown.Item onSelect={() => onSelect('Rename')}>Rename</Dropdown.Item>
+        <Dropdown.Sub>
+          <Dropdown.SubTrigger>Move to</Dropdown.SubTrigger>
+          <Dropdown.SubContent>
+            <Dropdown.Item onSelect={() => onSelect('Drydock')}>Drydock</Dropdown.Item>
+            <Dropdown.Sub>
+              <Dropdown.SubTrigger>Orbit</Dropdown.SubTrigger>
+              <Dropdown.SubContent>
+                <Dropdown.Item onSelect={() => onSelect('Low')}>Low</Dropdown.Item>
+              </Dropdown.SubContent>
+            </Dropdown.Sub>
+          </Dropdown.SubContent>
+        </Dropdown.Sub>
+        <Dropdown.Divider />
+        <Dropdown.Item onSelect={() => onSelect('Duplicate')}>Duplicate</Dropdown.Item>
+      </Dropdown.Content>
+    </Dropdown.Root>
+  );
+}
+
+/** The rows on show, by accessible name — hidden rows are left out. */
+function expectRows(names: string[]) {
+  const rows = screen.getAllByRole('menuitem');
+  expect(rows).toHaveLength(names.length);
+  rows.forEach((row, i) => expect(row).toHaveAccessibleName(names[i]));
+}
+
+describe('Dropdown sub-menus on a device that cannot hover — drill-down', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media === '(hover: none)',
+      media,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('replaces the rows with the sub-menu’s under a focused Back row', async () => {
+    const user = userEvent.setup();
+    render(<DeepNested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to' }));
+
+    expectRows(['Back Move to', 'Drydock', 'Orbit']);
+    expect(screen.queryByText('Ship')).not.toBeVisible();
+    expect(screen.getByRole('menu', { name: 'Move to' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Back Move to' })).toHaveFocus();
+  });
+
+  it('goes back one level from Back, Escape and ArrowLeft', async () => {
+    const user = userEvent.setup();
+    render(<DeepNested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Orbit' }));
+    expectRows(['Back Orbit', 'Low']);
+
+    await user.click(screen.getByRole('menuitem', { name: 'Back Orbit' }));
+    expectRows(['Back Move to', 'Drydock', 'Orbit']);
+    expect(screen.getByRole('menuitem', { name: 'Orbit' })).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expectRows(['Rename', 'Move to', 'Duplicate']);
+    expect(screen.getByRole('menuitem', { name: 'Move to' })).toHaveFocus();
+
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('menuitem', { name: 'Back Move to' })).toHaveFocus();
+    // The walk is the visible list only: End lands on the sub-menu's last row.
+    await user.keyboard('{End}');
+    expect(screen.getByRole('menuitem', { name: 'Orbit' })).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expectRows(['Rename', 'Move to', 'Duplicate']);
+  });
+
+  it('closes the whole menu from a row at any depth, and reopens at the top', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    render(<DeepNested onSelect={onSelect} />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move to' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Orbit' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Low' }));
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('Low');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    expectRows(['Rename', 'Move to', 'Duplicate']);
+  });
+
+  it('does not open on a hover', async () => {
+    const user = userEvent.setup();
+    render(<DeepNested />);
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.hover(screen.getByRole('menuitem', { name: 'Move to' }));
+
+    expect(screen.queryByRole('menu', { name: 'Move to' })).not.toBeInTheDocument();
   });
 });

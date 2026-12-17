@@ -25,7 +25,9 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
+import { Button, type ButtonProps } from '../button/button.web';
 import { cn } from '../lib/cn';
+import { modalEnter, scrimEnter } from '../lib/motion';
 import { disabledStyles, focusRing } from '../lib/styles';
 import {
   DialogRootContext,
@@ -155,7 +157,7 @@ const DialogBackdrop = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(false);
         }}
-        className={cn('fixed inset-0 z-40 bg-overlay-scrim/40', className)}
+        className={cn('fixed inset-0 z-40 bg-overlay-scrim/40', scrimEnter, className)}
         {...props}
       />,
       container,
@@ -247,6 +249,9 @@ const DialogPopupImpl = React.forwardRef<HTMLDivElement, DialogPopupProps>(
           // the class can say what it means; `styles/theme.test.ts` is what
           // fails if the shadowing ever comes back.
           'fixed left-1/2 top-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-md overscroll-contain rounded-xl bg-raised p-lg shadow-dialog compact:p-md outline-none',
+          // Centred, so it grows from its own middle — a modal is anchored to
+          // the viewport, not to whatever opened it.
+          modalEnter,
           className,
         )}
         {...props}
@@ -297,35 +302,26 @@ const DialogDescription = React.forwardRef<
 });
 DialogDescription.displayName = 'Dialog.Description';
 
-const DialogClose = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<'button'>>(
-  ({ className, onClick, ...props }, ref) => {
+// A ghost `Button`, `sm` unless told otherwise. It sits in a footer row
+// beside a real Button, and until 0.28.0 it was a bare label instead: 14px/500
+// text over 4px of padding, 28px tall and `self-start`, next to a 32px `sm`
+// Button. Two boxes of different heights, both pinned to the top of the row,
+// so the label sat 4px high of its neighbour's text in every dialog that put
+// Cancel beside an action — and consumers swapped in a Button by hand to hide
+// it. Same component, same height, same baseline; `intent` and `size` pass
+// through for a footer whose action is not `sm`.
+const DialogClose = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ intent = 'ghost', size = 'sm', onClick, ...props }, ref) => {
     const { setOpen } = useDialogRootContext('Close');
     return (
-      <button
+      <Button
         ref={ref}
-        type="button"
+        intent={intent}
+        size={size}
         onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(false);
         }}
-        // Typography and box, NOT just interaction styles.
-        //
-        // This used to be a bare button carrying only cursor/focus/disabled, on
-        // the theory that Close is an unstyled slot a consumer fills through
-        // `className`. The native leaf never agreed: it bakes in
-        // `alignSelf: 'flex-start'`, 14px/500 and 4px of vertical padding. So
-        // one design rendered as a 400px-wide centred 16px/400 button on web
-        // and a 45px-wide left-hugging 14px/500 one on native — measured, in
-        // the workbench. These four utilities ARE that native block, so the
-        // two leaves now start from the same place. A consumer's `className`
-        // still overrides, which is the part that was worth keeping.
-        className={cn(
-          'cursor-pointer self-start py-xs text-sm font-medium text-ink compact:text-[13px]',
-          focusRing,
-          'touch-manipulation',
-          disabledStyles,
-          className,
-        )}
         {...props}
       />
     );

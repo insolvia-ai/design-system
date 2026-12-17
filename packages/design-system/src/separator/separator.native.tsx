@@ -6,7 +6,6 @@
 // gives the thinnest crisp line the device can render — a bare `1` can look
 // thick on high-density screens. Color still resolves from useNativeColors()
 // at render time, never baked into StyleSheet.create.
-import * as React from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { useNativeColors } from '../lib/native-theme';

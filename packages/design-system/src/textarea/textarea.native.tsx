@@ -14,12 +14,12 @@ import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
 import { useNativeFocusRing } from '../lib/native-focus';
 import {
+  useNativeBorderWidths,
   useNativeColors,
   useNativeDensity,
   useNativeRadii,
-  useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { minHeightForRows, useTextareaState, type TextareaOwnProps } from './textarea.props';
 
 export interface TextareaProps
@@ -58,6 +58,7 @@ export const Textarea = ({
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
+  const inputFontSize = nativeInputFontSize();
   const [text, setText] = useTextareaState({ value, defaultValue, onValueChange });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -102,7 +103,15 @@ export const Textarea = ({
                 backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ],
-        { fontFamily: body },
+        // 16px on a touch browser wins over compact's 13px (iOS zoom);
+        // otherwise compact keeps its `ui` size.
+        {
+          fontFamily: body,
+          fontSize:
+            compact && inputFontSize === textScale.sm.fontSize
+              ? textScale.ui.fontSize
+              : inputFontSize,
+        },
         focus.ringStyle,
         style,
       ]}
@@ -116,7 +125,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
     // Android centres the first line of a multiline input without this.
     textAlignVertical: 'top',
   },

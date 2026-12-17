@@ -63,8 +63,8 @@ describe('the icon button maps', () => {
   // 32dp is under the WCAG 2.5.5 floor, so `sm` — and only `sm` — carries the
   // coarse-pointer overlay that grows the TARGET without growing the box.
   it('gives sm a 44px hit area on a coarse pointer, and md none', () => {
-    expect(iconButtonClass({ size: 'sm' })).toContain('pointer-coarse:after:size-11');
-    expect(iconButtonClass({ size: 'md' })).not.toContain('pointer-coarse:after:size-11');
+    expect(iconButtonClass({ size: 'sm' })).toContain('pointer-coarse:after:min-h-11');
+    expect(iconButtonClass({ size: 'md' })).not.toContain('pointer-coarse:after:min-h-11');
   });
 
   it('renders a square box for every size', () => {

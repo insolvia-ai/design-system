@@ -16,6 +16,21 @@ the PR is why, what was rejected, and how it was verified.
 > `0.1.x` is absent because it was never published — the package was
 > `private: true` while every consumer resolved it from the same workspace.
 
+## 0.8.0 — minor
+
+**Widen your range to take this:** `^0.7.x` will not resolve it.
+
+- **New `lineStrong` colour role** for the boundary of a checkbox, radio,
+  switch track or rating star: 3.3:1 or better against every surface in both
+  schemes. `fieldLine` stays a text field's edge.
+- **New `typeScale` export** (xs–3xl, size and line height), the steps
+  `theme.css` hands Tailwind's `text-*` utilities.
+- **`theme.css` sets `color-scheme`** — `light` on the root, `dark` under the
+  dark scheme — so native form controls and scrollbars follow it.
+- Typechecks under `noUnusedLocals`.
+
+[#41](https://github.com/insolvia-ai/design-system/pull/41)
+
 ## 0.7.0 — minor
 
 **Widen your range to take this:** `^0.6.x` will not resolve it.

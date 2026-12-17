@@ -64,7 +64,7 @@ describe('Calendar (native leaf)', () => {
     );
   });
 
-  // The 0.23.0 defect, unfixed here until now: this leaf had no
+  // The 0.21.2 defect, unfixed here until now: this leaf had no
   // `useNativeFocusRing` at all, so every one of its controls fell through to
   // the browser's own outline under react-native-web while the web leaf drew
   // the package's ring on the same three.

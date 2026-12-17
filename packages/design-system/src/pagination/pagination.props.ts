@@ -117,12 +117,13 @@ export const sizeItemClass: Record<PaginationSize, string> = {
 };
 
 /**
- * WCAG 2.5.5's 44×44 hit area, at `sm` only — the same asymmetry
- * `icon-button.native.tsx`'s `sizeHitSlop` uses: `sm`'s 32px box sits below
- * the floor and gets padded; `md`'s 40px is already close enough that a
- * second pad would just be noise between adjacent items.
+ * WCAG 2.5.5's 44×44 hit area: `sm`'s 32px box gets 6 a side, `md`'s 40px
+ * gets 2. `md` used to get none on the grounds that 40 was "close enough" —
+ * it is not the floor, and 2px of overlap between neighbours (the later one
+ * wins it) is cheaper than a target a finger misses. The web leaf's
+ * `coarseTouchTarget` reaches the same 44 for both.
  */
-export const sizeHitSlop: Record<PaginationSize, number> = { sm: 6, md: 0 };
+export const sizeHitSlop: Record<PaginationSize, number> = { sm: 6, md: 2 };
 
 export interface PaginationOwnProps {
   /** Total number of pages. At least 1. */

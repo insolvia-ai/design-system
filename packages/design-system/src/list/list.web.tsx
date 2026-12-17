@@ -11,7 +11,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   ListRootContext,
   rowHeightStyles,
@@ -91,6 +91,8 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
             className={cn(
               rowBase,
               'touch-manipulation rounded-md text-left no-underline',
+              // Rows are 32–48px tall; the overlay takes the shorter ones to 44.
+              coarseTouchTarget,
               focusRing,
               disabled
                 ? 'pointer-events-none cursor-not-allowed opacity-50'
@@ -115,6 +117,8 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
             className={cn(
               rowBase,
               'touch-manipulation rounded-md text-left hover:bg-surface-alt active:bg-line',
+              // Rows are 32–48px tall; the overlay takes the shorter ones to 44.
+              coarseTouchTarget,
               focusRing,
               disabledStyles,
               className,

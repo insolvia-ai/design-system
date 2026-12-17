@@ -113,7 +113,7 @@ export const Basic: Story = {
 };
 
 /**
- * PERMANENT REGRESSION STORY — 0.23.0. The native row draws the design
+ * PERMANENT REGRESSION STORY — 0.21.4. The native row draws the design
  * system's own focus ring; the `TextInput` inside it was also painting
  * CHROME's, `outline: auto 1px`, nested within it — a browser default in a
  * colour this package does not own.

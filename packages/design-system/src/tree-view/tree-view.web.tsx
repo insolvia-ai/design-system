@@ -21,6 +21,7 @@ import {
   type TreeViewItemOwnProps,
   type TreeViewRootOwnProps,
 } from './tree-view.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface TreeViewRootProps
   extends Omit<React.ComponentPropsWithoutRef<'ul'>, 'children'>, TreeViewRootOwnProps {
@@ -262,11 +263,11 @@ const TreeViewItem = React.forwardRef<HTMLLIElement, TreeViewItemProps>(
                 aria-hidden="true"
                 data-state={open ? 'open' : 'closed'}
                 className={cn(
-                  'flex size-4 shrink-0 items-center justify-center text-muted transition-transform duration-150 motion-reduce:transition-none',
+                  'flex size-4 shrink-0 items-center justify-center text-muted transition-transform duration-fast ease-standard motion-reduce:transition-none',
                   open && 'rotate-90',
                 )}
               >
-                {'▸'}
+                <Icon name="chevron-right" size={14} />
               </span>
             ) : (
               // An empty slot the same width as a chevron, so a leaf's label

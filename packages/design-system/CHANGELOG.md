@@ -18,6 +18,64 @@ the PR is why, what was rejected, and how it was verified.
 > the merge — which is why there is no 0.8.0–0.8.2, no 0.9.x, and no
 > 0.10.0–0.10.1.
 
+## 0.30.0 — minor
+
+**Widen your range to take this:** `^0.26.x` will not resolve it.
+
+**Take `@insolvia-ai/tokens` 0.8.0 with it** on React Native: the native leaves
+read its new `lineStrong` role and `typeScale`. **React Native consumers must
+install `react-native-svg`** (`npx expo install react-native-svg`) — control
+icons are SVG now, and like `react-native` it resolves from your app rather
+than being declared here. Web consumers need nothing new. The look is 0.26.0's
+throughout; what changes is behaviour.
+
+- **Motion runs on the tokens.** Every web transition uses `duration-fast`
+  (120ms) or `duration-base` (200ms) with `ease-standard`; a `duration-*` /
+  `ease-*` className still overrides it. Popover, Dropdown (and sub-menus),
+  Select, Combobox, Tooltip, Toast, Dialog, AlertDialog and Drawer animate in,
+  and honour reduced motion.
+- **Press feedback.** Button, IconButton, Chip and Toggle scale to 0.97 while
+  pressed. **Tooltip waits 400ms on hover** and opens its neighbours instantly
+  within a short window.
+- **`loading` on `Button` and `IconButton`**: a spinner over the kept label;
+  the control stays focusable and announces busy, and ignores presses.
+  `Spinner` takes `tone="current"` (web) and `color` (native).
+- **Control icons are SVG**, not Unicode glyphs: close, chevrons, check, sort.
+- **Every control smaller than 44px gets a 44px touch target** on a touch
+  screen, without changing its drawn size.
+- **Checkbox, radio and switch edges use the new `lineStrong` role**, ≥3:1 on
+  every surface in both schemes.
+- **Text fields are 16px on a touch screen**, so iOS Safari no longer zooms in
+  on focus (compact density included); `PinInput` too, and it no longer draws
+  a browser focus ring round the whole row.
+- **`PinInput` takes a code iOS autofills from Messages or Mail**, and a code
+  pasted on iOS or with separators fills every box.
+- **A `Select` option can carry an `icon`**, drawn before its label.
+- **`DatePicker` and `DateInput` show only the dates you can pick.**
+- **Drawers**: every `Drawer.Panel` has a × in its corner, an optional centred
+  `title`, a bottom drawer has a handle and drags down to close, and `rounded`
+  rounds the corners that face the page. Modal scrims darken in dark mode.
+- **`Dialog.Close` and `AlertDialog.Close` are a ghost `Button`**, `sm`, so they
+  align with the action beside them.
+- **`Dropdown.Sub` drills down in place on a narrow or touch screen** under a
+  Back row, and still flies out beside the menu on a wide window. A tap on a
+  web `Dropdown.SubTrigger` opens it.
+- **Fix: an open native `Dropdown` no longer paints under what follows it**
+  when rendered through react-native-web. The menu sat inline with a z-index
+  that only ordered it against the trigger's siblings — react-native-web makes
+  every `View` a stacking context — so a card further down the page covered
+  it. It now portals to `document.body` and is placed from the measured
+  trigger, as `Select`'s list is. A `style` that end-aligns the menu
+  (`{ left: 'auto', right: 0 }`) keeps that alignment. On a real device
+  nothing changes.
+- **Fixes**: Space toggles a native `Checkbox` under react-native-web and an
+  empty `Checkbox.Indicator` draws its check; a native `Button` that turns
+  `disabled` while focused drops its focus ring; icons under react-native-web
+  no longer log React warnings; the package typechecks under
+  `noUnusedLocals` / `noUnusedParameters`.
+
+[#41](https://github.com/insolvia-ai/design-system/pull/41)
+
 ## 0.26.0 — minor
 
 **Widen your range to take this:** `^0.25.x` will not resolve it. Additive:

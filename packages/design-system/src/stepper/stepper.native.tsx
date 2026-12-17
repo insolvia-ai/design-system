@@ -28,6 +28,7 @@ import {
   type StepperRootOwnProps,
   type StepStatus,
 } from './stepper.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface StepperRootProps extends Omit<ViewProps, 'children'>, StepperRootOwnProps {
   children?: React.ReactNode;
@@ -87,10 +88,10 @@ function IndicatorGlyph({
 }) {
   // Called before the early returns — a hook, so its order cannot vary.
   const body = useNativeBodyFamily();
-  // No body family on ✓ and !: glyphs in a fixed box, not body copy, so they
-  // keep the platform face when a ThemeProvider names one. The step NUMBER is
-  // a numeral, and follows the family the way Avatar's overflow count does.
-  if (status === 'completed') return <Text style={[styles.glyph, { color }]}>{'✓'}</Text>;
+  // No body family on !: a glyph in a fixed box, not body copy, so it keeps
+  // the platform face when a ThemeProvider names one. The step NUMBER is a
+  // numeral, and follows the family the way Avatar's overflow count does.
+  if (status === 'completed') return <Icon name="check" size={14} strokeWidth={3} color={color} />;
   if (status === 'error') return <Text style={[styles.glyph, { color }]}>{'!'}</Text>;
   if (icon !== undefined) return <>{icon}</>;
   return <Text style={[styles.glyph, { fontFamily: body, color }]}>{index + 1}</Text>;
@@ -179,6 +180,8 @@ const Step = ({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
+      // As tall as its 32dp circle in a vertical stepper; 6 a side makes 44.
+      hitSlop={6}
       accessibilityState={{ selected: active, disabled: false }}
       // `accessibilityState.selected` is what real iOS/Android accessibility
       // reads; react-native-web does NOT unpack `accessibilityState` into

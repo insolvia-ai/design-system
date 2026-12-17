@@ -14,8 +14,17 @@
 // Colors resolve from `useNativeColors()` at render time; `StyleSheet.create`
 // keeps scheme-independent layout only.
 import * as React from 'react';
-import { Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Animated,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
+import { useModalMotion } from '../lib/native-motion';
 import { useNativeColors } from '../lib/native-theme';
 import type { BackdropOwnProps } from './backdrop.props';
 
@@ -26,11 +35,18 @@ export interface BackdropProps extends BackdropOwnProps {
 
 export function Backdrop({ open, onDismiss, invisible = false, children, style }: BackdropProps) {
   const c = useNativeColors();
+  // The OS fades the Modal on a device; under react-native-web the layer below
+  // and its content fade themselves — see `useModalMotion`. Unlike Dialog's card, the
+  // children fade with it, exactly as the OS fade takes them on a device:
+  // they are content laid over a scrim (a Spinner, usually), not a panel the
+  // scrim sits behind.
+  const { animationType, entrance } = useModalMotion(open);
 
   return (
     <Modal
       transparent
       visible={open}
+      animationType={animationType}
       onRequestClose={() => onDismiss?.()}
       // react-native-web's ModalContent renders its own container as
       // `role={active ? 'dialog' : null}` / `aria-modal` AFTER spreading the
@@ -46,17 +62,20 @@ export function Backdrop({ open, onDismiss, invisible = false, children, style }
       <View style={[styles.overlay, style]}>
         {/* The scrim colour at 40%, on its own layer with `opacity` so any colour
             format a theme gives `overlayScrim` works — a hex alpha suffix only
-            worked for a 6-digit hex. The `testID` lives here because this is
-            the layer the colour does: a `testID` (RNW: `data-testid`) because
-            the layer has no accessible role to query by. */}
-        <View
-          testID="backdrop-scrim"
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: invisible ? 'transparent' : c.overlayScrim, opacity: 0.4 },
-          ]}
-        />
+            worked for a 6-digit hex. The entrance fade runs on the coloured
+            layer inside it, so the two opacities compose rather than collide.
+            The `testID` lives there because that is the layer the colour does:
+            a `testID` (RNW: `data-testid`) because the layer has no accessible
+            role to query by. */}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: 0.4 }]}>
+          <Animated.View
+            testID="backdrop-scrim"
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: invisible ? 'transparent' : c.overlayScrim, opacity: entrance },
+            ]}
+          />
+        </View>
         {onDismiss ? (
           <Pressable
             accessibilityRole="button"
@@ -75,7 +94,7 @@ export function Backdrop({ open, onDismiss, invisible = false, children, style }
           // responder system hit-tests the view TREE, so a touch landing on
           // this view's bounds never reaches the Pressable behind it. No
           // `stopPropagation` equivalent needed, unlike the web leaf.
-          <View style={styles.content}>{children}</View>
+          <Animated.View style={[styles.content, { opacity: entrance }]}>{children}</Animated.View>
         ) : null}
       </View>
     </Modal>

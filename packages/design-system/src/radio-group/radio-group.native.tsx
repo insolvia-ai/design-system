@@ -81,14 +81,14 @@ const RadioGroupItem = ({
     <RadioGroupItemContext.Provider value={itemState}>
       <Pressable
         accessibilityRole="radio"
+        // A 20dp circle (16 compact); 12 (14) a side is the 44dp floor, with no change to layout.
+        hitSlop={compact ? 14 : 12}
         accessibilityState={{ checked: itemState.checked, disabled: itemState.disabled }}
         aria-checked={itemState.checked}
         disabled={itemState.disabled}
         onPress={() => {
           if (!itemState.disabled) root.setValue(value);
         }}
-        // Compact draws a 16dp circle; the slop restores the 24dp target floor.
-        hitSlop={compact ? 4 : undefined}
         style={(state) => [
           styles.item,
           compact && styles.itemCompact,

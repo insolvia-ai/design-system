@@ -21,7 +21,6 @@
 // unless `accessible` is set, so the label is inert there rather than wrong;
 // that is RN's model for grouping containers, and it matches what the web leaf
 // promises as closely as the platform allows.
-import * as React from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';

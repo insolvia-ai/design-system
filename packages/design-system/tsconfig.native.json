@@ -11,6 +11,8 @@
   ],
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "moduleSuffixes": [".native", ""],

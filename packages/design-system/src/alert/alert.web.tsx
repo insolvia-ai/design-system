@@ -2,7 +2,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   AlertContext,
   alertRole,
@@ -10,6 +10,7 @@ import {
   useAlertContext,
   type AlertIntent,
 } from './alert.props';
+import { Icon } from '../lib/icon/icon.web';
 
 // Literal class strings: Tailwind cannot see a name assembled at runtime.
 const tint: Record<AlertIntent, string> = {
@@ -110,14 +111,15 @@ const AlertRoot = React.forwardRef<HTMLDivElement, AlertRootProps>(
               aria-label={dismissLabel}
               onClick={onDismiss}
               className={cn(
-                'flex h-6 shrink-0 cursor-pointer items-center rounded-sm px-xs font-body text-sm leading-none text-muted',
+                'flex h-6 shrink-0 cursor-pointer items-center rounded-sm px-xs text-muted',
+                // A 22×24 mark; the overlay makes it a finger's target.
+                coarseTouchTarget,
                 focusRing,
                 disabledStyles,
               )}
             >
-              {/* MULTIPLICATION SIGN, not a lowercase x — the glyph is
-                  decorative and the button's name comes from aria-label. */}
-              <span aria-hidden="true">&#215;</span>
+              {/* Decorative; the button's name comes from aria-label. */}
+              <Icon name="close" size={14} />
             </button>
           ) : null}
         </div>
@@ -164,6 +166,8 @@ const AlertClose = React.forwardRef<HTMLButtonElement, React.ComponentPropsWitho
         }}
         className={cn(
           'mt-xs block w-fit cursor-pointer py-xs font-body text-sm font-medium text-ink',
+          // A 28px-tall word; the overlay takes the target to 44.
+          coarseTouchTarget,
           focusRing,
           disabledStyles,
           className,

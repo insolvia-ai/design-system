@@ -10,6 +10,15 @@ import * as React from 'react';
 import { useControllableState } from '../lib/controllable';
 import { useCheckboxGroupContext } from '../checkbox-group/checkbox-group.props';
 
+/**
+ * The mark an empty `Checkbox.Indicator` draws, in px, inside the 20px box —
+ * and its stroke in 24-grid units. 3 of 24 is ~1.75px at this size; the icon
+ * default of 2 read hairline-thin on the filled box. Both leaves read these,
+ * so the two marks cannot drift apart.
+ */
+export const INDICATOR_ICON_SIZE = 14;
+export const INDICATOR_ICON_STROKE = 3;
+
 export interface CheckboxIndicatorContextValue {
   checked: boolean;
   indeterminate: boolean;

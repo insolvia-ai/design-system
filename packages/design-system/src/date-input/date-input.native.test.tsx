@@ -196,7 +196,7 @@ describe('DateInput (native leaf)', () => {
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });
 
-  // 0.23.0 and 0.23.0 both, on one control: the picker button carried no
+  // 0.21.2 and 0.21.4 both, on one control: the picker button carried no
   // `useNativeFocusRing` at all, so a keyboard user tabbing off the field got
   // the BROWSER's ring on it under react-native-web — `outline-style: auto`,
   // in the colour the host OS picked, while the web leaf's button drew this

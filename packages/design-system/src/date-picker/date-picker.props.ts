@@ -230,9 +230,7 @@ function reachable(
 /**
  * Can any value with `field` set to `candidate` fall inside `[min, max]`?
  *
- * A row that fails this is rendered struck through and refuses to be chosen —
- * the wheel's own `stepWheel` and `valueAtOffset` skip it, so neither the
- * keyboard nor a flick can land on it.
+ * A row that fails this is not offered at all — see `mark` below.
  */
 function isReachable(
   mode: DatePickerMode,
@@ -365,12 +363,19 @@ export function useDatePickerState({
       key: DatePickerColumnKey,
       items: readonly DateWheelItem[],
       toNumber: (raw: string) => number,
-    ): WheelItem[] =>
-      items.map((item) =>
-        isReachable(mode, fields, key, toNumber(item.value), min, max)
-          ? { ...item }
-          : { ...item, disabled: true },
+      selected: string,
+    ): WheelItem[] => {
+      // Unreachable rows are LEFT OUT, not struck through. A wheel full of
+      // crossed-out dates reads as an error, and offers rows nobody can pick.
+      // The selected row stays even when out of range — a controlled value
+      // outside the window would otherwise select nothing — and so does the
+      // whole column when min is after max, so it is never empty.
+      const kept = items.filter(
+        (item) =>
+          item.value === selected || isReachable(mode, fields, key, toNumber(item.value), min, max),
       );
+      return (kept.length > 0 ? kept : items).map((item) => ({ ...item }));
+    };
 
     const build = (key: DatePickerColumnKey): DatePickerColumn => {
       switch (key) {
@@ -379,7 +384,7 @@ export function useDatePickerState({
             key,
             label: COLUMN_LABEL[key],
             width: COLUMN_WIDTH[key],
-            items: mark(key, yearItems(yearWindow.from, yearWindow.to), Number),
+            items: mark(key, yearItems(yearWindow.from, yearWindow.to), Number, pad4(fields.year)),
             value: pad4(fields.year),
             onValueChange: (next) => commit({ ...fields, year: Number(next) }),
             loop: false,
@@ -389,7 +394,7 @@ export function useDatePickerState({
             key,
             label: COLUMN_LABEL[key],
             width: COLUMN_WIDTH[key],
-            items: mark(key, monthItems(), Number),
+            items: mark(key, monthItems(), Number, pad2(fields.month)),
             value: pad2(fields.month),
             onValueChange: (next) => commit({ ...fields, month: Number(next) }),
             loop: false,
@@ -402,7 +407,7 @@ export function useDatePickerState({
             // Derived from the CURRENT year and month, which is what stops 30
             // February from being a row at all rather than a row that is
             // merely refused.
-            items: mark(key, dayItems(fields.year, fields.month), Number),
+            items: mark(key, dayItems(fields.year, fields.month), Number, pad2(fields.day)),
             value: pad2(fields.day),
             onValueChange: (next) => commit({ ...fields, day: Number(next) }),
             loop: false,
@@ -412,7 +417,7 @@ export function useDatePickerState({
             key,
             label: COLUMN_LABEL[key],
             width: COLUMN_WIDTH[key],
-            items: mark(key, hourItems(hourCycle, period), Number),
+            items: mark(key, hourItems(hourCycle, period), Number, pad2(fields.hour)),
             value: pad2(fields.hour),
             onValueChange: (next) => commit({ ...fields, hour: Number(next) }),
             loop: true,
@@ -422,7 +427,12 @@ export function useDatePickerState({
             key,
             label: COLUMN_LABEL[key],
             width: COLUMN_WIDTH[key],
-            items: mark(key, minuteItems(minuteInterval), Number),
+            items: mark(
+              key,
+              minuteItems(minuteInterval),
+              Number,
+              pad2(snapMinute(fields.minute, minuteInterval)),
+            ),
             // An interval the current minute does not sit on has to resolve to
             // a row that exists — down, so the picker never shows a later time
             // than the one it was given.
@@ -437,8 +447,11 @@ export function useDatePickerState({
             width: COLUMN_WIDTH.period,
             // AM/PM is the hour column wearing a different hat, so its rows are
             // checked against the hour they would produce.
-            items: mark('hour', periodItems(), (raw) =>
-              to24Hour(to12Hour(fields.hour).hour, raw as Period),
+            items: mark(
+              'hour',
+              periodItems(),
+              (raw) => to24Hour(to12Hour(fields.hour).hour, raw as Period),
+              period,
             ),
             value: period,
             onValueChange: (next) =>

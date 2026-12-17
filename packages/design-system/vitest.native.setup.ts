@@ -18,10 +18,24 @@ type SchemeListener = (event: { matches: boolean }) => void;
 let prefersDark = false;
 const listeners = new Set<SchemeListener>();
 
+let prefersReducedMotion = false;
+const motionListeners = new Set<SchemeListener>();
+
 /** Point the mocked `prefers-color-scheme` media query at a scheme. */
 export function setPrefersColorScheme(scheme: 'light' | 'dark'): void {
   prefersDark = scheme === 'dark';
   for (const listener of listeners) listener({ matches: prefersDark });
+}
+
+/**
+ * Point the mocked `prefers-reduced-motion` media query at a setting.
+ * react-native-web's AccessibilityInfo answers `isReduceMotionEnabled()` and
+ * `reduceMotionChanged` from this one query, so this drives the same path a
+ * browser's setting does — the initial read AND the live toggle.
+ */
+export function setPrefersReducedMotion(reduce: boolean): void {
+  prefersReducedMotion = reduce;
+  for (const listener of motionListeners) listener({ matches: prefersReducedMotion });
 }
 
 /**
@@ -41,16 +55,23 @@ export function rgb(color: string): [number, number, number] {
   return [parts[0] ?? -1, parts[1] ?? -1, parts[2] ?? -1];
 }
 
-// Every test starts light — the scheme a test sets must not leak into the next.
+// Every test starts light, with motion on — neither setting may leak into the
+// next test.
 beforeEach(() => {
   setPrefersColorScheme('light');
+  setPrefersReducedMotion(false);
 });
 
-// Only the surface Appearance actually touches: `matches` plus the legacy
-// addListener/removeListener pair it subscribes with.
-window.matchMedia = (media: string) =>
-  ({
+// Only the surface react-native-web actually touches: `matches`, the legacy
+// addListener/removeListener pair Appearance subscribes with, and the
+// addEventListener/removeEventListener pair AccessibilityInfo prefers for
+// `prefers-reduced-motion`. Each query keeps its own listeners, so a scheme
+// change never reads as a reduce-motion change or the reverse.
+window.matchMedia = (media: string) => {
+  const reducedMotion = media.includes('prefers-reduced-motion: reduce');
+  return {
     get matches() {
+      if (reducedMotion) return prefersReducedMotion;
       return prefersDark && media.includes('prefers-color-scheme: dark');
     },
     media,
@@ -61,7 +82,12 @@ window.matchMedia = (media: string) =>
     removeListener: (listener: SchemeListener) => {
       listeners.delete(listener);
     },
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
+    addEventListener: (_type: string, listener: SchemeListener) => {
+      if (reducedMotion) motionListeners.add(listener);
+    },
+    removeEventListener: (_type: string, listener: SchemeListener) => {
+      motionListeners.delete(listener);
+    },
     dispatchEvent: () => false,
-  }) as unknown as MediaQueryList;
+  } as unknown as MediaQueryList;
+};

@@ -18,6 +18,7 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 
 import { cn } from '../lib/cn';
+import { scrimEnter } from '../lib/motion';
 import type { BackdropOwnProps } from './backdrop.props';
 
 export interface BackdropProps extends BackdropOwnProps {
@@ -67,7 +68,11 @@ export function Backdrop({
       data-state="open"
       onClick={onDismiss}
       className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center overscroll-contain touch-manipulation transition-opacity motion-reduce:transition-none',
+        'fixed inset-0 z-50 flex items-center justify-center overscroll-contain touch-manipulation',
+        // Fades in on mount through `@starting-style`. The `transition-opacity` this
+        // carried before never ran: the scrim mounts already at full opacity and
+        // unmounts outright, so there was no change for it to animate.
+        scrimEnter,
         invisible ? 'bg-transparent' : 'bg-overlay-scrim/40',
         className,
       )}

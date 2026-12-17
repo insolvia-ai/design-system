@@ -80,6 +80,12 @@
       "consumer installing with a wildcard would otherwise pull in skills about",
       "releasing these packages."
     ],
+    "skills:vendor": [
+      "Re-fetch the third-party craft skills shipped in the plugin (Emil",
+      "Kowalski's, impeccable, taste, ui-ux-pro-max) and replace the vendored",
+      "copies. Never hand-edit one; scripts/vendor-skills.ts owns the list and",
+      "the reasoning. Bump the plugin after."
+    ],
     "bump": [
       "`npm run bump -- <package> <patch|minor>`: set the package's version to",
       "main's plus the bump and move this PR's CHANGELOG.md entry to the top,",
@@ -177,6 +183,7 @@
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "screenshots": "node scripts/capture-stories.ts",
     "skills:check": "node scripts/check-skills.ts",
+    "skills:vendor": "node scripts/vendor-skills.ts",
     "changelog:check": "node scripts/check-changelog.ts",
     "bump": "node scripts/bump.ts",
     "artifacts:check": "node scripts/check-artifacts.ts",

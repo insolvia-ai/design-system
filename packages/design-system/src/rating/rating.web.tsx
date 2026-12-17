@@ -18,7 +18,6 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
-  STAR_PATH,
   defaultFormatItemLabel,
   formatValueLabel,
   nextValueOnPress,
@@ -28,6 +27,7 @@ import {
   useRatingState,
   type RatingOwnProps,
 } from './rating.props';
+import { Icon } from '../lib/icon/icon.web';
 
 // `defaultValue` is Omit-ed because React's own `HTMLAttributes` already
 // declares it (as a form-control value type: `string | number | readonly
@@ -82,7 +82,7 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
               filled={n <= (state.value ?? 0)}
               className={cn(
                 sizeStyles[size],
-                n <= (state.value ?? 0) ? 'text-primary' : 'text-line',
+                n <= (state.value ?? 0) ? 'text-primary' : 'text-line-strong',
               )}
             />
           ))}
@@ -161,7 +161,7 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
               className={cn(
                 'flex items-center justify-center rounded-xs',
                 sizeStyles[size],
-                filled ? 'text-primary' : 'text-line',
+                filled ? 'text-primary' : 'text-line-strong',
                 focusRing,
                 'touch-manipulation active:opacity-70',
                 coarseTouchTarget,
@@ -182,25 +182,11 @@ Rating.displayName = 'Rating';
  * Filled vs. outlined via the fill mechanism, not a second path: `currentColor`
  * fill for a solid star, `fill="none"` + `currentColor` stroke for an empty
  * one — so the colour classes on the wrapping element (`text-primary` /
- * `text-line`) drive both the fill and the outline with no prop of their own.
+ * `text-line-strong`) drive both the fill and the outline with no prop of their own.
  * Decorative in every context it is used from this file, so `aria-hidden`
  * unconditionally; the accessible name lives on the star's own button or on
  * the readOnly root, never on the glyph.
  */
 function StarGlyph({ filled, className }: { filled: boolean; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={className}>
-      {filled ? (
-        <path d={STAR_PATH} fill="currentColor" />
-      ) : (
-        <path
-          d={STAR_PATH}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinejoin="round"
-        />
-      )}
-    </svg>
-  );
+  return <Icon name="star" filled={filled} strokeWidth={1.5} className={className} />;
 }

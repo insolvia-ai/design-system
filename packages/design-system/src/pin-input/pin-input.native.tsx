@@ -13,9 +13,13 @@
 // characters across six separate inputs, so six inputs would simply not
 // receive the autofill this component exists to support.
 //
-// The hidden input stays truly MOUNTED (`opacity: 0`, not `display: 'none'`
-// or conditional rendering) — it has to remain focusable for the keyboard and
-// the OS autofill to reach it at all, and it's laid absolutely over the whole
+// The hidden input stays truly MOUNTED (not `display: 'none'` or conditional
+// rendering) — it has to remain focusable for the keyboard and the OS
+// autofill to reach it at all. It is hidden by TRANSPARENCY — text, caret,
+// selection and background — and never by `opacity: 0`: iOS WebKit (every
+// iOS browser, under react-native-web) will not open the hold-to-paste menu
+// on a field whose opacity is zero, so a code copied from an email could not
+// be pasted at all. It's laid absolutely over the whole
 // row so a tap anywhere on the boxes lands on it directly; the wrapping
 // `Pressable` calls `.focus()` too, as a second, explicit route to the same
 // place for whatever a bare absolute overlay misses on a given platform.
@@ -36,13 +40,19 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { CONTROL_HEIGHT_PX, controlHeightPx } from '../input/input.props';
+import { suppressPlatformFocusRing } from '../lib/native-focus';
 import {
+  useNativeBorderWidths,
   useNativeColors,
   useNativeDensity,
   useNativeRadii,
-  useNativeBorderWidths,
 } from '../lib/native-theme';
-import { useNativeBodyFamily, useNativeMonoFamily } from '../lib/native-typography';
+import {
+  nativeInputFontSize,
+  textScale,
+  useNativeBodyFamily,
+  useNativeMonoFamily,
+} from '../lib/native-typography';
 import {
   acceptChar,
   normalizeChar,
@@ -176,8 +186,12 @@ export const PinInput = ({
         ref={inputRef}
         value={value}
         onChangeText={handleChangeText}
-        maxLength={length}
+        // No `maxLength`: `handleChangeText` already clips to `length`, and a
+        // native cap would cut a pasted "1234 5678" or "Code: 123456" BEFORE
+        // the filter could drop the characters that are not part of the code.
         editable={!disabled}
+        caretHidden
+        selectionColor="transparent"
         keyboardType={type === 'numeric' ? 'number-pad' : 'default'}
         // `none`, not `characters`, for numeric: capitalisation is meaningless
         // for digits and RN's default (`sentences`) would still fight a
@@ -204,7 +218,16 @@ export const PinInput = ({
           setFocused(false);
           onBlur?.(event);
         }}
-        style={[styles.hiddenInput, { fontFamily: body }]}
+        // `suppressPlatformFocusRing`: the boxes draw focus, and under
+        // react-native-web the browser's own `outline: auto` ring otherwise
+        // paints around the whole row — `outlineWidth: 0` does not stop an
+        // `auto` outline. `nativeInputFontSize()`: 16px on a touch screen, so
+        // iOS Safari does not zoom the page in when the code field takes focus.
+        style={[
+          styles.hiddenInput,
+          suppressPlatformFocusRing,
+          { fontFamily: body, fontSize: nativeInputFontSize() },
+        ]}
         {...props}
       />
     </Pressable>
@@ -229,14 +252,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  glyph: { fontSize: 18 },
-  glyphCompact: { fontSize: 16 },
+  glyph: { fontSize: textScale.lg.fontSize },
+  glyphCompact: { fontSize: textScale.base.fontSize },
   hiddenInput: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    opacity: 0,
+    // Transparent, never `opacity: 0` — see the file header. The boxes show
+    // focus; the field's own ring is cancelled where the style is applied.
+    color: 'transparent',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    outlineWidth: 0,
   },
 });

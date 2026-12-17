@@ -5,7 +5,7 @@ import * as React from 'react';
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { focusRing, touchInputText } from '../lib/styles';
 import { useTextareaState, type TextareaOwnProps } from './textarea.props';
 
 export interface TextareaProps
@@ -55,6 +55,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           // column and has no native counterpart at all, so allowing it would
           // be a divergence a consumer could drag into existence.
           'w-full resize-y px-sm py-sm font-body text-sm text-ink-strong compact:px-3 compact:py-1.5 placeholder:text-muted compact:text-[13px]',
+          touchInputText,
           group
             ? 'min-w-0 flex-1 border-0 bg-transparent outline-none'
             : cn(

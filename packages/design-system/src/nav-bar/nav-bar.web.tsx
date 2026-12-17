@@ -59,7 +59,7 @@ const NavBarLink = React.forwardRef<HTMLAnchorElement, NavBarLinkProps>(
         ref={ref}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'rounded-md font-body text-sm no-underline transition-colors compact:flex compact:h-7 compact:items-center compact:px-sm compact:text-[13px] compact:font-medium',
+          'rounded-md font-body text-sm no-underline transition-colors duration-fast ease-standard compact:flex compact:h-7 compact:items-center compact:px-sm compact:text-[13px] compact:font-medium',
           active
             ? 'bg-surface-alt font-medium text-ink'
             : 'text-muted hover:bg-surface-alt hover:text-ink active:bg-surface-alt',

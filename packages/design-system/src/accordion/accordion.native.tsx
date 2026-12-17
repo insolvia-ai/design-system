@@ -2,13 +2,16 @@
 // state model with the web leaf (accordion.props); what is reimplemented here is
 // every rendered element and the a11y surface: RN has no <button>/<h3>/region,
 // so behavior maps onto Pressable + accessibilityState/accessibilityRole, and
-// the collapsed panel is unmounted rather than height-animated.
+// the collapsed panel is unmounted rather than height-animated — the opening
+// and closing are animated by `LayoutAnimation` instead, configured on the
+// press (`useAnimateNextLayout`).
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeHover } from '../lib/native-hover';
+import { useAnimateNextLayout } from '../lib/native-motion';
 import {
   useNativeColors,
   useNativeBorderWidths,
@@ -75,6 +78,7 @@ const AccordionTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { value, open } = useAccordionItemContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const animateNextLayout = useAnimateNextLayout();
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
@@ -91,7 +95,10 @@ const AccordionTrigger = ({ children }: { children?: React.ReactNode }) => {
       // invisible to any test that only checks the panel mounting.
       accessibilityState={{ expanded: open }}
       aria-expanded={open}
-      onPress={() => toggle(value)}
+      onPress={() => {
+        animateNextLayout();
+        toggle(value);
+      }}
       {...hoverProps}
       style={({ pressed }) => [
         styles.trigger,

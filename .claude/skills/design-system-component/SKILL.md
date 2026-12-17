@@ -134,6 +134,14 @@ is what makes a re-brand a one-file change. To change a value, edit
 `packages/tokens/tokens.json` and run `npm run tokens`; never hand-edit a
 generated file.
 
+**A control's edge is `lineStrong`, never `line`.** Anything a user operates —
+an input, select, checkbox, radio, switch track, unfilled rating star — draws
+its boundary in `lineStrong` (`border-line-strong` / `c.lineStrong`), which
+clears WCAG 1.4.11's 3:1 on `bg`, `card` and `surfaceAlt` in both schemes.
+`line` is 1.5:1 and is for dividers and surface edges only. axe does not score
+non-text contrast, so the a11y gate cannot catch the wrong one;
+`src/styles/contrast.test.ts` pins the values.
+
 ## What a component owes
 
 - **≥1 behavioural test** against the `.web` leaf (Vitest + Testing Library).

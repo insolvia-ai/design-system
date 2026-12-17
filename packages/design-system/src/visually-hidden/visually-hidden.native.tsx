@@ -6,7 +6,6 @@
 // `importantForAccessibility="no-hide-descendants"` (Android) would pull it
 // OUT of that tree, which is exactly the opposite of what this component is
 // for, so neither is used here.
-import * as React from 'react';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useNativeBodyFamily } from '../lib/native-typography';

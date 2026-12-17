@@ -163,6 +163,11 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
         style={{ ...(fill as React.CSSProperties), ...style }}
         className={cn(
           'h-6 w-full cursor-pointer appearance-none bg-transparent',
+          // An <input> draws no ::after, so the overlay is not available here.
+          // The box is transparent — track and thumb are pseudo-elements
+          // centred in it — so on touch it simply grows to 44: the drawing
+          // stays put and the band a finger can grab doubles.
+          'pointer-coarse:h-11',
           WEBKIT_TRACK,
           WEBKIT_THUMB,
           MOZ_TRACK,

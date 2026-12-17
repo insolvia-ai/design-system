@@ -137,16 +137,16 @@ export const Text = ({
   );
 };
 
-// `display` and `heading` sit above the shared `textScale`, which stops at
-// `lg` because no leaf needed bigger until this component existed. Their
-// line heights follow the same ~1.4 ratio the scale uses rather than
-// react-native-web's `line-height: normal` (~1.2), which is what made every
-// native text block run shorter than its web twin — see native-typography.
-// Size and line height only — the FAMILY moved out to `familyFont`, resolved
-// per render so `family` can override what the variant implies.
+// Every variant is a step on the shared scale — `display` and `heading` are
+// the web leaf's `text-3xl`/`text-2xl`, with explicit line heights rather
+// than react-native-web's `line-height: normal` (~1.2), which is what made
+// every native text block run shorter than its web twin — see
+// native-typography. Size and line height only — the FAMILY moved out to
+// `familyFont`, resolved per render so `family` can override what the variant
+// implies.
 const styles = StyleSheet.create({
-  display: { fontSize: 30, lineHeight: 36 },
-  heading: { fontSize: 24, lineHeight: 32 },
+  display: { ...textScale['3xl'] },
+  heading: { ...textScale['2xl'] },
   title: { ...textScale.lg },
   body: { ...textScale.sm },
   caption: { ...textScale.xs },

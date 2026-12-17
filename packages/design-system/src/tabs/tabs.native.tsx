@@ -74,6 +74,8 @@ const Tab = ({ value, children }: TabProps) => {
   return (
     <Pressable
       accessibilityRole="tab"
+      // 36dp tall (8 + 20 + 8) and as wide as its label: 4 above and below.
+      hitSlop={{ top: 4, bottom: 4 }}
       accessibilityState={{ selected: active }}
       // `accessibilityState.selected` is what real iOS/Android accessibility
       // reads. The react-native-web this package ships (the web build) does NOT

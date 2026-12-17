@@ -158,7 +158,7 @@ export type { SliderOwnProps } from './slider';
 export { Stack } from './stack';
 export type { StackAlign, StackDirection, StackGap, StackJustify, StackProps } from './stack';
 export { Spinner } from './spinner';
-export type { SpinnerSize } from './spinner';
+export type { SpinnerSize, SpinnerTone } from './spinner';
 export { Stepper } from './stepper';
 export type { StepProps, StepStatus, StepperOrientation, StepperRootProps } from './stepper';
 export { Switch } from './switch';

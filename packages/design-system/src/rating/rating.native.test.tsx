@@ -5,7 +5,7 @@
 // `accessibilityState`), matching switch.native.test.tsx and
 // radio-group.native.tsx's header comment on why that is what actually
 // reaches the DOM through react-native-web.
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -52,7 +52,8 @@ describe('Rating (native leaf)', () => {
     render(<Rating defaultValue={3} />);
 
     const firstStar = screen.getByRole('radio', { name: '1 star' });
-    const glyph = within(firstStar).getByText('★');
-    expect(rgb(getComputedStyle(glyph).color)).toEqual(rgb(colors.dark.primary));
+    const star = firstStar.querySelector('path');
+    expect(star).toHaveAttribute('stroke', 'none');
+    expect(rgb(star?.getAttribute('fill') ?? '')).toEqual(rgb(colors.dark.primary));
   });
 });

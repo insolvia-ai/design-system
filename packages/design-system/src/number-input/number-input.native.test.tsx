@@ -80,7 +80,9 @@ describe('NumberInput (native leaf)', () => {
 
     render(<NumberInput aria-label="Quantity" defaultValue={5} />);
 
-    expect(rgb(getComputedStyle(screen.getByText('+')).color)).toEqual(rgb(colors.dark.ink));
+    const increment = screen.getByRole('button', { name: 'Increase' });
+    const plus = increment.querySelector('path');
+    expect(rgb(plus?.getAttribute('stroke') ?? '')).toEqual(rgb(colors.dark.ink));
   });
 
   // The body-family seam on this leaf's TextInput — the same path
@@ -101,9 +103,9 @@ describe('NumberInput (native leaf)', () => {
     );
 
     expect(screen.getByRole('spinbutton', { name: 'Quantity' }).style.fontFamily).toBe('BrandSans');
-    // −/+ are glyphs in a fixed box: they keep the platform face on purpose,
-    // so a brand face missing either character never blanks a stepper.
-    expect(screen.getByText('+').style.fontFamily).toBe('');
-    expect(screen.getByText('−').style.fontFamily).toBe('');
+    // −/+ are drawn, not typed, so no brand face can blank a stepper: there
+    // is no text in either button for a family to reach.
+    expect(screen.getByRole('button', { name: 'Increase' }).textContent).toBe('');
+    expect(screen.getByRole('button', { name: 'Decrease' }).textContent).toBe('');
   });
 });

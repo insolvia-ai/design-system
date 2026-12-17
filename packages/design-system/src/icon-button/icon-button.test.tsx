@@ -113,4 +113,25 @@ describe('IconButton', () => {
     expect(button).toHaveClass('h-11');
     expect(button).toHaveClass('w-11');
   });
+
+  it('goes busy like Button: named, focusable, inert, spinner hidden', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(
+      <IconButton label="Delete" loading onClick={onClick}>
+        <span>x</span>
+      </IconButton>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Delete' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveClass('relative');
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(button.querySelector('[aria-hidden="true"] [role="progressbar"]')).not.toBeNull();
+  });
 });

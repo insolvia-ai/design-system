@@ -14,6 +14,8 @@ import { Field as FieldWeb } from '@design-system/field/field.web.tsx';
 import { Field as FieldNative } from '@design-system/field/field.native.tsx';
 import { Button as ButtonWeb } from '@design-system/button/button.web.tsx';
 import { Button as ButtonNative } from '@design-system/button/button.native.tsx';
+import { Avatar as AvatarWeb } from '@design-system/avatar/avatar.web.tsx';
+import { Avatar as AvatarNative } from '@design-system/avatar/avatar.native.tsx';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
 import { InkText } from './ink-text.tsx';
@@ -94,7 +96,9 @@ export const Basic: Story = {
 
     await step('web leaf: open, arrow to an option, commit', async () => {
       await userEvent.click(web.getByRole('combobox'));
-      await expect(web.getByRole('listbox')).toBeVisible();
+      // Waited for: the list fades in from `@starting-style`, and its first
+      // frame is opacity 0, which `toBeVisible` reads as hidden.
+      await waitFor(() => expect(web.getByRole('listbox')).toBeVisible());
       await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
       // Call COUNTS, not just lastCalledWith — the two panes share one fn()
       // arg, so a pane that silently drops its keystrokes would otherwise be
@@ -237,7 +241,9 @@ export const OpenInsideAForm: Story = {
 
     await step('web list opens over the form, then closes', async () => {
       await userEvent.click(web.getByRole('combobox'));
-      await expect(web.getByRole('listbox')).toBeVisible();
+      // Waited for: the list fades in from `@starting-style`, and its first
+      // frame is opacity 0, which `toBeVisible` reads as hidden.
+      await waitFor(() => expect(web.getByRole('listbox')).toBeVisible());
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(web.queryByRole('listbox')).not.toBeInTheDocument());
     });
@@ -268,6 +274,69 @@ export const Disabled: Story = {
 export const WithSelection: Story = {
   args: { defaultValue: 'freighter' },
 };
+
+const CREW = [
+  { value: 'leia', label: 'Leia Organa', initials: 'LO' },
+  { value: 'han', label: 'Han Solo', initials: 'HS' },
+  { value: 'chewie', label: 'Chewbacca', initials: 'C' },
+];
+
+/**
+ * `icon` on each option: drawn before the label in the list, and on the
+ * trigger once that option is chosen. Each pane builds its own options because
+ * the icon is a node of that leaf's renderer — a DOM avatar cannot sit inside
+ * the native pane. The label stays the accessible name; the icon is hidden.
+ */
+export const WithIcons: Story = {
+  args: { defaultValue: 'leia' },
+  // The options are built inside `CrewWeb`/`CrewNative`, not inline here: an
+  // element nested in a prop sends Storybook's JSX source printer into
+  // unbounded recursion ("Invalid string length") in the dev workbench.
+  render: (args) => (
+    <LeafPair
+      web={<CrewWeb defaultValue={args.defaultValue} />}
+      native={<CrewNative defaultValue={args.defaultValue} />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { web, native } = pair(canvasElement);
+    await expect(web.getByRole('combobox')).toHaveAccessibleName('Ship class');
+    await expect(web.getByRole('combobox')).toHaveTextContent('Leia Organa');
+    await expect(native.getByRole('combobox')).toHaveTextContent('Leia Organa');
+  },
+};
+
+function CrewWeb({ defaultValue }: { defaultValue: SelectValue }) {
+  const options = CREW.map(({ initials, ...option }) => ({
+    ...option,
+    icon: (
+      <AvatarWeb.Root size="sm">
+        <AvatarWeb.Fallback>{initials}</AvatarWeb.Fallback>
+      </AvatarWeb.Root>
+    ),
+  }));
+  return (
+    <LabelledWeb options={options} placeholder="Choose a crew member" defaultValue={defaultValue} />
+  );
+}
+
+function CrewNative({ defaultValue }: { defaultValue: SelectValue }) {
+  const options = CREW.map(({ initials, ...option }) => ({
+    ...option,
+    icon: (
+      <AvatarNative.Root size="sm">
+        <AvatarNative.Fallback>{initials}</AvatarNative.Fallback>
+      </AvatarNative.Root>
+    ),
+  }));
+  return (
+    <LabelledNative
+      options={options}
+      placeholder="Choose a crew member"
+      defaultValue={defaultValue}
+    />
+  );
+}
 
 const FILTERS = [
   { value: 'me', label: 'Assigned to me' },

@@ -101,7 +101,8 @@ export const Basic: Story = {
         // Unlike Dialog, Escape must NOT close this — dismissal is only ever
         // an explicit choice (see the leaf's own header comment).
         await userEvent.keyboard('{Escape}');
-        await expect(screen.getByRole('alertdialog')).toBeVisible();
+        // Waited for: the popup fades in from `@starting-style`.
+        await waitFor(() => expect(screen.getByRole('alertdialog')).toBeVisible());
         await userEvent.click(within(dialog).getByRole('button', { name: 'Keep planning' }));
         await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
         await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);

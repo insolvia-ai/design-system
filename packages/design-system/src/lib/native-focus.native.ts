@@ -94,9 +94,14 @@ export interface NativeFocusRing {
  * follows the scheme like every other native colour — the 0.2.1 rule applies
  * here as much as anywhere.
  */
-export function useNativeFocusRing(): NativeFocusRing {
+export function useNativeFocusRing(disabled = false): NativeFocusRing {
   const [focused, setFocused] = React.useState(false);
   const c = useNativeColors();
+  // Chrome drops focus from an element that turns disabled WITHOUT firing
+  // blur, so `focused` would stay true and the ring would outlive the focus —
+  // "Add another pair" disabling itself on click kept its ring after the row
+  // filled in and it re-enabled. Disabled forgets focus; it cannot be focused.
+  if (disabled && focused) setFocused(false);
 
   const focus = React.useCallback(() => setFocused(true), []);
   const blur = React.useCallback(() => setFocused(false), []);
@@ -106,8 +111,9 @@ export function useNativeFocusRing(): NativeFocusRing {
       focused,
       focus,
       blur,
-      ringStyle: focused ? ([nativeFocusRing, { outlineColor: c.accent }] as const) : null,
+      ringStyle:
+        focused && !disabled ? ([nativeFocusRing, { outlineColor: c.accent }] as const) : null,
     }),
-    [focused, focus, blur, c.accent],
+    [focused, disabled, focus, blur, c.accent],
   );
 }

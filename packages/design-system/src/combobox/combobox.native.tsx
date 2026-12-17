@@ -47,7 +47,7 @@ import {
   useNativeDensity,
   useNativeRadii,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { getListboxId, getOptionId } from '../select/select.props';
 import {
   comboboxKeyIntent,
@@ -82,6 +82,7 @@ export const Combobox = ({
   const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const inputFontSize = nativeInputFontSize();
   const state = useComboboxState({ options, value, defaultValue, onValueChange });
   const { query, setQuery, visible, open, setOpen, active, setActive, commit, revert, rootId } =
     state;
@@ -185,7 +186,15 @@ export const Combobox = ({
             backgroundColor: disabled ? c.surfaceAlt : c.field,
             color: disabled ? c.muted : c.inkStrong,
           },
-          { fontFamily: body },
+          // 16px on a touch browser wins over compact's 13px (iOS zoom);
+          // otherwise compact keeps its `ui` size.
+          {
+            fontFamily: body,
+            fontSize:
+              compact && inputFontSize === textScale.sm.fontSize
+                ? textScale.ui.fontSize
+                : inputFontSize,
+          },
           focus.ringStyle,
         ]}
       />
@@ -290,7 +299,7 @@ const styles = StyleSheet.create({
     height: 44,
     width: '100%',
     paddingHorizontal: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   controlCompact: { height: COMPACT_H, ...textScale.ui },
   list: {

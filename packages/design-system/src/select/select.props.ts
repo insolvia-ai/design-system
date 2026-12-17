@@ -23,6 +23,11 @@ export interface SelectOption {
   /** Visible text, and what typeahead matches against. */
   label: string;
   disabled?: boolean;
+  /** Drawn before the label, in the list and on the trigger once chosen — a
+   * person's avatar, a flag. Decorative: the label stays the accessible name,
+   * so the graphic is hidden from assistive tech and typeahead ignores it.
+   * Size it yourself; about 24px sits in the 44px row without growing it. */
+  icon?: React.ReactNode | undefined;
 }
 
 /** `null` is "nothing chosen" — distinct from a valid `''` option value. */

@@ -18,7 +18,7 @@ import {
 } from './split-button.props';
 
 const segment =
-  'inline-flex h-11 cursor-pointer touch-manipulation items-center justify-center whitespace-nowrap font-body text-sm font-medium transition-colors compact:h-7 compact:text-xs disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex h-11 cursor-pointer touch-manipulation items-center justify-center whitespace-nowrap font-body text-sm font-medium transition-colors duration-fast ease-standard compact:h-7 compact:text-xs disabled:pointer-events-none disabled:opacity-50';
 
 export interface SplitButtonRootProps
   extends SplitButtonRootOwnProps, Omit<DropdownRootProps, 'children'> {

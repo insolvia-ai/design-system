@@ -15,7 +15,9 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
+import { Button, type ButtonProps } from '../button/button.web';
 import { cn } from '../lib/cn';
+import { modalEnter, scrimEnter } from '../lib/motion';
 import { disabledStyles, focusRing } from '../lib/styles';
 import {
   AlertDialogRootContext,
@@ -130,7 +132,7 @@ const AlertDialogBackdrop = React.forwardRef<HTMLDivElement, React.ComponentProp
         // Decorative scrim only. Unlike the dialog's backdrop it has NO click
         // handler: an alert dialog requires an explicit choice to dismiss.
         aria-hidden="true"
-        className={cn('fixed inset-0 z-40 bg-overlay-scrim/40', className)}
+        className={cn('fixed inset-0 z-40 bg-overlay-scrim/40', scrimEnter, className)}
         {...props}
       />,
       container,
@@ -204,6 +206,9 @@ const AlertDialogPopupImpl = React.forwardRef<HTMLDivElement, AlertDialogPopupPr
           // the spacing scale shadowed Tailwind's container scale for every
           // named width utility; dialog.web.tsx has the full account.
           'fixed left-1/2 top-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-md overscroll-contain rounded-xl bg-raised p-lg shadow-dialog compact:p-md outline-none',
+          // Centred, so it grows from its own middle — a modal is anchored to
+          // the viewport, not to whatever opened it.
+          modalEnter,
           className,
         )}
         {...props}
@@ -254,32 +259,24 @@ const AlertDialogDescription = React.forwardRef<
 });
 AlertDialogDescription.displayName = 'AlertDialog.Description';
 
-const AlertDialogClose = React.forwardRef<
-  HTMLButtonElement,
-  React.ComponentPropsWithoutRef<'button'>
->(({ className, onClick, ...props }, ref) => {
-  const { setOpen } = useAlertDialogRootContext('Close');
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) setOpen(false);
-      }}
-      // Matches the native leaf's baked-in Close block — dialog.web.tsx has
-      // the measurements and the reasoning.
-      className={cn(
-        'cursor-pointer self-start py-xs text-sm font-medium text-ink compact:text-[13px]',
-        focusRing,
-        'touch-manipulation',
-        disabledStyles,
-        className,
-      )}
-      {...props}
-    />
-  );
-});
+// A ghost `Button`, like `Dialog.Close` — dialog.web.tsx has why.
+const AlertDialogClose = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ intent = 'ghost', size = 'sm', onClick, ...props }, ref) => {
+    const { setOpen } = useAlertDialogRootContext('Close');
+    return (
+      <Button
+        ref={ref}
+        intent={intent}
+        size={size}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) setOpen(false);
+        }}
+        {...props}
+      />
+    );
+  },
+);
 AlertDialogClose.displayName = 'AlertDialog.Close';
 
 export const AlertDialog = {

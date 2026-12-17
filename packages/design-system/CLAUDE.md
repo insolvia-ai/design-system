@@ -53,7 +53,7 @@ Repo-level rules and the publishing flow: [`../../CLAUDE.md`](../../CLAUDE.md).
 - **The same rule now covers RADII and the type FAMILY, for a different
   reason.** Neither follows the colour scheme, so freezing them at module load
   looked safe — and it was, until `ThemeProvider` grew `radii` and `fonts` in
-  0.20.0. A value baked into `StyleSheet.create` cannot see a React context any
+  0.19.0. A value baked into `StyleSheet.create` cannot see a React context any
   more than it can see the OS scheme, so a corner in there is un-themeable.
   Use `useNativeRadii()` (`src/lib/native-theme.native.ts`) and
   `useNativeHeadingFamily()` / `useNativeBodyFamily()` / `useNativeMonoFamily()`
@@ -63,10 +63,10 @@ Repo-level rules and the publishing flow: [`../../CLAUDE.md`](../../CLAUDE.md).
   and `nativeRadiiWith` refuses to move it.
 - **Every `Text` and `TextInput` a native leaf renders applies the body family
   unless it is a heading, mono, or a glyph in a fixed box.** `{ fontFamily:
-  useNativeBodyFamily() }` in the render-time style array, placed before the
+useNativeBodyFamily() }` in the render-time style array, placed before the
   caller's `style` so it can still be overridden. The hook returns `undefined`
   with no `ThemeProvider` — React Native ignores that — so the default is the
-  platform sans it always was; what changed in 0.22.0 is that a consumer's
+  platform sans it always was; what changed in 0.21.0 is that a consumer's
   `fonts.body` now reaches every control instead of none of them. A glyph
   drawn in a fixed box (a dismiss ×, a chevron, a tick, a pager arrow) is the
   carve-out and says so in a one-line comment; a `Text` nested inside another
@@ -112,9 +112,14 @@ Repo-level rules and the publishing flow: [`../../CLAUDE.md`](../../CLAUDE.md).
   "optional" peer as required; declaring `react-native` would force every web
   consumer to install a native renderer it never loads, which broke a web
   consumer's container build once. `@insolvia-ai/tokens` is published now, so it would no
-  longer 404 the way it did when tokens was private — the *failure* changed,
-  the *rule* did not. The native leaves are the only code importing either, no
+  longer 404 the way it did when tokens was private — the _failure_ changed,
+  the _rule_ did not. The native leaves are the only code importing either, no
   web resolver can reach them, and their imports resolve from the consumer's
   own dependencies. The package.json `//` comment records the full reasoning.
   If a task seems to need a dependency added here, that is the signal to
   re-read this bullet, not to add it.
+  **`react-native-svg` is the third member of that list.** The internal icon
+  set's native leaf (`src/lib/icon/icon.native.tsx`) imports it, so a React
+  Native consumer must install it, exactly as it installs `react-native` — the
+  `design-system-setup` skill says so. It is a devDependency here only, pinned
+  exact, for typecheck and the native tests.

@@ -2,15 +2,16 @@
 // this. It imports `react-native`, which is exactly why the web build must never
 // pick a .native leaf: this file is the falsification probe for the bundle grep.
 import * as React from 'react';
-import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
+import { StyleSheet, Text, View, type PressableProps } from 'react-native';
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeHover } from '../lib/native-hover';
+import { AnimatedPressable, usePressScale } from '../lib/native-motion';
 import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
-import type { ButtonIntent, ButtonSize } from './button.props';
+import { Spinner } from '../spinner/spinner.native';
+import { loadingSpinnerSize, type ButtonIntent, type ButtonSize } from './button.props';
 
 export interface ButtonProps extends PressableProps {
   intent?: ButtonIntent;
@@ -24,6 +25,12 @@ export interface ButtonProps extends PressableProps {
    * one-line label.
    */
   wrap?: boolean;
+  /**
+   * Busy: a Spinner over the (kept, transparent) label,
+   * `accessibilityState.busy`, and presses ignored — while the button stays
+   * focusable and keeps its fill. See `loadingSpinnerSize` in button.props.
+   */
+  loading?: boolean;
   /** A 14px glyph before the label, hidden from assistive tech. A string is
    *  drawn in the label's colour; any other node keeps its own. */
   icon?: React.ReactNode;
@@ -47,16 +54,27 @@ export function Button({
   intent = 'primary',
   size = 'md',
   wrap = false,
+  loading = false,
   icon,
   children,
   disabled,
   style,
+  // Pulled out for the busy guard: left in `props`, the spread below would
+  // hand them straight to Pressable and a busy button would still act.
+  onPress,
+  onLongPress,
+  accessibilityState,
   // PULLED OUT OF `props` ON PURPOSE. `props` is spread LAST below, so a
   // caller's own handler left in there would replace the ring wiring outright
   // rather than run alongside it — the ring would work until the first caller
   // who wanted a focus callback, and then silently stop.
   onFocus,
   onBlur,
+  // Pulled out for the same reason: the press-scale wiring runs on these.
+  onPressIn,
+  onPressOut,
+  onHoverIn,
+  onHoverOut,
   ...props
 }: ButtonProps) {
   // Colors resolve per render so the leaf follows the OS scheme; only the
@@ -73,13 +91,24 @@ export function Button({
   const compact = compactDensity && size === 'sm';
   const compactHeight = { sm: 28, md: 32, lg: 36 }[size];
   const compactPadX = { sm: 10, md: spacing.md - 4, lg: spacing.md }[size];
-  const { hovered, hoverProps } = useNativeHover();
   // Without this a focused Button falls through to the BROWSER's default focus
   // ring under react-native-web — blue, hard against the control — while the
   // web leaf draws this package's own. The migration that introduced
   // lib/native-focus.native.ts reached the text inputs and stopped there,
   // leaving every Pressable in the package showing Chrome's ring.
-  const focus = useNativeFocusRing();
+  const focus = useNativeFocusRing(disabled ?? false);
+  // Pressed feedback: the opacity dip it always had, plus a slight shrink
+  // (lib/native-motion.native.ts). `AnimatedPressable` takes no function
+  // `style`, so the state a caller's style function reads — pressed, hovered
+  // and focused — comes from this hook's own tracking.
+  const press = usePressScale();
+  const { hovered } = press.state;
+  const height = compactDensity ? compactHeight : sizeHeight[size];
+  // Anything under 44 tall (`sm`, and every size when compact) is padded above
+  // and below so the TOUCH target reaches 44 without moving the box — the web
+  // leaf's `coarseTouchTarget` in this dialect. Width is left alone: a label
+  // is almost always wider than 44 already.
+  const slop = Math.max(0, (44 - height) / 2);
   const intentBg: Record<ButtonIntent, string> = {
     primary: c.primary,
     secondary: c.secondary,
@@ -110,18 +139,51 @@ export function Button({
   };
 
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
+      hitSlop={{ top: slop, bottom: slop }}
+      // `busy` and `disabled` both, the pair the web leaf announces as
+      // `aria-busy` + `aria-disabled`. NOT the `disabled` prop: that would
+      // drop focus mid-request and fade the fill — see button.props.
+      accessibilityState={
+        loading ? { ...accessibilityState, busy: true, disabled: true } : accessibilityState
+      }
+      // react-native-web does not flatten `accessibilityState` into `aria-*`
+      // (toggle.native.tsx measured it), so the busy state is spoken in ARIA
+      // as well for a consumer rendering this leaf in a browser. Not
+      // `aria-disabled`: react-native-web's Pressable writes that from its
+      // own `disabled` prop, after the caller's, so it cannot be set here.
+      aria-busy={loading || undefined}
       disabled={disabled ?? undefined}
+      onPress={loading ? undefined : onPress}
+      onLongPress={loading ? undefined : onLongPress}
       onFocus={(event) => {
         focus.focus();
+        press.focusIn();
         onFocus?.(event);
       }}
       onBlur={(event) => {
         focus.blur();
+        press.focusOut();
         onBlur?.(event);
       }}
-      style={(state) => [
+      onPressIn={(event) => {
+        if (!loading) press.pressIn();
+        onPressIn?.(event);
+      }}
+      onPressOut={(event) => {
+        press.pressOut();
+        onPressOut?.(event);
+      }}
+      onHoverIn={(event) => {
+        press.hoverIn();
+        onHoverIn?.(event);
+      }}
+      onHoverOut={(event) => {
+        press.hoverOut();
+        onHoverOut?.(event);
+      }}
+      style={[
         styles.base,
         {
           // `minHeight` when wrapping, so the box can grow past the row height
@@ -129,10 +191,10 @@ export function Button({
           // makes between `h-*` and `min-h-*`.
           ...(wrap
             ? {
-                minHeight: compactDensity ? compactHeight : sizeHeight[size],
+                minHeight: height,
                 paddingVertical: sizePadY[size],
               }
-            : { height: compactDensity ? compactHeight : sizeHeight[size] }),
+            : { height }),
           paddingHorizontal: compactDensity ? compactPadX : sizePadX[size],
           // The web leaf's `iconPaddingStyles`: 8 before an icon (4 on a ghost).
           ...(icon !== undefined && compactDensity
@@ -143,18 +205,21 @@ export function Button({
           borderWidth: bw.hairline,
           borderColor: 'transparent',
           borderRadius: radii.pill,
-          backgroundColor: state.pressed
-            ? intentPressed[intent]
-            : hovered
-              ? intentHover[intent]
-              : intentBg[intent],
-          opacity: disabled ? 0.5 : 1,
+          backgroundColor:
+            press.pressed && !loading
+              ? intentPressed[intent]
+              : hovered
+                ? intentHover[intent]
+                : intentBg[intent],
+          opacity: disabled ? 0.5 : press.pressed && !loading ? 0.9 : 1,
+          // A busy button does not give under the finger: its press does
+          // nothing, so it must not look as though it did.
+          transform: [{ scale: loading ? 1 : press.scale }],
         },
         focus.ringStyle,
-        typeof style === 'function' ? style(state) : style,
+        typeof style === 'function' ? style(press.state) : style,
       ]}
       {...props}
-      {...hoverProps}
     >
       {icon !== undefined ? (
         <View
@@ -185,11 +250,32 @@ export function Button({
           wrap ? styles.labelWrapped : null,
           { fontFamily: body },
           { color: intentText[intent] },
+          // Transparent rather than removed: the label keeps the width and
+          // stays the accessible name. See button.props.
+          loading ? styles.labelBusy : null,
         ]}
       >
         {children}
       </Text>
-    </Pressable>
+      {loading ? (
+        <View
+          style={styles.busy}
+          // Decorative — the busy state is on the button itself, and a named
+          // progressbar inside it would be read into its label.
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+        >
+          <Spinner
+            size={loadingSpinnerSize[size]}
+            color={intentText[intent]}
+            // Spinner shrink-wraps with `alignSelf: 'flex-start'`, which would
+            // beat this View's `alignItems` and pin it to the left edge.
+            style={styles.busySpinner}
+          />
+        </View>
+      ) : null}
+    </AnimatedPressable>
   );
 }
 
@@ -213,6 +299,17 @@ const styles = StyleSheet.create({
   label: {
     fontWeight: '500',
   },
+  labelBusy: { opacity: 0 },
+  busy: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  busySpinner: { alignSelf: 'center' },
   labelWrapped: {
     flexShrink: 1,
     // The box is centred by `justifyContent`; this centres the RAGGED LINES

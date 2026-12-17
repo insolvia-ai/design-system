@@ -11,20 +11,23 @@
 // Modal there is no press-anywhere to listen for, so the menu closes by
 // choosing an item or pressing the trigger again.
 //
-// SUB-MENUS FLY OUT when there is room, and unfold in place when there is
-// not. This leaf also renders on desktop web through react-native-web, where
-// a disclosure inside a menu is the wrong shape — so on a window at least
+// SUB-MENUS FLY OUT when there is room, and DRILL DOWN when there is not.
+// This leaf also renders on desktop web through react-native-web, where a
+// drill-down inside a menu is the wrong shape — so on a window at least
 // FLYOUT_MIN_WINDOW wide, with FLYOUT_ROOM to spare beside the measured panel,
 // the sub-menu is a second panel absolutely positioned to its right (or left,
 // if only that side has room), overlapping the parent by 2dp with its first
 // row level with the trigger, as the web leaf's is. On a phone there is no
-// room beside a menu that already sits at the edge of the screen, so the
-// rows unfold directly beneath the trigger, indented — a disclosure, in the
-// shape a touch user already knows. Either way the roles are the web leaf's
-// exactly: a `menuitem` with `aria-haspopup="menu"` and `aria-expanded`, and
-// a second `menu` labelled by it.
+// room beside a menu that already sits at the edge of the screen, so pressing
+// the sub trigger replaces the menu's rows with the sub-menu's, in the same
+// surface, under a Back row carrying the trigger's label — the shape a
+// phone's own menus take (dropdown.props.ts has the mechanism). Either way
+// the roles are the web leaf's exactly: a `menuitem` with
+// `aria-haspopup="menu"` and `aria-expanded`, and a second `menu` labelled by
+// it.
 import * as React from 'react';
 import {
+  AccessibilityInfo,
   Platform,
   Pressable,
   StyleSheet,
@@ -47,8 +50,11 @@ import {
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DropdownContext,
+  DropdownLevelContext,
   DropdownSubContext,
+  useDrilledAway,
   useDropdownContext,
+  useDropdownLevel,
   useDropdownState,
   useDropdownSubContext,
   useDropdownSubState,
@@ -57,6 +63,13 @@ import {
   type DropdownRootOwnProps,
   type DropdownSubOwnProps,
 } from './dropdown.props';
+import { Icon } from '../lib/icon/icon.native';
+import {
+  OverlayPortal,
+  overlayPortalEnabled,
+  overlayPortalPosition,
+  useOverlayAnchor,
+} from '../lib/overlay-portal.native';
 
 // Narrower than this the window is a phone's, and a sub-menu unfolds inline.
 const FLYOUT_MIN_WINDOW = 640;
@@ -75,6 +88,9 @@ type FlyoutSide = 'left' | 'right' | null;
  */
 const PanelRectContext = React.createContext<{ x: number; width: number } | null>(null);
 const FlyoutSideContext = React.createContext<FlyoutSide>(null);
+// The Root's View, which an open menu measures to place itself when it
+// portals out (see DropdownContent).
+const DropdownAnchorContext = React.createContext<React.RefObject<View | null> | null>(null);
 
 function usePanelRect(onLayout: ViewProps['onLayout']) {
   const ref = React.useRef<View>(null);
@@ -165,9 +181,17 @@ export interface DropdownRootProps extends DropdownRootOwnProps {
 
 const DropdownRoot = ({ open, defaultOpen, onOpenChange, children }: DropdownRootProps) => {
   const ctx = useDropdownState(open, defaultOpen, onOpenChange);
+  const rootRef = React.useRef<View | null>(null);
+  // A portaled menu has no sibling to beat, so the root elevates only where
+  // the menu renders inline (a real device).
+  const elevate = ctx.open && !overlayPortalEnabled();
   return (
     <DropdownContext.Provider value={ctx}>
-      <View style={[styles.root, ctx.open && styles.rootOpen]}>{children}</View>
+      <DropdownAnchorContext.Provider value={rootRef}>
+        <View ref={rootRef} style={[styles.root, elevate && styles.rootOpen]}>
+          {children}
+        </View>
+      </DropdownAnchorContext.Provider>
     </DropdownContext.Provider>
   );
 };
@@ -209,9 +233,21 @@ export interface DropdownContentProps extends ViewProps {
 
 const DropdownContent = ({ style, children, onLayout, ...props }: DropdownContentProps) => {
   const { open, menuId, triggerId } = useDropdownContext('Content');
+  const level = useDropdownLevel();
   const surface = usePanelSurface();
   const panel = usePanelRect(onLayout);
-  useWebMenuKeyboard(panel.ref, open, triggerId);
+  // In a browser the open menu portals to document.body, placed from the
+  // measured Root. Inline, its zIndex only ordered it against the Root's
+  // SIBLINGS — react-native-web makes every View a stacking context — so a
+  // card further down the page painted over the menu. overlay-portal.native.ts
+  // has the whole story; Select's list took the same fix. On a real device
+  // `anchor` stays null and the menu renders inline as before.
+  const anchorRef = React.useContext(DropdownAnchorContext);
+  const portalEnabled = overlayPortalEnabled();
+  const anchor = useOverlayAnchor(open, anchorRef ?? NO_ANCHOR);
+  // Mounted, not merely open: a portaled menu waits one layout effect for its
+  // anchor, and the first row can only take focus once it exists.
+  useWebMenuKeyboard(panel.ref, open && (!portalEnabled || anchor !== null), triggerId);
   if (!open) return null;
 
   // RN's `Role` union carries 'menu' and 'menuitem'; `aria-labelledby` on a
@@ -219,20 +255,62 @@ const DropdownContent = ({ style, children, onLayout, ...props }: DropdownConten
   // DOM regardless — the same containment shape as Select's native leaf.
   const webAria = { 'aria-labelledby': triggerId } as object;
 
-  return (
+  const menu = (
     <View
       nativeID={menuId}
       role="menu"
       {...webAria}
-      style={[styles.content, contentWidth, surface, style]}
+      style={
+        anchor
+          ? [contentWidth, surface, portaledPlacement(anchor, style)]
+          : [styles.content, contentWidth, surface, style]
+      }
       {...props}
       ref={panel.ref}
       onLayout={panel.onLayout}
     >
-      <PanelRectContext.Provider value={panel.rect}>{children}</PanelRectContext.Provider>
+      <PanelRectContext.Provider value={panel.rect}>
+        <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
+      </PanelRectContext.Provider>
     </View>
   );
+  // Waits for the first measurement (a layout effect, so never painted).
+  return portalEnabled ? anchor !== null && <OverlayPortal>{menu}</OverlayPortal> : menu;
 };
+
+const NO_ANCHOR: React.RefObject<View | null> = { current: null };
+
+/**
+ * The caller's `style` re-read for a menu that portaled out. Its offsets were
+ * written against the Root (`right: 0, left: 'auto'` to end-align a menu under
+ * a trigger at the edge of a toolbar), so they are kept as alignment against
+ * the measured Root rather than dropped; everything else (a minWidth, a
+ * colour) passes through.
+ */
+function portaledPlacement(
+  anchor: { bottom: number; left: number; right: number },
+  style: DropdownContentProps['style'],
+): ViewStyle {
+  const {
+    position: _position,
+    top: _top,
+    bottom: _bottom,
+    left,
+    right,
+    marginTop,
+    ...rest
+  } = StyleSheet.flatten(style) ?? {};
+  const top = anchor.bottom + (typeof marginTop === 'number' ? marginTop : spacing.xs);
+  const endAligned = typeof right === 'number' && typeof left !== 'number';
+  return {
+    ...rest,
+    ...overlayPortalPosition(
+      endAligned
+        ? { top, right: anchor.right - right }
+        : { top, left: anchor.left + (typeof left === 'number' ? left : 0) },
+    ),
+  };
+}
 
 /** The panel chrome the menu and a flown-out sub-menu share. */
 function usePanelSurface() {
@@ -315,6 +393,7 @@ const DropdownItem = ({
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   const surface = useItemSurface(disabled);
+  if (useDrilledAway()) return null;
   return (
     <Pressable
       // A choice: a device reads accessibilityRole + the nested state;
@@ -378,6 +457,7 @@ const DropdownLabel = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
+  if (useDrilledAway()) return null;
   return (
     <View accessible={false} style={[styles.label, compact && styles.labelCompact]}>
       <Text style={[styles.labelText, { fontFamily: body }, { color: c.muted }]}>{children}</Text>
@@ -388,6 +468,7 @@ const DropdownLabel = ({ children }: { children?: React.ReactNode }) => {
 const DropdownDivider = () => {
   const c = useNativeColors();
   const bw = useNativeBorderWidths();
+  if (useDrilledAway()) return null;
   return (
     <View
       role="separator"
@@ -404,8 +485,10 @@ export interface DropdownSubProps extends DropdownSubOwnProps {
 }
 
 const DropdownSub = ({ open, defaultOpen, onOpenChange, children }: DropdownSubProps) => {
-  const ctx = useDropdownSubState(open, defaultOpen, onOpenChange);
   const side = useFlyoutSide();
+  // No room for a flyout: drill down instead.
+  const ctx = useDropdownSubState(open, defaultOpen, onOpenChange, side === null);
+  if (useDrilledAway(ctx.subMenuId)) return null;
   return (
     <DropdownSubContext.Provider value={ctx}>
       <FlyoutSideContext.Provider value={side}>
@@ -430,7 +513,8 @@ export interface DropdownSubTriggerProps extends DropdownIconOwnProps {
 }
 
 const DropdownSubTrigger = ({ icon, children }: DropdownSubTriggerProps) => {
-  const { open, setOpen, subMenuId, subTriggerId } = useDropdownSubContext('SubTrigger');
+  const { open, setOpen, subMenuId, subTriggerId, drill, setLabel } =
+    useDropdownSubContext('SubTrigger');
   const side = React.useContext(FlyoutSideContext);
   const c = useNativeColors();
   const body = useNativeBodyFamily();
@@ -438,6 +522,8 @@ const DropdownSubTrigger = ({ icon, children }: DropdownSubTriggerProps) => {
   const surface = useItemSurface(false, side !== null && open);
   const hoverTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   React.useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  React.useLayoutEffect(() => setLabel(children), [children, setLabel]);
 
   const webAria = {
     'aria-haspopup': 'menu',
@@ -470,6 +556,9 @@ const DropdownSubTrigger = ({ icon, children }: DropdownSubTriggerProps) => {
         surface.style(state),
         styles.subTrigger,
         surface.compact && styles.subTriggerCompact,
+        // Hidden, not unmounted, while drilled in: the sub-menu is labelled
+        // by this row's id, and the Back row repeats its label.
+        drill && open ? styles.gone : null,
       ]}
     >
       <RowIcon icon={icon} highlighted={surface.highlighted} />
@@ -483,12 +572,9 @@ const DropdownSubTrigger = ({ icon, children }: DropdownSubTriggerProps) => {
       >
         {children}
       </Text>
-      {/* A glyph in a fixed box — the body family carve-out. Points to where
-          the rows go: right to a flyout, down when they unfold beneath. */}
+      {/* A chevron in a fixed box — the carve-out from the body family. */}
       <View aria-hidden style={styles.subGlyphBox}>
-        <Text style={[styles.subGlyph, { color: c.muted }]}>
-          {open && side === null ? '⌄' : '›'}
-        </Text>
+        <Icon name="chevron-right" size={16} color={c.muted} />
       </View>
     </Pressable>
   );
@@ -499,16 +585,36 @@ export interface DropdownSubContentProps extends ViewProps {
 }
 
 const DropdownSubContent = ({ style, children, onLayout, ...props }: DropdownSubContentProps) => {
-  const { open, subMenuId, subTriggerId } = useDropdownSubContext('SubContent');
+  const { open, setOpen, subMenuId, subTriggerId, drill, label } =
+    useDropdownSubContext('SubContent');
   const side = React.useContext(FlyoutSideContext);
   const c = useNativeColors();
   const bw = useNativeBorderWidths();
+  const body = useNativeBodyFamily();
   const surface = usePanelSurface();
+  const backSurface = useItemSurface(false);
   const compact = useNativeDensity() === 'compact';
   const panel = usePanelRect(onLayout);
+  const level = useDropdownLevel();
+  const back = React.useRef<View>(null);
+  // In a browser a drilled-in list gets the menu's keyboard walk, which lands
+  // focus on its first row — the Back row — as the web leaf does: the row that
+  // opened it is hidden, so focus left there would be nowhere. A flyout keeps
+  // focus where it is, as a hover-opened flyout must.
+  useWebMenuKeyboard(panel.ref, open && drill, subTriggerId);
+
+  // A device has no DOM focus to move; it gets an accessibility event instead.
+  React.useEffect(() => {
+    const node = back.current;
+    if (!open || !drill || !node || Platform.OS === 'web') return;
+    AccessibilityInfo.sendAccessibilityEvent(node, 'focus');
+  }, [open, drill]);
+
   if (!open) return null;
 
   const webAria = { 'aria-labelledby': subTriggerId } as object;
+  // Once a Sub in this list drills in further, its Back row goes too.
+  const deeper = level.drilled !== null;
 
   return (
     <View
@@ -516,8 +622,10 @@ const DropdownSubContent = ({ style, children, onLayout, ...props }: DropdownSub
       role="menu"
       {...webAria}
       style={[
+        // Drilled in: no surface of its own — it IS the menu's surface now,
+        // in the rows' place.
         side === null
-          ? [styles.subContent, { borderLeftWidth: bw.hairline, borderColor: c.popoverLine }]
+          ? null
           : [
               surface,
               styles.flyout,
@@ -532,7 +640,40 @@ const DropdownSubContent = ({ style, children, onLayout, ...props }: DropdownSub
       ref={panel.ref}
       onLayout={panel.onLayout}
     >
-      <PanelRectContext.Provider value={panel.rect}>{children}</PanelRectContext.Provider>
+      {drill && !deeper && (
+        <>
+          <Pressable
+            ref={back}
+            role="menuitem"
+            // The web leaf names it "Back <label>" by reference; a View
+            // cannot, so a label that is not plain text reads as itself.
+            aria-label={typeof label === 'string' ? `Back ${label}` : undefined}
+            onPress={() => setOpen(false)}
+            {...backSurface.hoverProps}
+            style={(state) => [backSurface.style(state), styles.back]}
+          >
+            {/* A chevron in a fixed box — the carve-out from the body family. */}
+            <Icon name="chevron-left" size={14} color={c.muted} />
+            <Text
+              style={[
+                styles.itemLabel,
+                backSurface.compact && styles.itemLabelCompact,
+                styles.backLabel,
+                { fontFamily: body, color: c.ink },
+              ]}
+            >
+              {label}
+            </Text>
+          </Pressable>
+          <View
+            role="separator"
+            style={[styles.divider, { height: bw.hairline, backgroundColor: c.popoverLine }]}
+          />
+        </>
+      )}
+      <PanelRectContext.Provider value={panel.rect}>
+        <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
+      </PanelRectContext.Provider>
     </View>
   );
 };
@@ -614,13 +755,12 @@ const styles = StyleSheet.create({
   // The chevron's box ends 13dp from the panel edge: the pill's 6 plus 7.
   subTriggerCompact: { paddingRight: 7 },
   subGlyphBox: { marginLeft: 'auto', paddingLeft: spacing.sm },
-  subGlyph: { width: 16, fontSize: 16, lineHeight: 16, textAlign: 'center' },
   subOpen: { zIndex: 1 },
   // Overlapping the parent panel's edge by 2dp, as the web leaf's flyout does.
   flyout: { position: 'absolute' },
   flyoutRight: { left: '100%', marginLeft: -2 },
   flyoutLeft: { right: '100%', marginRight: -2 },
-  // Unfolded beneath the trigger and set in from the left by a rule, so the
-  // rows read as belonging to the trigger above rather than to the menu.
-  subContent: { marginLeft: spacing.sm },
+  back: { justifyContent: 'flex-start', gap: spacing.xs },
+  backLabel: { fontWeight: '600' },
+  gone: { display: 'none' },
 });

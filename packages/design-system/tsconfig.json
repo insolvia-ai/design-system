@@ -1,5 +1,10 @@
 {
   "//": [
+    "noUnusedLocals/noUnusedParameters are on because this package ships SOURCE:",
+    "a consumer typechecking with them checks our files too, and an unread",
+    "React import broke Humbugg's MCP widget build on 0.24.0. The native",
+    "program sets them too; both reach the tokens source through imports.",
+    "",
     "The WEB half of the platform-split typecheck (`npm run typecheck`);",
     "tsconfig.native.json is the other half. The pattern's whole point is that",
     "each per-component index re-exports the extensionless './<name>' and the",
@@ -20,6 +25,8 @@
   ],
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "moduleSuffixes": [".web", ""],

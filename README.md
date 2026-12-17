@@ -173,7 +173,12 @@ rest — via the skills CLI:
 npx skills@latest add insolvia-ai/design-system
 ```
 
-That offers exactly the four consumer skills. This repo also holds four skills
+That offers the twelve consumer skills: the five about these packages, and
+seven vendored third-party craft skills that set the bar the components and the
+screens built from them are held to — `emil-design-eng`, `animate`,
+`animate-expo`, `review-animations` (Emil Kowalski), `impeccable`,
+`design-taste-frontend` and `ui-ux-pro-max`. They are copies, refreshed with
+`npm run skills:vendor`, each with its upstream licence beside it. This repo also holds four skills
 for working *in* here, in `.claude/skills/`, and every skills installer scans
 that directory — so they are marked `metadata.internal: true`, which hides them
 from discovery while leaving them loaded for anyone with a checkout. Their

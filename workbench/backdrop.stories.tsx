@@ -85,7 +85,10 @@ export const Basic: Story = {
 
     await step('web: open via trigger, verify content, dismiss via scrim click', async () => {
       await userEvent.click(web.getByRole('button', { name: args.triggerLabel }));
-      await expect(screen.findByText(args.content)).resolves.toBeVisible();
+      // Waited for: the scrim fades in from `@starting-style`, so its first
+      // frame is opacity 0, which `toBeVisible` reads as hidden.
+      const content = await screen.findByText(args.content);
+      await waitFor(() => expect(content).toBeVisible());
 
       // The scrim is decorative (`role="presentation"`) and carries no
       // accessible name, so it is reached the same way Dialog's own tests

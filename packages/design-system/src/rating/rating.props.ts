@@ -1,5 +1,5 @@
-// SHARED — imports `react` and `../lib/controllable` only. No react-dom, no
-// react-native. This is Rating's entire behaviour model: the selected value,
+// SHARED — imports `react`, `../lib/controllable` and the icon paths only. No
+// react-dom, no react-native. This is Rating's entire behaviour model: the selected value,
 // the click/press "same star clears" rule, the keyboard grammar, and the
 // roving-tabindex arithmetic. Both leaves consume it verbatim; what differs
 // is the DOM/keyboard wiring (web-only, see rating.web.tsx) and the star
@@ -17,6 +17,7 @@
 import * as React from 'react';
 
 import { useControllableState } from '../lib/controllable';
+import { ICON_PATHS } from '../lib/icon/icon-paths';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 
@@ -44,8 +45,7 @@ export const sizeStyles: Record<RatingSize, string> = {
  * reason the look brief rules out Material's yellow rather than just its
  * fill color.
  */
-export const STAR_PATH =
-  'M12 2L14.25 8.91L21.51 8.91L15.63 13.18L17.88 20.09L12 15.82L6.12 20.09L8.37 13.18L2.49 8.91L9.75 8.91Z';
+export const STAR_PATH: string = ICON_PATHS.star[0];
 
 /** `"1 star"`, `"2 stars"`, … — the default per-item accessible name. */
 export function defaultFormatItemLabel(n: number): string {

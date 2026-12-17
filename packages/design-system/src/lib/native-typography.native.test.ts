@@ -13,6 +13,7 @@ import {
   headingFamilyByPlatform,
   monoFamily,
   monoFamilyByPlatform,
+  textScale,
   useNativeBodyFamily,
 } from './native-typography';
 import { ThemeProvider } from './theme';
@@ -107,5 +108,27 @@ describe('useNativeBodyFamily', () => {
     const { result } = renderHook(() => useNativeBodyFamily(), { wrapper });
 
     expect(result.current).toBeUndefined();
+  });
+});
+
+describe('textScale', () => {
+  // The scale moved from literals in this file into `@insolvia-ai/tokens`. These
+  // are the literals it replaced — 12/16 … 18/28, plus the 24/32 and 30/36
+  // `Text` used to hard-code for `heading` and `display` — so a token edit
+  // that changes what a native leaf renders fails here, by name, instead of
+  // passing as a refactor. Moving a size is a product decision; it should
+  // have to edit this table to land.
+  it('renders exactly the sizes it did before it was tokenised', () => {
+    expect(textScale).toEqual({
+      xs: { fontSize: 12, lineHeight: 16 },
+      // The compact density's label and body size (0.30.0).
+      ui: { fontSize: 13, lineHeight: 18 },
+      sm: { fontSize: 14, lineHeight: 20 },
+      base: { fontSize: 16, lineHeight: 24 },
+      lg: { fontSize: 18, lineHeight: 28 },
+      xl: { fontSize: 20, lineHeight: 28 },
+      '2xl': { fontSize: 24, lineHeight: 32 },
+      '3xl': { fontSize: 30, lineHeight: 36 },
+    });
   });
 });

@@ -15,6 +15,7 @@ import {
   useAlertContext,
   type AlertIntent,
 } from './alert.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface AlertRootProps extends ViewProps {
   intent?: AlertIntent | undefined;
@@ -101,11 +102,12 @@ const AlertRoot = ({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={dismissLabel}
+            // A 22×24 box: 15 a side takes it past a 44dp target.
+            hitSlop={15}
             onPress={onDismiss}
             style={styles.dismiss}
           >
-            {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-            <Text style={[styles.dismissGlyph, { color: c.muted }]}>&#215;</Text>
+            <Icon name="close" size={14} color={c.muted} />
           </Pressable>
         ) : null}
       </View>
@@ -130,7 +132,13 @@ const AlertClose = ({ children }: { children?: React.ReactNode }) => {
   const body = useNativeBodyFamily();
   if (!onDismiss) return null;
   return (
-    <Pressable accessibilityRole="button" onPress={onDismiss} style={styles.close}>
+    <Pressable
+      accessibilityRole="button"
+      // 28dp tall (4 + 20 + 4): 8 above and below makes 44.
+      hitSlop={{ top: 8, bottom: 8 }}
+      onPress={onDismiss}
+      style={styles.close}
+    >
       <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
   );
@@ -170,8 +178,6 @@ const styles = StyleSheet.create({
   text: { fontSize: 15, lineHeight: 24, fontWeight: '400' },
   title: { fontWeight: '500' },
   dismiss: { height: 24, justifyContent: 'center', paddingHorizontal: spacing.xs },
-  // Sized to the web leaf's `text-sm leading-none` × glyph.
-  dismissGlyph: { fontSize: 14, lineHeight: 14 },
   close: { alignSelf: 'flex-start', paddingVertical: spacing.xs, marginTop: spacing.xs },
   closeLabel: { ...textScale.ui, fontWeight: '500' },
 });

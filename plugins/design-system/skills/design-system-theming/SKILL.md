@@ -53,7 +53,8 @@ These are the names an override may use:
 | `primary` / `primaryText` | The primary FILL, and the text on it |
 | `primaryInk` | Primary as TEXT or a glyph (links, active labels); the fill is too dark to read as text in the dark scheme |
 | `accent` | The focus ring |
-| `line` | Borders and dividers |
+| `line` | Dividers and surface edges (cards, popovers, table rules) |
+| `lineStrong` | Boundary of an interactive control (select, radio, switch track) — 3:1 on every surface, both schemes. A text field or checkbox edge is `fieldLine` |
 | `success` / `warning` / `danger` | Status |
 | `info` / `caution` | The accents of an informational and a cautionary Alert. `caution` is warmer than `warning` |
 

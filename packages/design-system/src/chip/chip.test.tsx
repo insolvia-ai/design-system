@@ -60,8 +60,8 @@ describe('Chip', () => {
   it('sits on the shared height scale, and gives sm a coarse-pointer target', () => {
     expect(chipClass({ size: 'sm' })).toContain('h-8');
     expect(chipClass({ size: 'md' })).toContain('h-11');
-    expect(chipClass({ size: 'sm' })).toContain('pointer-coarse:after:size-11');
-    expect(chipClass({ size: 'md' })).not.toContain('pointer-coarse:after:size-11');
+    expect(chipClass({ size: 'sm' })).toContain('pointer-coarse:after:min-h-11');
+    expect(chipClass({ size: 'md' })).not.toContain('pointer-coarse:after:min-h-11');
   });
 
   // The case the helper exists for: a router link takes a FUNCTION className

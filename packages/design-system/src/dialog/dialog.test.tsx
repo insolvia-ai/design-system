@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { buttonClass } from '../button/button.props';
 import { Dialog } from './dialog';
 
 function DeleteDraft({ container }: { container?: HTMLElement }) {
@@ -119,6 +120,19 @@ describe('Dialog', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  // Close sits beside a Button in a footer row. As a bare label it was 28px
+  // and top-pinned next to a 32px Button, so the two never lined up.
+  it('renders Close as a ghost sm Button, sized like the action beside it', async () => {
+    const user = userEvent.setup();
+    render(<DeleteDraft />);
+    await user.click(screen.getByRole('button', { name: 'Delete draft' }));
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      buttonClass({ intent: 'ghost', size: 'sm' }),
+      { exact: true },
+    );
   });
 
   it('portals the backdrop and popup into document.body by default', async () => {

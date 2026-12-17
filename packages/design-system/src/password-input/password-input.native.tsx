@@ -55,7 +55,7 @@ import {
   useNativeRadii,
   useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_AUTO_COMPLETE,
   DEFAULT_HIDE_LABEL,
@@ -104,6 +104,7 @@ export const PasswordInput = ({
   const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const inputFontSize = nativeInputFontSize();
   const compact = useNativeDensity() === 'compact';
   const toggleFocus = useNativeFocusRing();
   const [text, setText] = useInputState({ value, defaultValue, onValueChange });
@@ -197,6 +198,8 @@ export const PasswordInput = ({
           compact && styles.inputCompact,
           suppressPlatformFocusRing,
           { fontFamily: body },
+          // 16px on a touch browser (iOS zoom); otherwise the density's size stands.
+          inputFontSize !== textScale.sm.fontSize && { fontSize: inputFontSize },
           { color: disabled ? c.muted : c.inkStrong },
           style,
         ]}
@@ -205,6 +208,8 @@ export const PasswordInput = ({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={isRevealed ? hideLabel : showLabel}
+        // Inset 4dp inside a 40dp field, so ~32 tall; 6 a side makes 44.
+        hitSlop={6}
         {...toggleProps}
         disabled={disabled}
         onPress={() => setRevealed(!isRevealed)}
@@ -232,7 +237,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   inputCompact: textScale.ui,
   toggle: {

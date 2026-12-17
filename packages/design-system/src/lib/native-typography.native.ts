@@ -29,7 +29,7 @@
 // eslint.config.js — the same rule that exempts native-theme.native.ts.
 import { Platform } from 'react-native';
 
-import { typography } from '@insolvia-ai/tokens';
+import { typeScale, typography } from '@insolvia-ai/tokens';
 
 import { useThemeOverrides } from './theme';
 
@@ -53,7 +53,10 @@ import { useThemeOverrides } from './theme';
  * against it directly.
  */
 /**
- * Size/line-height pairs, matching what the `.web` leaves actually render.
+ * Size/line-height pairs, matching what the `.web` leaves actually render —
+ * `typeScale` from `@insolvia-ai/tokens`, the same steps `theme.css` hands
+ * Tailwind's `text-*` utilities, so `textScale.sm` and `text-sm` are one value
+ * read twice rather than two copies that agree today.
  *
  * The web leaves say `text-sm`/`text-base`/`text-lg`, and Tailwind ships a
  * LINE HEIGHT with each: 12/16, 14/20, 16/24, 18/28 — read off the computed
@@ -71,13 +74,10 @@ import { useThemeOverrides } from './theme';
  * text around it.
  */
 export const textScale = {
-  xs: { fontSize: 12, lineHeight: 16 },
+  ...typeScale,
   // 13px — the compact density's label and body size; web spells it
   // `text-[13px]/[18px]`.
   ui: { fontSize: 13, lineHeight: 18 },
-  sm: { fontSize: 14, lineHeight: 20 },
-  base: { fontSize: 16, lineHeight: 24 },
-  lg: { fontSize: 18, lineHeight: 28 },
 } as const;
 
 export const headingFamilyByPlatform = {
@@ -172,4 +172,21 @@ export function useNativeMonoFamily(): string {
  */
 export function useNativeBodyFamily(): string | undefined {
   return useThemeOverrides().fonts?.body;
+}
+
+/**
+ * The text size of a field a reader types into: `sm`, or `base` (16px) in a
+ * browser on a touch screen.
+ *
+ * The web leaves' `touchInputText` (`src/lib/styles.ts`) for the same reason:
+ * iOS Safari zooms the page into any focused field under 16px and stays
+ * zoomed. A native leaf meets that only through react-native-web, so the
+ * native platforms keep `sm` — an app's own TextInput never zooms. Read at
+ * render rather than in `StyleSheet.create`, which runs before anything can
+ * ask the browser what is pointing at it.
+ */
+export function nativeInputFontSize(): number {
+  if (Platform.OS !== 'web') return textScale.sm.fontSize;
+  const media = (globalThis as { matchMedia?: (query: string) => { matches: boolean } }).matchMedia;
+  return media?.('(pointer: coarse)').matches ? textScale.base.fontSize : textScale.sm.fontSize;
 }

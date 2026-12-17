@@ -77,6 +77,7 @@ interface DomWindowLike {
 
 interface DomDocumentLike {
   body: unknown;
+  documentElement: { clientWidth: number };
   addEventListener(type: string, listener: (event: { target: unknown }) => void): void;
   removeEventListener(type: string, listener: (event: { target: unknown }) => void): void;
 }
@@ -240,13 +241,21 @@ export const OVERLAY_PORTAL_Z_INDEX = 10_000;
 
 export function overlayPortalPosition(place: {
   top: number;
-  left: number;
+  left?: number;
+  /** An x coordinate in the viewport: the overlay's RIGHT edge lines up with
+   * it (an end-aligned menu under a trigger at the edge of a toolbar). Turned
+   * into CSS `right`, which `position: fixed` measures from the viewport's
+   * right edge, scrollbar excluded — hence `clientWidth`, not innerWidth. */
+  right?: number;
   width?: number;
 }): ViewStyle {
+  const viewport = web.document?.documentElement.clientWidth ?? 0;
   return {
     position: 'fixed' as unknown as 'absolute',
     top: place.top,
-    left: place.left,
+    ...(place.right === undefined
+      ? { left: place.left ?? 0 }
+      : { right: Math.max(0, viewport - place.right) }),
     ...(place.width === undefined ? {} : { width: place.width }),
     zIndex: OVERLAY_PORTAL_Z_INDEX,
   };

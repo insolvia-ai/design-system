@@ -143,6 +143,24 @@ export function pair(canvasElement: HTMLElement) {
 }
 
 /**
+ * The native leaf's open overlay of `role`, which react-native-web renders as
+ * a direct child of `document.body` (`src/lib/overlay-portal.native.ts`) and so
+ * outside the native pane `pair()` scopes to. The web leaves render their menus
+ * inline, so a body-level `menu` can only be the native leaf's. Null when none
+ * is open.
+ */
+export function portaled(role = 'menu'): HTMLElement | null {
+  return document.body.querySelector<HTMLElement>(`:scope > [role="${role}"]`);
+}
+
+/** Queries inside `portaled(role)`; throws if it is not open. */
+export function withinPortaled(role = 'menu') {
+  const el = portaled(role);
+  if (!el) throw new Error(`No portaled native ${role} is open on document.body.`);
+  return within(el);
+}
+
+/**
  * Inline styles, and no Tailwind — deliberately.
  *
  * The chrome must not depend on the thing under test. If the workbench frame

@@ -10,7 +10,7 @@ import { Image, StyleSheet, Text, View, type ImageProps, type ViewProps } from '
 import { radii } from '@insolvia-ai/tokens';
 
 import { useNativeColors } from '../lib/native-theme';
-import { useNativeBodyFamily } from '../lib/native-typography';
+import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   AVATAR_GROUP_OVERLAP_PX,
   AvatarGroupContext,
@@ -198,10 +198,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fallbackText: { fontSize: 12, fontWeight: '500' },
+  fallbackText: { fontSize: textScale.xs.fontSize, fontWeight: '500' },
   group: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
   // 2px, matching the web leaf's `ring-2`.
   groupItem: { borderWidth: 2 },
   overflow: { alignItems: 'center', justifyContent: 'center' },
-  overflowText: { fontSize: 12, fontWeight: '500' },
+  overflowText: { fontSize: textScale.xs.fontSize, fontWeight: '500' },
 });

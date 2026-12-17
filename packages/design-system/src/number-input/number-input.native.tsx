@@ -19,7 +19,6 @@ import * as React from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type StyleProp,
@@ -38,7 +37,7 @@ import {
   useNativeRadii,
   useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_DECREMENT_LABEL,
   DEFAULT_INCREMENT_LABEL,
@@ -46,6 +45,8 @@ import {
   useNumberInputState,
   type NumberInputOwnProps,
 } from './number-input.props';
+import { Icon } from '../lib/icon/icon.native';
+import type { IconName } from '../lib/icon/icon-paths';
 
 export interface NumberInputProps
   extends
@@ -97,6 +98,8 @@ export const NumberInput = ({
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
+  // 16px on a touch browser (iOS zoom); otherwise the density's own size stands.
+  const touchFontSize = nativeInputFontSize();
   const state = useNumberInputState({ value, defaultValue, onValueChange, min, max, step });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -177,19 +180,20 @@ export const NumberInput = ({
           compact && styles.inputCompact,
           suppressPlatformFocusRing,
           { fontFamily: body },
+          touchFontSize > textScale.sm.fontSize && { fontSize: touchFontSize },
           { color: disabled ? c.muted : c.inkStrong },
         ]}
         {...props}
       />
       <NumberInputStepper
         label={decrementLabel}
-        glyph="−"
+        icon="minus"
         disabled={decDisabled}
         onPress={() => state.stepBy('decrement')}
       />
       <NumberInputStepper
         label={incrementLabel}
-        glyph="+"
+        icon="plus"
         disabled={incDisabled}
         onPress={() => state.stepBy('increment')}
       />
@@ -210,12 +214,12 @@ export const NumberInput = ({
  */
 function NumberInputStepper({
   label,
-  glyph,
+  icon,
   disabled,
   onPress,
 }: {
   label: string;
-  glyph: string;
+  icon: IconName;
   disabled: boolean;
   onPress: () => void;
 }) {
@@ -244,8 +248,7 @@ function NumberInputStepper({
         focus.ringStyle,
       ]}
     >
-      {/* No body family: −/+ is a glyph in a fixed box, not body copy — it keeps the platform face. */}
-      <Text style={[styles.stepperGlyph, { color: disabled ? c.muted : c.ink }]}>{glyph}</Text>
+      <Icon name={icon} size={14} color={disabled ? c.muted : c.ink} />
     </Pressable>
   );
 }
@@ -261,7 +264,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingHorizontal: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   inputCompact: textScale.ui,
   stepper: {
@@ -271,10 +274,5 @@ const styles = StyleSheet.create({
   },
   stepperDisabled: {
     opacity: 0.4,
-  },
-  stepperGlyph: {
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
   },
 });

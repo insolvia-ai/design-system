@@ -50,9 +50,8 @@ const sizePadX: Record<ToggleSize, number> = { sm: spacing.sm, md: spacing.md };
  * The 44dp hit area for the one size that is under it, exactly as
  * icon-button.native.tsx does it: `hitSlop` grows the touch area without
  * touching layout or paint, and there is no pointer query because a React
- * Native surface is a touchscreen. Only `iconOnly` needs it — a text toggle at
- * `sm` is 32 tall but as wide as its label, and RN cannot express a
- * height-only expansion without also guessing at the width.
+ * Native surface is a touchscreen. A text toggle at `sm` is 32 tall but as
+ * wide as its label, so it grows in height only (`{ top, bottom }`).
  */
 const iconHitSlop: Record<ToggleSize, number> = { sm: 6, md: 0 };
 
@@ -119,7 +118,11 @@ export function Toggle({
       // Required by the type when `iconOnly`; `undefined` sets no label at all
       // otherwise, so a text toggle keeps its name-from-content.
       accessibilityLabel={label}
-      hitSlop={iconOnly ? iconHitSlop[state.size] : 0}
+      hitSlop={
+        iconOnly
+          ? iconHitSlop[state.size]
+          : { top: iconHitSlop[state.size], bottom: iconHitSlop[state.size] }
+      }
       {...webAria}
       disabled={state.disabled}
       onPress={() => state.toggle()}

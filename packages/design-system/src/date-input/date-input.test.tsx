@@ -1,7 +1,6 @@
 // Behavioural tests for the WEB leaf: the field, the button, and the picker it
 // opens. The wheels themselves are DatePicker's tests; what is asserted here is
 // the seam — that typing and picking are two routes to one value.
-import * as React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

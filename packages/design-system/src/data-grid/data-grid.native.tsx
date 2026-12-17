@@ -32,7 +32,6 @@
 // paints on its own — Chrome's blue `outline-style: auto`, nothing to do with
 // this design system — which is the 0.18.0 bug, unfixed here until now. See
 // lib/native-focus.native.ts.
-import * as React from 'react';
 import {
   Pressable,
   ScrollView,
@@ -60,11 +59,13 @@ import {
   cellContent,
   NATIVE_COLUMN_WIDTH,
   sortAccessibilityLabel,
+  sortIcon,
   useDataGridState,
   type DataGridColumn,
   type DataGridOwnProps,
   type DataGridSortDirection,
 } from './data-grid.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface DataGridProps<Row> extends DataGridOwnProps<Row>, Omit<ViewProps, 'style'> {
   /** Plain style only (no function-of-press-state form) — see Field/Accordion/Checkbox. */
@@ -262,18 +263,21 @@ function HeaderCell<Row>({
   const { hovered, hoverProps } = useNativeHover();
   const alignEnd = column.align === 'end';
   const content = (
-    <Text
-      style={[
-        styles.headerText,
-        compact ? styles.headerTextCompact : null,
-        { fontFamily: body, color: c.muted },
-        alignEnd ? styles.textEnd : null,
-      ]}
-      numberOfLines={1}
-    >
-      {column.header}
-      {column.sortable ? (direction === 'asc' ? ' ▲' : direction === 'desc' ? ' ▼' : ' ⇅') : ''}
-    </Text>
+    <View style={[styles.headerContent, alignEnd ? styles.headerContentEnd : null]}>
+      <Text
+        style={[
+          styles.headerText,
+          compact ? styles.headerTextCompact : null,
+          styles.headerTextShrink,
+          { fontFamily: body, color: c.muted },
+          alignEnd ? styles.textEnd : null,
+        ]}
+        numberOfLines={1}
+      >
+        {column.header}
+      </Text>
+      {column.sortable ? <Icon name={sortIcon(direction)} size={12} color={c.muted} /> : null}
+    </View>
   );
 
   return (
@@ -403,6 +407,8 @@ function SelectAllCheckbox({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel="Select all rows"
+      // A 20dp box; 12 a side is the 44dp floor.
+      hitSlop={12}
       accessibilityState={{ checked: state === 'some' ? 'mixed' : checked }}
       // `aria-checked` set directly, alongside `accessibilityState` — see
       // checkbox.native.tsx's header for why: this react-native-web version
@@ -417,18 +423,19 @@ function SelectAllCheckbox({
         styles.checkbox,
         { borderRadius: r.sm, borderWidth: bw.hairline },
         {
-          borderColor: checked || state === 'some' ? c.primary : c.line,
+          borderColor: checked || state === 'some' ? c.primary : c.lineStrong,
           backgroundColor: checked || state === 'some' ? c.primary : c.card,
         },
         focus.ringStyle,
       ]}
     >
-      {/* No body family: ✓ and – are glyphs in a fixed box, not body copy —
-          the same carve-out as Checkbox's tick. */}
       {checked || state === 'some' ? (
-        <Text style={[styles.checkboxGlyph, { color: c.primaryText }]}>
-          {state === 'some' ? '–' : '✓'}
-        </Text>
+        <Icon
+          name={state === 'some' ? 'minus' : 'check'}
+          size={14}
+          strokeWidth={3}
+          color={c.primaryText}
+        />
       ) : null}
     </Pressable>
   );
@@ -451,6 +458,7 @@ function RowCheckbox({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={`Select row ${id}`}
+      hitSlop={12}
       accessibilityState={{ checked }}
       // See `SelectAllCheckbox` above: `aria-checked` set directly because
       // `accessibilityState` alone does not reach the DOM here.
@@ -462,14 +470,13 @@ function RowCheckbox({
         styles.checkbox,
         { borderRadius: r.sm, borderWidth: bw.hairline },
         {
-          borderColor: checked ? c.primary : c.line,
+          borderColor: checked ? c.primary : c.lineStrong,
           backgroundColor: checked ? c.primary : c.card,
         },
         focus.ringStyle,
       ]}
     >
-      {/* A glyph in a fixed box, not body copy — keeps the platform face. */}
-      {checked ? <Text style={[styles.checkboxGlyph, { color: c.primaryText }]}>✓</Text> : null}
+      {checked ? <Icon name="check" size={14} strokeWidth={3} color={c.primaryText} /> : null}
     </Pressable>
   );
 }
@@ -494,6 +501,8 @@ function FooterButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      // ~30dp tall (4 + 20 + 4 + borders); 7 above and below makes 44.
+      hitSlop={{ top: 7, bottom: 7 }}
       disabled={disabled}
       onPress={onPress}
       onFocus={focus.focus}
@@ -542,6 +551,9 @@ const styles = StyleSheet.create({
   headerTextCompact: { ...textScale.xs, fontWeight: '500' },
   cellText: { ...textScale.sm },
   textEnd: { textAlign: 'right' },
+  headerContent: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerContentEnd: { justifyContent: 'flex-end' },
+  headerTextShrink: { flexShrink: 1 },
   emptyCell: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.sm },
   emptyText: { ...textScale.sm, textAlign: 'center' },
   // `borderRadius` applied at render time via `useNativeRadii()` — see this
@@ -552,7 +564,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxGlyph: { fontSize: 14, fontWeight: '700', lineHeight: 16 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

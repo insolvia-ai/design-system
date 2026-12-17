@@ -112,7 +112,7 @@ describe('Input (native leaf)', () => {
   // The body-family seam on a TextInput, which is the path a Text does not
   // exercise: the family lands on the <input> itself rather than on a text
   // node. The default stays the absence of a family, so an app with no
-  // provider types in the platform sans exactly as it did before 0.22.0.
+  // provider types in the platform sans exactly as it did before 0.21.0.
   it('sets no body family with no provider', () => {
     render(<Input aria-label="Callsign" />);
 

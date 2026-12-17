@@ -16,7 +16,7 @@
 //
 // DISMISSAL, and where the two platforms genuinely differ. In a browser this
 // closes on a press outside and on Escape, exactly as the web leaf does. Both
-// halves shipped broken and are fixed in 0.23.0: there was no outside
+// halves shipped broken and are fixed in 0.21.7: there was no outside
 // listener at all, and the Escape binding sat on the TextInput, where
 // react-native-web overwrites it — so once the picker was open the button was
 // the only way back out of it. `useOverlayOutsidePress` is the shared
@@ -48,7 +48,7 @@ import {
   useNativeRadii,
   useNativeBorderWidths,
 } from '../lib/native-theme';
-import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
 // Explicit `.native`, mirroring the `.web` imports in the sibling leaf.
 import { Calendar } from '../calendar/calendar.native';
 import { DatePicker } from '../date-picker/date-picker.native';
@@ -111,6 +111,7 @@ export const DateInput = ({
   const bw = useNativeBorderWidths();
   const compact = useNativeDensity() === 'compact';
   const h = compact ? COMPACT_H : CONTROL_HEIGHT;
+  const inputFontSize = nativeInputFontSize();
   const focus = useNativeFocusRing();
   // TWO RINGS, NOT ONE. The text field and the picker button are two
   // independently focusable controls — under react-native-web both are tab
@@ -323,7 +324,15 @@ export const DateInput = ({
             backgroundColor: disabled ? c.surfaceAlt : c.field,
             color: disabled ? c.muted : c.inkStrong,
           },
-          { fontFamily: body },
+          // 16 on a touch screen (iOS zooms anything smaller) beats compact's 13;
+          // otherwise compact keeps its 13.
+          {
+            fontFamily: body,
+            fontSize:
+              compact && inputFontSize === textScale.sm.fontSize
+                ? textScale.ui.fontSize
+                : inputFontSize,
+          },
           focus.ringStyle,
           style,
         ]}
@@ -375,7 +384,7 @@ const styles = StyleSheet.create({
     height: CONTROL_HEIGHT,
     paddingLeft: spacing.sm,
     paddingRight: CONTROL_HEIGHT,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   button: {
     position: 'absolute',

@@ -9,7 +9,6 @@
 // in CSS, so the offsets are arithmetic over the SAME shared constants — and RN
 // positions an absolute child inside the border, exactly as CSS does, so the
 // two land in the same place.
-import * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ICON, iconFor, type DateInputMode } from './date-input.props';

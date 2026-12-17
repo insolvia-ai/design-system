@@ -1,6 +1,8 @@
 // SHARED — no react-native / react-dom / base-ui import. Pure TS + cn().
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { pressTransition } from '../lib/motion';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
+import type { SpinnerSize } from '../spinner/spinner.props';
 
 export type ButtonIntent = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -90,6 +92,29 @@ export const wrapSizeStyles: Record<ButtonSize, string> = {
   lg: 'min-h-12 gap-2 px-6 py-2.5 text-base compact:min-h-9 compact:px-4 compact:py-1.5 compact:text-[13px]/[18px]',
 };
 
+/**
+ * THE BUSY STATE — `loading` on both leaves, and on IconButton.
+ *
+ * A busy button is NOT a disabled one, and the difference is the whole design:
+ *
+ * - It stays FOCUSABLE. `disabled` takes a `<button>` out of the tab order,
+ *   so a keyboard user who just pressed Save would have focus thrown to
+ *   `<body>` the instant the request started. Instead the leaves announce
+ *   `aria-busy` + `aria-disabled` (native: `accessibilityState.busy` and
+ *   `.disabled`) and simply ignore the press — web swallows the click with
+ *   `preventDefault`, so a `type="submit"` cannot resubmit its form either.
+ * - It keeps its FILL. `disabled` fades to half opacity, which reads as "you
+ *   cannot do this"; a busy button is in the middle of doing it.
+ * - It keeps its WIDTH. The label stays in the layout, transparent, and the
+ *   Spinner is laid over it — so the button does not jump narrower the moment
+ *   it is pressed and back again when the request lands. The label also stays
+ *   the accessible name: a busy "Save" is still "Save", not "Loading".
+ *
+ * The spinner inherits the label's foreground (web `tone="current"`, native
+ * `color`), which is already measured against every fill in `intentStyles`.
+ */
+export const loadingSpinnerSize: Record<ButtonSize, SpinnerSize> = { sm: 'sm', md: 'sm', lg: 'md' };
+
 // The `| undefined` on each member is for `exactOptionalPropertyTypes` (on in
 // tsconfig.base.json): the web leaf forwards `className` straight from its own
 // props, where it is `string | undefined`, and that assignment is an error
@@ -120,7 +145,8 @@ export function buttonClass({
   return cn(
     // A transparent hairline on every intent, so a caller's border colour has
     // a width to land on and no intent's box differs from another's.
-    'inline-flex cursor-pointer items-center justify-center rounded-pill border-hairline border-transparent font-body font-medium no-underline transition-colors',
+    'inline-flex cursor-pointer items-center justify-center rounded-pill border-hairline border-transparent font-body font-medium no-underline',
+    pressTransition,
     // Emitted as a pair with the size row rather than in the base string: a
     // later `whitespace-normal` would merge the earlier `whitespace-nowrap`
     // away, but the fixed `h-*` in `sizeStyles` would survive it and clip the
@@ -131,6 +157,9 @@ export function buttonClass({
     disabledStyles,
     intentStyles[intent],
     wrap ? wrapSizeStyles[size] : sizeStyles[size],
+    // `sm` only: 32px is under the 44px floor on a finger, and the overlay
+    // grows the TARGET without growing the box. `md`/`lg` are past it.
+    size === 'sm' && coarseTouchTarget,
     className,
   );
 }

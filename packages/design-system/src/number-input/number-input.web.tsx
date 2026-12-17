@@ -23,6 +23,8 @@ import {
   useNumberInputState,
   type NumberInputOwnProps,
 } from './number-input.props';
+import { Icon } from '../lib/icon/icon.web';
+import { coarseTouchTarget, touchInputText } from '../lib/styles';
 
 export interface NumberInputProps
   extends
@@ -134,6 +136,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           }}
           className={cn(
             'min-w-0 flex-1 border-0 bg-transparent px-sm font-body text-sm text-ink-strong outline-none compact:px-3 compact:text-[13px]',
+            touchInputText,
             'placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted',
             'touch-manipulation',
           )}
@@ -147,11 +150,14 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           onClick={() => state.stepBy('decrement')}
           className={cn(
             'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-line',
+            // 32 wide: grows sideways over the field; the wrapper's
+            // `overflow-hidden` clips the rest, so this is a partial gain.
+            coarseTouchTarget,
             'text-sm text-ink hover:bg-surface-alt active:bg-line',
             'disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent',
           )}
         >
-          −
+          <Icon name="minus" size={14} />
         </button>
         <button
           type="button"
@@ -161,11 +167,14 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           onClick={() => state.stepBy('increment')}
           className={cn(
             'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-line',
+            // 32 wide: grows sideways over the field; the wrapper's
+            // `overflow-hidden` clips the rest, so this is a partial gain.
+            coarseTouchTarget,
             'text-sm text-ink hover:bg-surface-alt',
             'disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent',
           )}
         >
-          +
+          <Icon name="plus" size={14} />
         </button>
       </div>
     );

@@ -5,12 +5,15 @@
 // accessibilityState/accessibilityRole, and the collapsed panel is unmounted
 // rather than height-animated (no CSS grid trick in RN) — the same idiom
 // accordion.native.tsx uses for its panel, which the panel below also matches
-// in taking arbitrary children rather than prose alone.
+// in taking arbitrary children rather than prose alone. The change is
+// animated the same way Accordion's is: `LayoutAnimation`, configured on the
+// press (`useAnimateNextLayout`).
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { useAnimateNextLayout } from '../lib/native-motion';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -46,12 +49,15 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { toggle, open, disabled } = useCollapsibleRootContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const animateNextLayout = useAnimateNextLayout();
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
   return (
     <Pressable
       accessibilityRole="button"
+      // 36dp tall (8 + 20 + 8): 4 above and below makes 44.
+      hitSlop={{ top: 4, bottom: 4 }}
       // See accordion.native.tsx: react-native-web ignores the nested
       // `accessibilityState`, so the `aria-*` props are what actually reach the
       // DOM on the web build. `disabled` is the exception it does map, but it
@@ -60,7 +66,10 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
       aria-expanded={open}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={toggle}
+      onPress={() => {
+        animateNextLayout();
+        toggle();
+      }}
       {...hoverProps}
       style={({ pressed }) => [
         styles.trigger,
@@ -85,7 +94,7 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
 
 const CollapsiblePanel = ({ children }: { children?: React.ReactNode }) => {
   const { open } = useCollapsibleRootContext('Panel');
-  if (!open) return null; // unmount rather than height-animate — no CSS grid trick in RN
+  if (!open) return null; // unmounted; the Trigger animates the change (LayoutAnimation)
   // A plain View that passes children through — see accordion.native.tsx's
   // panel, which carries the full reasoning including the one asymmetry with
   // the web leaf. A disclosure hides a section of a page, and a section is not

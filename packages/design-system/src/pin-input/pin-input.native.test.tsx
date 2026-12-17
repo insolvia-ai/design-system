@@ -40,6 +40,27 @@ describe('PinInput (native leaf)', () => {
     expect(onComplete).toHaveBeenCalledWith('1234');
   });
 
+  it('hides the field by transparency, never opacity — iOS refuses hold-to-paste at opacity 0', () => {
+    render(<PinInput length={4} />);
+
+    const style = getComputedStyle(screen.getByLabelText('Verification code'));
+    expect(style.opacity).not.toBe('0');
+    // jsdom reports `transparent` resolved, as rgba(0, 0, 0, 0).
+    expect(style.color).toBe('rgba(0, 0, 0, 0)');
+    expect(['transparent', 'rgba(0, 0, 0, 0)']).toContain(style.caretColor);
+  });
+
+  it('takes a pasted code with separators in it, keeping only the code', async () => {
+    const onComplete = vi.fn();
+    const user = userEvent.setup();
+    render(<PinInput length={8} onComplete={onComplete} />);
+
+    await user.click(screen.getByLabelText('Verification code'));
+    await user.paste('1234 5678');
+
+    expect(onComplete).toHaveBeenCalledWith('12345678');
+  });
+
   it('resolves a filled box’s text colour from the ACTIVE scheme, not module load', () => {
     setPrefersColorScheme('dark');
 

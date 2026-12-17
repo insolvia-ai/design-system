@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+
 import { configDefaults, defineConfig } from 'vitest/config';
 
 // Two projects because the package IS two render targets, and each project's
@@ -19,6 +22,11 @@ const webExtensions = ['.web.tsx', '.web.ts', '.mjs', '.js', '.ts', '.jsx', '.ts
 const nativeExtensions = [
   '.native.tsx',
   '.native.ts',
+  // For DEPENDENCIES, not this package (it has no `.web.js`): react-native-svg
+  // ships `ReactNativeSVG.web.js` beside its native entry, and a React Native
+  // consumer's bundler takes the `.web` file when it targets a browser. That
+  // is the pair this project stands in for, so it resolves the same way.
+  '.web.js',
   '.mjs',
   '.js',
   '.ts',
@@ -26,6 +34,18 @@ const nativeExtensions = [
   '.tsx',
   '.json',
 ];
+
+// react-native-svg's BROWSER entry, which is what a React Native consumer's
+// bundler picks when it targets the web. Named by path because the package's
+// `main` is a CommonJS build of the NATIVE entry — resolved by name, Node would
+// `require` it, and it in turn `require`s the real react-native (Flow source,
+// a SyntaxError) instead of the react-native-web alias. From this entry on,
+// every import is relative and goes through Vite, so `.web.js` above and the
+// react-native alias both apply.
+const svgWebEntry = join(
+  dirname(createRequire(import.meta.url).resolve('react-native-svg/package.json')),
+  'lib/module/ReactNativeSVG.web.js',
+);
 
 // `globals` is not for the tests (they import from 'vitest' explicitly) — it
 // is what lets Testing Library register its afterEach auto-cleanup; without it
@@ -49,7 +69,10 @@ export default defineConfig({
       {
         resolve: {
           extensions: nativeExtensions,
-          alias: { 'react-native': 'react-native-web' },
+          alias: [
+            { find: /^react-native-svg$/, replacement: svgWebEntry },
+            { find: 'react-native', replacement: 'react-native-web' },
+          ],
         },
         test: {
           name: 'native',

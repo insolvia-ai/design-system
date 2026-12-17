@@ -59,7 +59,7 @@ const MeterIndicator = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
       <div
         ref={ref}
         className={cn(
-          'h-full rounded-pill bg-primary transition-[width] motion-reduce:transition-none',
+          'h-full rounded-pill bg-primary transition-[width] duration-base ease-standard motion-reduce:transition-none',
           className,
         )}
         style={{ width: `${percent}%`, ...style }}

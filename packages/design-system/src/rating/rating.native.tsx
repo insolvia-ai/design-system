@@ -7,8 +7,8 @@
 // (U+2605, filled) and ☆ (U+2606, empty). The two leaves therefore draw the
 // star from two different SOURCES — a self-computed vector path on web, a
 // font glyph here — and are held to agreeing only on SIZE (`sizeBoxPx`,
-// shared) and COLOUR (`c.primary` / `c.line`, the same tokens the web leaf's
-// `text-primary`/`text-line` resolve to); the workbench's side-by-side panes
+// shared) and COLOUR (`c.primary` / `c.lineStrong`, the same tokens the web leaf's
+// `text-primary`/`text-line-strong` resolve to); the workbench's side-by-side panes
 // are what actually verifies that agreement.
 //
 // NO HOVER. A touch surface has no pointer that can rest over a target
@@ -22,7 +22,7 @@
 // radio-group.props.ts draws between its web and native leaves, and for the
 // same reason: only the web leaf has a notion of tab order.
 import * as React from 'react';
-import { Pressable, Text, View, type ViewProps } from 'react-native';
+import { Pressable, View, type ViewProps } from 'react-native';
 
 import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors } from '../lib/native-theme';
@@ -35,6 +35,7 @@ import {
   type RatingOwnProps,
   type RatingSize,
 } from './rating.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface RatingProps extends Omit<ViewProps, 'style'>, RatingOwnProps {
   style?: ViewProps['style'];
@@ -86,15 +87,14 @@ export function Rating({
         {items.map((n) => {
           const filled = n <= (state.value ?? 0);
           return (
-            // No body family: a ★/☆ glyph in a fixed box, not body copy, so
-            // it keeps the platform face when a ThemeProvider names one.
-            <Text
+            <Icon
               key={n}
-              accessible={false}
-              style={{ fontSize: box, lineHeight: box, color: filled ? c.primary : c.line }}
-            >
-              {filled ? '★' : '☆'}
-            </Text>
+              name="star"
+              filled={filled}
+              strokeWidth={1.5}
+              size={box}
+              color={filled ? c.primary : c.lineStrong}
+            />
           );
         })}
       </View>
@@ -187,10 +187,13 @@ function RatingItem({
         focus.ringStyle,
       ]}
     >
-      {/* No body family: a ★/☆ glyph in a fixed box, same as the readOnly branch. */}
-      <Text style={{ fontSize: box, lineHeight: box, color: filled ? c.primary : c.line }}>
-        {filled ? '★' : '☆'}
-      </Text>
+      <Icon
+        name="star"
+        filled={filled}
+        strokeWidth={1.5}
+        size={box}
+        color={filled ? c.primary : c.lineStrong}
+      />
     </Pressable>
   );
 }

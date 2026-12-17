@@ -7,7 +7,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   DEFAULT_NAV_LABEL,
   SidebarContext,
@@ -18,6 +18,7 @@ import {
   type SidebarItemOwnProps,
   type SidebarRootOwnProps,
 } from './sidebar.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface SidebarRootProps
   extends Omit<React.ComponentPropsWithoutRef<'div'>, 'onChange'>, SidebarRootOwnProps {}
@@ -31,8 +32,15 @@ const SidebarRoot = React.forwardRef<HTMLDivElement, SidebarRootProps>(
           ref={ref}
           data-collapsed={ctx.collapsed ? '' : undefined}
           style={{ width: ctx.collapsed ? sidebarWidth.collapsed : sidebarWidth.expanded }}
+          // A DELIBERATE exception to "animate transform and opacity only".
+          // Collapsing is a layout change — the content beside the sidebar
+          // has to reflow into the space it gives up — and a `scale` or
+          // `translate` moves the paint without moving the box, so the page
+          // would jump at one end of the animation or the other. Width is the
+          // property that actually changes, so width is what moves; reduced
+          // motion snaps it.
           className={cn(
-            'flex h-full flex-col gap-sm border-r-hairline border-line bg-canvas py-md transition-[width] motion-reduce:transition-none',
+            'flex h-full flex-col gap-sm border-r-hairline border-line bg-canvas py-md transition-[width] duration-base ease-standard motion-reduce:transition-none',
             className,
           )}
           {...props}
@@ -102,13 +110,16 @@ const SidebarToggle = React.forwardRef<HTMLButtonElement, React.ComponentPropsWi
         }}
         className={cn(
           'ml-auto flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt',
+          coarseTouchTarget,
           focusRing,
           disabledStyles,
           className,
         )}
         {...props}
       >
-        <span aria-hidden="true">{children ?? (collapsed ? '»' : '«')}</span>
+        <span aria-hidden="true" className="inline-flex">
+          {children ?? <Icon name={collapsed ? 'chevrons-right' : 'chevrons-left'} />}
+        </span>
       </button>
     );
   },

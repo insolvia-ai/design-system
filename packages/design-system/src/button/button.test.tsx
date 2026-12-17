@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -106,5 +107,57 @@ describe('Button', () => {
       expect(screen.getByTestId(`btn-${size}`)).toHaveClass(`min-h-${height}`);
       unmount();
     }
+  });
+
+  // Busy is not disabled: focus must survive the press that started the
+  // request, and the label must keep both the width and the name.
+  it('goes busy without going disabled: focusable, named, and inert', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" loading onClick={onClick}>
+          Save
+        </Button>
+      </form>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    // `preventDefault` on the click is what stops a resubmit.
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(button).toHaveFocus();
+  });
+
+  it('lays the spinner over a transparent label rather than replacing it', () => {
+    render(<Button loading>Save</Button>);
+
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(screen.getByText('Save')).toHaveClass('opacity-0');
+    // The spinner is decorative inside the button — hidden from the tree, so
+    // it is not read into the button's name.
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    const spinner = button.querySelector('[role="progressbar"]');
+    expect(spinner?.closest('[aria-hidden="true"]')).not.toBeNull();
+    // It inherits the label's foreground, so it shows on every fill.
+    expect(button.querySelector('.animate-spin')).toHaveClass('border-t-current');
+    // And it does not give under the press it is ignoring.
+    expect(button).toHaveClass('active:scale-100');
+    expect(button).not.toHaveClass('active:scale-[0.97]');
+  });
+
+  it('carries no busy attributes when idle', () => {
+    render(<Button>Save</Button>);
+
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).not.toHaveAttribute('aria-busy');
+    expect(button).not.toHaveAttribute('aria-disabled');
   });
 });

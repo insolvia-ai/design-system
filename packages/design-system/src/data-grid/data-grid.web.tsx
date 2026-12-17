@@ -14,24 +14,26 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { coarseTouchTarget, focusRing } from '../lib/styles';
 import {
   cellContent,
+  sortIcon,
   useDataGridState,
   type DataGridOwnProps,
   type DataGridSortDirection,
 } from './data-grid.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface DataGridProps<Row>
   extends
     DataGridOwnProps<Row>,
     Omit<React.ComponentPropsWithoutRef<'table'>, keyof DataGridOwnProps<Row> | 'children'> {}
 
-/** `▲`/`▼` for the active column, a fainter double-arrow for a sortable-but-unsorted one — `aria-hidden`, the state itself lives in `aria-sort`. */
+/** An up/down arrow for the active column, a fainter double-arrow for a sortable-but-unsorted one — `aria-hidden`, the state itself lives in `aria-sort`. */
 function SortGlyph({ direction }: { direction: DataGridSortDirection | null }) {
   return (
-    <span aria-hidden="true" className={cn('text-xs', direction === null && 'text-muted')}>
-      {direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '⇅'}
+    <span aria-hidden="true" className={cn('inline-flex', direction === null && 'text-muted')}>
+      <Icon name={sortIcon(direction)} size={12} />
     </span>
   );
 }
@@ -100,14 +102,18 @@ export function DataGrid<Row>({
             <tr>
               {selectable ? (
                 <th scope="col" className={cn('w-10 rounded-l-md bg-header px-sm', rowHeightClass)}>
-                  <input
-                    ref={headerCheckboxRef}
-                    type="checkbox"
-                    aria-label="Select all rows"
-                    checked={state.headerSelectState === 'all'}
-                    onChange={(event) => state.toggleAllSelected(event.target.checked)}
-                    className={cn('size-4 touch-manipulation', focusRing)}
-                  />
+                  {/* The label is the 44px target: an <input> cannot draw the
+                      overlay itself, and a tap on a label toggles its input. */}
+                  <label className={cn('inline-flex align-middle', coarseTouchTarget)}>
+                    <input
+                      ref={headerCheckboxRef}
+                      type="checkbox"
+                      aria-label="Select all rows"
+                      checked={state.headerSelectState === 'all'}
+                      onChange={(event) => state.toggleAllSelected(event.target.checked)}
+                      className={cn('size-4 touch-manipulation', focusRing)}
+                    />
+                  </label>
                 </th>
               ) : null}
               {columns.map((column) => {
@@ -185,13 +191,15 @@ export function DataGrid<Row>({
                   >
                     {selectable ? (
                       <td className="px-sm align-middle">
-                        <input
-                          type="checkbox"
-                          aria-label={`Select row ${id}`}
-                          checked={isSelected}
-                          onChange={(event) => state.toggleRowSelected(id, event.target.checked)}
-                          className={cn('size-4 touch-manipulation', focusRing)}
-                        />
+                        <label className={cn('inline-flex align-middle', coarseTouchTarget)}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select row ${id}`}
+                            checked={isSelected}
+                            onChange={(event) => state.toggleRowSelected(id, event.target.checked)}
+                            className={cn('size-4 touch-manipulation', focusRing)}
+                          />
+                        </label>
                       </td>
                     ) : null}
                     {columns.map((column) => (
@@ -224,6 +232,8 @@ export function DataGrid<Row>({
               onClick={() => state.setPage(state.page - 1)}
               className={cn(
                 'rounded-md border-hairline border-line px-sm py-1 text-ink touch-manipulation hover:bg-surface-alt active:bg-line',
+                // ~30px tall; the overlay takes the target to 44.
+                coarseTouchTarget,
                 'disabled:pointer-events-none disabled:opacity-50',
                 focusRing,
               )}
@@ -236,6 +246,8 @@ export function DataGrid<Row>({
               onClick={() => state.setPage(state.page + 1)}
               className={cn(
                 'rounded-md border-hairline border-line px-sm py-1 text-ink touch-manipulation hover:bg-surface-alt active:bg-line',
+                // ~30px tall; the overlay takes the target to 44.
+                coarseTouchTarget,
                 'disabled:pointer-events-none disabled:opacity-50',
                 focusRing,
               )}

@@ -10,7 +10,6 @@
 // what running prose already is; rendered on its own it shrink-wraps its
 // label without any style declaring so. So this leaf declares nothing for
 // size, deliberately, matching the web leaf's plain inline `<a>`.
-import * as React from 'react';
 import { Linking, StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useNativeFocusRing } from '../lib/native-focus';

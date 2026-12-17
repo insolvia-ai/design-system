@@ -29,6 +29,7 @@ import {
   type SidebarItemOwnProps,
   type SidebarRootOwnProps,
 } from './sidebar.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface SidebarRootProps extends ViewProps, SidebarRootOwnProps {
   children?: React.ReactNode;
@@ -112,15 +113,20 @@ const SidebarToggle = ({ children }: { children?: React.ReactNode }) => {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={toggleLabel(collapsed)}
+      // 32dp box; 6 a side makes 44.
+      hitSlop={6}
       accessibilityState={{ expanded: !collapsed }}
       {...webAria}
       onPress={toggle}
       style={[styles.toggle, { borderRadius: r.md }]}
     >
-      {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-      <Text style={[styles.toggleGlyph, { color: c.muted }]}>
-        {children ?? (collapsed ? '»' : '«')}
-      </Text>
+      {children === undefined ? (
+        <Icon name={collapsed ? 'chevrons-right' : 'chevrons-left'} color={c.muted} />
+      ) : (
+        // A caller's glyph in a fixed box, not body copy — it keeps the
+        // platform face on purpose.
+        <Text style={[styles.toggleGlyph, { color: c.muted }]}>{children}</Text>
+      )}
     </Pressable>
   );
 };

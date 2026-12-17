@@ -1,6 +1,6 @@
 {
   "name": "@insolvia-ai/design-system",
-  "version": "0.26.0",
+  "version": "0.30.0",
   "description": "An owned, platform-split design system: one props module per component, a React DOM + Tailwind web leaf, and a React Native leaf over @insolvia-ai/tokens.",
   "type": "module",
   "license": "UNLICENSED",
@@ -57,7 +57,15 @@
     "resolve from the CONSUMER's own dependencies (a React Native consumer",
     "declares tokens itself). Declaring it here would buy documentation and",
     "charge every web consumer an install. This comment is that documentation",
-    "instead."
+    "instead.",
+    "",
+    "react-native-svg is undeclared for the same reason as react-native: only",
+    "the native leaves import it (src/lib/icon/icon.native.tsx draws the",
+    "package's own chevrons, ticks and close marks through it), no web resolver",
+    "can reach them, and declaring it — even as an 'optional' peer, which",
+    "GitHub Packages turns into a required one — would make every web consumer",
+    "install a native SVG renderer it never loads. A React Native consumer",
+    "installs it itself; the design-system-setup skill says so."
   ],
   "files": [
     "src",
@@ -75,8 +83,9 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.native.json && tsc -p tsconfig.native.test.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.native.json && tsc -p tsconfig.native.expo.json && tsc -p tsconfig.native.test.json",
     "typecheck:native": "tsc -p tsconfig.native.json",
+    "typecheck:native-expo": "tsc -p tsconfig.native.expo.json",
     "typecheck:native-test": "tsc -p tsconfig.native.test.json",
     "test": "vitest run",
     "typecheck:web": "tsc -p tsconfig.json"
@@ -106,6 +115,11 @@
     "react-native-web is the native tests' renderer: the vitest `native` project",
     "aliases react-native to it, the same pair a React Native consumer uses on",
     "the web.",
+    "react-native-svg is pinned EXACT to what a React Native consumer installs",
+    "beside react-native 0.86 (15.15.4; its peers are react and react-native",
+    "`*`), so the icon leaf typechecks and its native tests render against a",
+    "real copy. The vitest `native` project points it at its BROWSER entry",
+    "(vitest.config.ts) — the pair a React Native consumer ships on web.",
     "jsdom is on 30 rather than the 25 this package arrived with, purely to",
     "drop a deprecated transitive (whatwg-encoding). It is test-only, so the",
     "published artifact is byte-identical — the version bump exists only",
@@ -129,6 +143,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.0",
+    "react-native-svg": "15.15.4",
     "react-native-web": "0.21.2",
     "tailwindcss": "^4.3.3"
   },

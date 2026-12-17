@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     height: 40,
     width: '100%',
     paddingHorizontal: spacing.sm,
-    fontSize: 14,
+    fontSize: textScale.sm.fontSize,
   },
   // The focus ring moved to lib/native-focus.native.ts, so every native
   // control draws the same one — it lived here alone for too long.

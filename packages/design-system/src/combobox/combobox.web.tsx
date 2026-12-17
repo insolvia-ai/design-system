@@ -11,7 +11,8 @@ import * as React from 'react';
 
 import { FieldContext } from '../field/field.props';
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { anchoredEnter } from '../lib/motion';
+import { focusRing, touchInputText } from '../lib/styles';
 import { getListboxId, getOptionId } from '../select/select.props';
 import {
   comboboxKeyIntent,
@@ -134,6 +135,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             // trigger and every Wheel row already hold.
             'h-11 w-full rounded-md border-hairline border-field-line bg-field px-sm font-body text-sm text-ink-strong compact:h-8 compact:px-3 compact:text-[13px]',
             'hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
+            touchInputText,
             'placeholder:text-muted',
             focusRing,
             'touch-manipulation',
@@ -161,6 +163,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             className={cn(
               'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border-hairline border-popover-line bg-popover py-xs',
               'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:px-0 compact:py-[7px]',
+              'origin-top',
+              anchoredEnter,
             )}
           >
             {visible.map((option) => {
@@ -206,6 +210,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             className={cn(
               'absolute z-10 mt-xs w-full rounded-md border-hairline border-popover-line bg-popover px-sm py-sm',
               'font-body text-sm text-muted shadow-popover compact:rounded-lg',
+              'origin-top',
+              anchoredEnter,
             )}
           >
             {emptyMessage}

@@ -26,6 +26,7 @@ import {
   useToastStore,
   type ToastIntent,
 } from './toast.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface ToastProviderProps {
   children?: React.ReactNode;
@@ -102,11 +103,12 @@ const ToastViewport = ({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={dismissLabel}
+            // A 22×14 mark: 15 a side makes it a 44dp target.
+            hitSlop={15}
             onPress={() => api.remove(toast.id)}
             style={styles.dismiss}
           >
-            {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-            <Text style={[styles.dismissGlyph, { color: c.muted }]}>&#215;</Text>
+            <Icon name="close" size={14} color={c.muted} />
           </Pressable>
         </View>
       ))}
@@ -146,5 +148,4 @@ const styles = StyleSheet.create({
   title: { ...textScale.ui, fontWeight: '600' },
   description: { ...textScale.ui },
   dismiss: { paddingHorizontal: spacing.xs },
-  dismissGlyph: { fontSize: 14, lineHeight: 14 },
 });

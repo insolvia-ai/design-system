@@ -6,7 +6,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   SwitchContext,
   useSwitchContext,
@@ -52,11 +52,13 @@ const SwitchRoot = React.forwardRef<HTMLButtonElement, SwitchRootProps>(
             if (!event.defaultPrevented) state.toggle();
           }}
           className={cn(
-            'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors',
+            'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors duration-fast ease-standard',
             // fieldLine, not line: the off track must meet 3:1 against its surface (WCAG 1.4.11).
             'data-[state=unchecked]:bg-field-line data-[state=checked]:bg-primary',
             focusRing,
             'touch-manipulation',
+            // A 24px-tall track: the target grows to 44, the track does not.
+            coarseTouchTarget,
             disabledStyles,
             className,
           )}
@@ -78,7 +80,7 @@ const SwitchThumb = React.forwardRef<HTMLSpanElement, React.ComponentPropsWithou
         ref={ref}
         data-state={checked ? 'checked' : 'unchecked'}
         className={cn(
-          'pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-pill bg-card shadow-sm transition-transform motion-reduce:transition-none',
+          'pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-pill bg-card shadow-sm transition-transform duration-fast ease-standard motion-reduce:transition-none',
           'data-[state=checked]:translate-x-[22px]',
           className,
         )}

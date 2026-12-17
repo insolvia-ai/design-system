@@ -89,7 +89,7 @@ describe('Field (native leaf)', () => {
   });
 
   // The body-family seam, on the three texts a Field renders itself and on the
-  // control it wires. Before 0.22.0 none of them set a family, so a React
+  // control it wires. Before 0.21.0 none of them set a family, so a React
   // Native consumer branding its body face got a label in the platform sans
   // above an input in the platform sans, both beside copy in the brand face.
   it('sets no body family with no provider', () => {

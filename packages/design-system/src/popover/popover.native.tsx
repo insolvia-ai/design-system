@@ -187,7 +187,13 @@ const PopoverClose = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   return (
-    <Pressable accessibilityRole="button" onPress={() => setOpen(false)} style={styles.close}>
+    <Pressable
+      accessibilityRole="button"
+      // 28dp tall (4 + 20 + 4): 8 above and below makes 44.
+      hitSlop={{ top: 8, bottom: 8 }}
+      onPress={() => setOpen(false)}
+      style={styles.close}
+    >
       <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
   );

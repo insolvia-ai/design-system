@@ -24,7 +24,7 @@ import { FieldContext } from '../field/field.props';
 // header.
 import { controlBox, useInputState } from '../input/input.props';
 import { cn } from '../lib/cn';
-import { focusRing } from '../lib/styles';
+import { coarseTouchTarget, focusRing } from '../lib/styles';
 import {
   DEFAULT_AUTO_COMPLETE,
   DEFAULT_HIDE_LABEL,
@@ -127,6 +127,8 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           className={cn(
             'flex shrink-0 items-center justify-center text-muted hover:text-ink',
             'disabled:pointer-events-none disabled:opacity-50',
+            // A 16px eye: the overlay is the target, the field keeps its look.
+            coarseTouchTarget,
             focusRing,
             'touch-manipulation',
           )}

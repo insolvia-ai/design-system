@@ -12,14 +12,25 @@
 // NEAREST menu is the one being walked, so a parent never arrows into its
 // child's rows; and each menu's key handler ignores keys that were pressed
 // inside a nested menu, so one keystroke is answered by exactly one menu.
+//
+// ON A DEVICE THAT CANNOT HOVER, a sub-menu drills down instead: its rows
+// replace the menu's in the same surface, under a Back row (dropdown.props.ts
+// has the why). The mode is `(hover: none)` rather than `(pointer: coarse)`
+// because hover is what the flyout depends on: a tablet with a trackpad
+// attached hovers and keeps the flyout, and a stylus is coarse-free but still
+// cannot rest on a row.
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
+import { anchoredEnter } from '../lib/motion';
 import { disabledStyles, focusRing } from '../lib/styles';
 import {
   DropdownContext,
+  DropdownLevelContext,
   DropdownSubContext,
+  useDrilledAway,
   useDropdownContext,
+  useDropdownLevel,
   useDropdownState,
   useDropdownSubContext,
   useDropdownSubState,
@@ -28,6 +39,7 @@ import {
   type DropdownRootOwnProps,
   type DropdownSubOwnProps,
 } from './dropdown.props';
+import { Icon } from '../lib/icon/icon.web';
 
 const ITEM_SELECTOR =
   '[role="menuitem"]:not([aria-disabled="true"]), [role="menuitemradio"]:not([aria-disabled="true"])';
@@ -38,8 +50,28 @@ function items(menu: HTMLElement | null): HTMLElement[] {
   // Scoped to THIS menu: a sub-menu's rows are descendants of the parent's
   // node too, and without the filter End would land on the last row of
   // whichever flyout happened to be open.
+  // And visible: a drilled-in menu hides its other rows with `hidden`, which
+  // takes them out of the walk as well as off the screen.
   return Array.from(menu.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(
-    (item) => item.closest(MENU_SELECTOR) === menu,
+    (item) => item.closest(MENU_SELECTOR) === menu && !item.closest('[hidden]'),
+  );
+}
+
+const HOVERLESS = '(hover: none)';
+
+function subscribeHoverless(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const query = window.matchMedia(HOVERLESS);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** True on a device whose primary pointer cannot hover — a touch screen. */
+function useHoverless(): boolean {
+  return React.useSyncExternalStore(
+    subscribeHoverless,
+    () => typeof window.matchMedia === 'function' && window.matchMedia(HOVERLESS).matches,
+    () => false,
   );
 }
 
@@ -111,8 +143,10 @@ function useMergedRef<T>(
 const menuSurface =
   'z-20 flex w-max min-w-[12rem] flex-col rounded-md border-hairline border-popover-line bg-popover py-xs font-body text-sm text-ink compact:rounded-lg compact:px-0 compact:py-[7px]';
 
+// `[&[hidden]]:hidden` because `flex` would otherwise beat the browser's own
+// `[hidden]` rule wherever Tailwind's preflight is not loaded.
 const itemSurface =
-  'group flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center gap-sm px-sm py-xs text-left hover:bg-popover-hover focus:bg-popover-hover focus:outline-none compact:mx-[6px] compact:w-[calc(100%-12px)] compact:min-h-8 compact:rounded-md compact:py-0 compact:pl-sm compact:pr-[12px] compact:text-[13px]';
+  '[&[hidden]]:hidden group flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center gap-sm px-sm py-xs text-left hover:bg-popover-hover focus:bg-popover-hover focus:outline-none compact:mx-[6px] compact:w-[calc(100%-12px)] compact:min-h-8 compact:rounded-md compact:py-0 compact:pl-sm compact:pr-[12px] compact:text-[13px]';
 
 /** The leading icon: a 16px box, `ink` whenever its row is highlighted. */
 function RowIcon({ icon, inert = false }: { icon: React.ReactNode; inert?: boolean }) {
@@ -199,6 +233,7 @@ const DropdownContent = React.forwardRef<HTMLDivElement, DropdownContentProps>(
   ({ className, children, onKeyDown, ...props }, ref) => {
     const { open, setOpen, menuId, triggerId } = useDropdownContext('Content');
     const [menuRef, setRefs] = useMergedRef(ref);
+    const level = useDropdownLevel();
 
     // Mounted only while open, so mount IS open: focus the first item, and
     // hand focus back to the trigger on the way out. Without the return leg a
@@ -241,10 +276,16 @@ const DropdownContent = React.forwardRef<HTMLDivElement, DropdownContentProps>(
         role="menu"
         aria-labelledby={triggerId}
         onKeyDown={handleKeyDown}
-        className={cn('absolute left-0 top-full mt-xs', menuSurface, 'shadow-popover', className)}
+        className={cn(
+          'absolute left-0 top-full mt-xs origin-top-left',
+          menuSurface,
+          'shadow-popover',
+          anchoredEnter,
+          className,
+        )}
         {...props}
       >
-        {children}
+        <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
       </div>
     );
   },
@@ -260,9 +301,11 @@ const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
     ref,
   ) => {
     const { setOpen } = useDropdownContext('Item');
+    const away = useDrilledAway();
     return (
       <button
         ref={ref}
+        hidden={away || undefined}
         type="button"
         role={checked === undefined ? 'menuitem' : 'menuitemradio'}
         aria-checked={checked}
@@ -341,6 +384,7 @@ const DropdownLabel = React.forwardRef<HTMLDivElement, React.ComponentPropsWitho
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      hidden={useDrilledAway() || undefined}
       role="presentation"
       className={cn(
         'px-sm py-xs font-body text-xs font-semibold text-muted compact:px-[14px]',
@@ -356,6 +400,7 @@ const DropdownDivider = React.forwardRef<HTMLDivElement, React.ComponentPropsWit
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      hidden={useDrilledAway() || undefined}
       role="separator"
       className={cn('my-xs h-(--border-width-hairline) bg-popover-line', className)}
       {...props}
@@ -372,19 +417,29 @@ export interface DropdownSubProps extends DropdownSubOwnProps {
 }
 
 /**
- * Wraps one `SubTrigger` and its `SubContent`. The wrapper is what the flyout
- * anchors to, and it is the hover boundary: the pointer leaving the trigger
- * AND the flyout together is what closes it, so crossing from one to the
- * other never does. `role="none"` keeps it out of the accessibility tree — a
- * `menu` may only own items, groups, separators and menus, and this is none
+ * Wraps one `SubTrigger` and its `SubContent`. As a flyout, the wrapper is
+ * what it anchors to, and it is the hover boundary: the pointer leaving the
+ * trigger AND the flyout together is what closes it, so crossing from one to
+ * the other never does. `role="none"` keeps it out of the accessibility tree —
+ * a `menu` may only own items, groups, separators and menus, and this is none
  * of those.
  */
 const DropdownSub = ({ open, defaultOpen, onOpenChange, children }: DropdownSubProps) => {
-  const ctx = useDropdownSubState(open, defaultOpen, onOpenChange);
-  const { setOpen } = ctx;
+  const ctx = useDropdownSubState(open, defaultOpen, onOpenChange, useHoverless());
+  const { setOpen, drill, subMenuId } = ctx;
+  const away = useDrilledAway(subMenuId);
   return (
     <DropdownSubContext.Provider value={ctx}>
-      <div role="none" className="relative" onPointerLeave={() => setOpen(false)}>
+      <div
+        role="none"
+        hidden={away || undefined}
+        className="relative"
+        onPointerLeave={(event) => {
+          // A finger lifting off fires pointerleave too, right after the tap
+          // that opened the sub — only a mouse leaving means "moved away".
+          if (!drill && event.pointerType === 'mouse') setOpen(false);
+        }}
+      >
         {children}
       </div>
     </DropdownSubContext.Provider>
@@ -399,23 +454,26 @@ export interface DropdownSubTriggerProps
 const HOVER_OPEN_DELAY_MS = 100;
 
 /**
- * A menu item that opens a flyout instead of running a command. Hover opens
- * it after a short delay; so do ArrowRight, Enter and Space, which also move
- * focus into it — the pointer user can see the flyout, the keyboard user has
- * to be put there.
+ * A menu item that opens a sub-menu instead of running a command. A mouse
+ * resting on it opens the flyout after a short delay; ArrowRight, Enter, Space
+ * and a press open it too, and move focus into it — the pointer user can see
+ * the flyout, the keyboard user has to be put there. On a touch screen it
+ * drills down, and hides itself while drilled in: the Back row repeats its label.
  */
 const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTriggerProps>(
   (
     { className, children, icon, onClick, onKeyDown, onPointerEnter, onPointerLeave, ...props },
     ref,
   ) => {
-    const { open, setOpen, subMenuId, subTriggerId, focusOnOpen } =
+    const { open, setOpen, subMenuId, subTriggerId, focusOnOpen, drill, setLabel } =
       useDropdownSubContext('SubTrigger');
     const hoverTimer = React.useRef<number | undefined>(undefined);
     React.useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
 
+    React.useLayoutEffect(() => setLabel(children), [children, setLabel]);
+
     const openAndFocus = () => {
-      // The flyout mounts on the next commit; its own effect focuses the
+      // The sub-menu mounts on the next commit; its own effect focuses the
       // first row when it does (see `SubContent`). A synchronous focus here
       // would find nothing to land on.
       focusOnOpen.current = true;
@@ -426,6 +484,7 @@ const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTrigge
       <button
         ref={ref}
         id={subTriggerId}
+        hidden={(drill && open) || undefined}
         type="button"
         role="menuitem"
         tabIndex={-1}
@@ -435,6 +494,10 @@ const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTrigge
         onPointerEnter={(event) => {
           onPointerEnter?.(event);
           if (event.defaultPrevented) return;
+          // A tap arrives as a pointerenter first (iOS Safari: pointerType
+          // "touch"), and its click would then toggle the sub straight shut.
+          // Only a mouse hovers.
+          if (drill || event.pointerType !== 'mouse') return;
           window.clearTimeout(hoverTimer.current);
           hoverTimer.current = window.setTimeout(() => {
             focusOnOpen.current = false;
@@ -467,18 +530,9 @@ const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, DropdownSubTrigge
       >
         <RowIcon icon={icon} />
         {children}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="ml-auto size-4 shrink-0 text-muted"
-        >
-          <path d="M6 4l4 4-4 4" />
-        </svg>
+        <span aria-hidden="true" className="ml-auto inline-flex shrink-0 text-muted">
+          <Icon name="chevron-right" size={16} />
+        </span>
       </button>
     );
   },
@@ -490,15 +544,17 @@ export type DropdownSubContentProps = React.ComponentPropsWithoutRef<'div'>;
 const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentProps>(
   ({ className, children, onKeyDown, ...props }, ref) => {
     const { setOpen: setRootOpen } = useDropdownContext('SubContent');
-    const { open, setOpen, subMenuId, subTriggerId, focusOnOpen } =
+    const { open, setOpen, subMenuId, subTriggerId, focusOnOpen, drill, label } =
       useDropdownSubContext('SubContent');
     const [menuRef, setRefs] = useMergedRef(ref);
+    const level = useDropdownLevel();
     // Flies out to the right unless that would cross the viewport's edge, in
     // which case it mirrors to the left. Measured once per open, before paint.
+    // A drilled-in list sits in the menu's own flow, so it never flips.
     const [flip, setFlip] = React.useState(false);
     React.useLayoutEffect(() => {
       const menu = menuRef.current;
-      if (!open || !menu) {
+      if (!open || drill || !menu) {
         setFlip(false);
         return;
       }
@@ -506,18 +562,20 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
       const parent = menu.parentElement?.getBoundingClientRect();
       const viewport = document.documentElement.clientWidth;
       setFlip(rect.right > viewport && (parent?.left ?? 0) - rect.width >= 0);
-    }, [open, menuRef]);
+    }, [open, drill, menuRef]);
 
     // Same in-and-out leg as Content, ONE difference: focus moves in only
     // when a key or a press opened the flyout. A hover-opened flyout must not
     // pull focus — the pointer is on the trigger and the arrows should keep
-    // walking the parent menu — and the trigger says which it was.
+    // walking the parent menu — and the trigger says which it was. A
+    // drilled-in list always takes focus, onto its Back row: the row that
+    // opened it is hidden, so focus left there would be nowhere.
     React.useEffect(() => {
       if (!open) return undefined;
-      if (focusOnOpen.current) focusItem(menuRef.current, 0);
+      if (focusOnOpen.current || drill) focusItem(menuRef.current, 0);
       focusOnOpen.current = false;
       return () => {
-        // Return focus only if it was IN the flyout. When the whole menu
+        // Return focus only if it was IN the sub-menu. When the whole menu
         // closes, Content's cleanup has already put focus on the root
         // trigger, and this must not steal it back to a row that is gone.
         const active = document.activeElement;
@@ -525,7 +583,7 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
           document.getElementById(subTriggerId)?.focus();
         }
       };
-    }, [open, subTriggerId, menuRef, focusOnOpen]);
+    }, [open, subTriggerId, menuRef, focusOnOpen, drill]);
 
     if (!open) return null;
 
@@ -539,7 +597,8 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
         case 'ArrowLeft':
         case 'Escape':
           // APG: Escape closes the menu that CONTAINS focus and returns focus
-          // to where it was opened from — one level, not the whole tree.
+          // to where it was opened from — one level, not the whole tree. A
+          // drilled-in list goes back one level the same way.
           event.preventDefault();
           event.stopPropagation();
           setOpen(false);
@@ -550,6 +609,10 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
       }
     };
 
+    // Hidden, like every other row here, once a Sub inside this list drills
+    // in further: Back goes one level at a time.
+    const deeper = level.drilled !== null || undefined;
+
     return (
       <div
         ref={setRefs}
@@ -557,21 +620,57 @@ const DropdownSubContent = React.forwardRef<HTMLDivElement, DropdownSubContentPr
         role="menu"
         aria-labelledby={subTriggerId}
         onKeyDown={handleKeyDown}
-        // Overlapping the parent panel's edge by 2px, its first row level with
-        // the trigger (the negative top cancels the surface's own padding). No
-        // gap on purpose: a gap is a place the pointer can be that is neither
-        // on the trigger nor in the flyout, and the wrapper would close it
-        // mid-crossing.
+        // As a flyout: overlapping the parent panel's edge by 2px, its first
+        // row level with the trigger (the negative top cancels the surface's
+        // own padding). No gap on purpose: a gap is a place the pointer can be
+        // that is neither on the trigger nor in the flyout, and the wrapper
+        // would close it mid-crossing. Drilled in: no surface of its own — it
+        // IS the menu's surface now, in the rows' place.
         className={cn(
-          'absolute -top-xs compact:-top-[7px]',
-          flip ? 'right-[calc(100%-2px)]' : 'left-[calc(100%-2px)]',
-          menuSurface,
-          'shadow-popover-nested',
+          drill
+            ? 'flex flex-col'
+            : cn(
+                'absolute -top-xs compact:-top-[7px]',
+                flip
+                  ? 'right-[calc(100%-2px)] origin-top-right'
+                  : 'left-[calc(100%-2px)] origin-top-left',
+                menuSurface,
+                'shadow-popover-nested',
+                anchoredEnter,
+              ),
           className,
         )}
         {...props}
       >
-        {children}
+        {drill && (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              hidden={deeper}
+              // Named "Back <the trigger's name>", whatever the label is made
+              // of: a referenced node counts even while hidden.
+              aria-labelledby={`${subMenuId}-back ${subTriggerId}`}
+              onClick={() => setOpen(false)}
+              className={cn(itemSurface, 'gap-xs font-semibold')}
+            >
+              <span id={`${subMenuId}-back`} hidden>
+                Back
+              </span>
+              <span aria-hidden="true" className="inline-flex text-muted">
+                <Icon name="chevron-left" size={14} />
+              </span>
+              {label}
+            </button>
+            <div
+              hidden={deeper}
+              role="separator"
+              className="my-xs h-(--border-width-hairline) bg-popover-line"
+            />
+          </>
+        )}
+        <DropdownLevelContext.Provider value={level}>{children}</DropdownLevelContext.Provider>
       </div>
     );
   },

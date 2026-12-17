@@ -34,6 +34,7 @@ import {
   type TreeViewItemOwnProps,
   type TreeViewRootOwnProps,
 } from './tree-view.props';
+import { Icon } from '../lib/icon/icon.native';
 
 export interface TreeViewRootProps extends Omit<ViewProps, 'children'>, TreeViewRootOwnProps {
   children?: React.ReactNode;
@@ -156,17 +157,9 @@ const TreeViewItem = ({
               {...hoverProps}
               style={[styles.chevron, chevronFocus.ringStyle]}
             >
-              {/* No body family: a chevron in a fixed box keeps the platform face. */}
-              <Text
-                aria-hidden
-                style={[
-                  styles.chevronGlyph,
-                  { color: c.muted },
-                  open ? styles.chevronOpen : undefined,
-                ]}
-              >
-                {'▸'}
-              </Text>
+              <View style={open ? styles.chevronOpen : undefined}>
+                <Icon name="chevron-right" size={14} color={c.muted} />
+              </View>
             </Pressable>
           ) : (
             // An empty slot the same width as a chevron, so a leaf row's
@@ -285,7 +278,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chevronGlyph: { fontSize: 14 },
   chevronOpen: { transform: [{ rotate: '90deg' }] },
   icon: { height: 16, width: 16, alignItems: 'center', justifyContent: 'center' },
   label: { flexShrink: 1, ...textScale.sm },

@@ -12,7 +12,6 @@
 // `.map`, because each needs its OWN `useNativeFocusRing()` — one ring per
 // Pressable, not one shared across every row — and a hook can only be called
 // from a component, never from inside a callback passed to `.map`.
-import * as React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
@@ -32,6 +31,8 @@ import {
   type TransferListOption,
   type TransferListOwnProps,
 } from './transfer-list.props';
+import { Icon } from '../lib/icon/icon.native';
+import type { IconName } from '../lib/icon/icon-paths';
 
 export interface TransferListProps extends Omit<ViewProps, 'children'>, TransferListOwnProps {
   /** Names the whole widget for a screen reader. Defaults to "Transfer list". */
@@ -80,20 +81,20 @@ export const TransferList = ({
       <View style={[styles.buttons, { flexDirection: vertical ? 'row' : 'column' }]}>
         <MoveButton
           label={labels.moveRight}
-          glyph="›"
+          icon="chevron-right"
           disabled={disabled || !state.canMoveSelectedRight}
           onPress={state.moveSelectedRight}
         />
         <MoveButton
           label={labels.moveLeft}
-          glyph="‹"
+          icon="chevron-left"
           disabled={disabled || !state.canMoveSelectedLeft}
           onPress={state.moveSelectedLeft}
         />
         {showMoveAll && (
           <MoveButton
             label={labels.moveAllRight}
-            glyph="»"
+            icon="chevrons-right"
             disabled={disabled || !state.canMoveAllRight}
             onPress={state.moveAllRight}
           />
@@ -101,7 +102,7 @@ export const TransferList = ({
         {showMoveAll && (
           <MoveButton
             label={labels.moveAllLeft}
-            glyph="«"
+            icon="chevrons-left"
             disabled={disabled || !state.canMoveAllLeft}
             onPress={state.moveAllLeft}
           />
@@ -205,6 +206,8 @@ function Row({
   return (
     <Pressable
       accessibilityRole="checkbox"
+      // The row is ~28dp tall (4 + 20 + 4); 8 above and below makes 44.
+      hitSlop={{ top: 8, bottom: 8 }}
       // Explicit, not left to "name from content": unlike `button` or
       // `option`, ARIA's `checkbox` role does not derive its name from
       // descendant text, so a Pressable with only a nested Text label — no
@@ -239,16 +242,14 @@ function Row({
           styles.box,
           { borderRadius: r.sm, borderWidth: bw.hairline },
           {
-            borderColor: checked ? c.primary : c.line,
+            borderColor: checked ? c.primary : c.lineStrong,
             backgroundColor: checked ? c.primary : c.card,
           },
         ]}
       >
         {/* See checkbox.native.tsx's Indicator comment: colour does not
-            inherit through a View, so the glyph owns it directly. No body
-            family, for the same reason as Checkbox's tick: a glyph in a fixed
-            box keeps the platform face. */}
-        {checked ? <Text style={[styles.glyph, { color: c.primaryText }]}>✓</Text> : null}
+            inherit through a View, so the tick is handed it directly. */}
+        {checked ? <Icon name="check" size={14} strokeWidth={3} color={c.primaryText} /> : null}
       </View>
       <Text
         accessible={false}
@@ -269,12 +270,12 @@ function Row({
 
 function MoveButton({
   label,
-  glyph,
+  icon,
   disabled,
   onPress,
 }: {
   label: string;
-  glyph: string;
+  icon: IconName;
   disabled: boolean;
   onPress: () => void;
 }) {
@@ -287,6 +288,8 @@ function MoveButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      // 32dp tall, and at least as wide; 6 a side makes 44.
+      hitSlop={6}
       disabled={disabled}
       onPress={onPress}
       onFocus={() => focus.focus()}
@@ -297,11 +300,8 @@ function MoveButton({
         focus.ringStyle,
       ]}
     >
-      {/* Decorative — the Pressable above already carries the accessible name.
-          No body family: «‹›» is a glyph in a fixed box, not body copy. */}
-      <Text accessible={false} style={[styles.moveButtonGlyph, { color: c.ink }]}>
-        {glyph}
-      </Text>
+      {/* Decorative — the Pressable above already carries the accessible name. */}
+      <Icon name={icon} color={c.ink} />
     </Pressable>
   );
 }
@@ -321,7 +321,6 @@ const styles = StyleSheet.create({
   },
   rowCompact: { minHeight: 36, paddingVertical: 0 },
   box: { height: 20, width: 20, alignItems: 'center', justifyContent: 'center' },
-  glyph: { fontSize: 16 },
   label: { flexShrink: 1 },
   moveButton: {
     height: 32,
@@ -330,5 +329,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  moveButtonGlyph: { fontSize: 16, fontWeight: '600' },
 });

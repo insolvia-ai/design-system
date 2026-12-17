@@ -88,3 +88,20 @@ describe('cn — truncate versus text-balance', () => {
     expect(cn('rounded-pill', 'rounded-none')).toBe('rounded-none');
   });
 });
+
+// Same shape as the spacing bug, for the motion tokens: unrecognised names
+// survived beside a caller's override. See cn.ts.
+describe('cn — the motion tokens', () => {
+  it('lets a caller override a token duration or curve', () => {
+    expect(cn('duration-fast ease-standard', 'duration-300 ease-linear')).toBe(
+      'duration-300 ease-linear',
+    );
+    expect(cn('duration-fast', 'duration-base')).toBe('duration-base');
+  });
+
+  it('lets a token replace a stock duration or curve', () => {
+    expect(cn('duration-200 ease-out', 'duration-base ease-standard')).toBe(
+      'duration-base ease-standard',
+    );
+  });
+});

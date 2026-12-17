@@ -8,6 +8,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
+import { pressTransition } from '../lib/motion';
 import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import {
   toggleIconSizeStyles,
@@ -89,11 +90,12 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          'inline-flex cursor-pointer items-center justify-center rounded-md font-body text-sm font-medium transition-colors',
+          'inline-flex cursor-pointer items-center justify-center rounded-md font-body text-sm font-medium',
+          pressTransition,
           iconOnly ? toggleIconSizeStyles[state.size] : toggleSizeStyles[state.size],
           // `sm` only — `md` is already the 44dp floor. Same rule, and the same
-          // shared fragment, as iconButtonClass.
-          iconOnly && state.size === 'sm' && coarseTouchTarget,
+          // shared fragment, as iconButtonClass; a text `sm` is 32 tall too.
+          state.size === 'sm' && coarseTouchTarget,
           focusRing,
           'touch-manipulation',
           disabledStyles,

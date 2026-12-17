@@ -114,6 +114,46 @@ export const Basic: Story = {
 };
 
 /**
+ * Permanent regression story for 0.24.4: **Space toggles the native leaf in a
+ * browser.** react-native-web presses a `Pressable` on Space only for
+ * `role="button"`/`"menuitem"`, so before the fix this pane's checkbox took
+ * Enter and ignored Space — the one key the WAI-ARIA checkbox pattern
+ * requires. The web leaf is a real `<button>` and always had it. Each box is
+ * focused first (a click does not focus an RNW `Pressable`), pressed twice,
+ * and left checked for the axe pass.
+ */
+export const KeyboardSpace: Story = {
+  args: { label: 'Renew automatically' },
+  play: async ({ canvasElement, args, step }) => {
+    const { web, native } = pair(canvasElement);
+
+    await step('web leaf: Space toggles', async () => {
+      const box = web.getByRole('checkbox', { name: args.label });
+      box.focus();
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'false'));
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+      await expect(args.onCheckedChange).toHaveBeenCalledTimes(3);
+    });
+
+    await step('native leaf: Space toggles too, once per press', async () => {
+      const box = native.getByRole('checkbox', { name: args.label });
+      box.focus();
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'false'));
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(box).toHaveAttribute('aria-checked', 'true'));
+      await expect(args.onCheckedChange).toHaveBeenCalledTimes(6);
+    });
+  },
+};
+
+/**
  * `Checkbox.Root` renders only a glyph — no text of its own — so it fails
  * `aria-toggle-field-name` (serious, WCAG 1.1.1) without a name, and
  * `Checkbox` does not read `FieldContext`, so wrapping it in a `Field` would
@@ -173,7 +213,8 @@ function LabelledWeb({
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <CheckboxWeb.Root aria-label={label} {...props}>
-        <CheckboxWeb.Indicator>{props.indeterminate ? '—' : '✓'}</CheckboxWeb.Indicator>
+        {/* Empty: since 0.24.4 the Indicator draws its own check / bar. */}
+        <CheckboxWeb.Indicator />
       </CheckboxWeb.Root>
       <span>{label}</span>
     </div>
@@ -187,9 +228,7 @@ function LabelledNative({
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <CheckboxNative.Root accessibilityLabel={label} {...props}>
-        {/* Raw glyph, matching the web call site — see checkbox.native.tsx's
-            Indicator for why a bare <Text> here would paint black. */}
-        <CheckboxNative.Indicator>{props.indeterminate ? '—' : '✓'}</CheckboxNative.Indicator>
+        <CheckboxNative.Indicator />
       </CheckboxNative.Root>
       <InkText>{label}</InkText>
     </View>

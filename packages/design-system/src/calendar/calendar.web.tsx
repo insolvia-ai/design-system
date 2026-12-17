@@ -5,7 +5,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn';
-import { disabledStyles, focusRing } from '../lib/styles';
+import { coarseTouchTarget, disabledStyles, focusRing } from '../lib/styles';
 import { isOutOfRange } from '../lib/date';
 import {
   calendarKeyIntent,
@@ -16,6 +16,7 @@ import {
   WEEKDAYS,
   type CalendarOwnProps,
 } from './calendar.props';
+import { Icon } from '../lib/icon/icon.web';
 
 export interface CalendarProps
   extends
@@ -74,11 +75,12 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             onClick={() => setViewMonth(shiftMonths(viewMonth, -1))}
             className={cn(
               'flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt active:bg-line',
+              coarseTouchTarget,
               focusRing,
               disabledStyles,
             )}
           >
-            <span aria-hidden="true">&#8249;</span>
+            <Icon name="chevron-left" />
           </button>
           {/* `aria-live="polite"` so paging announces the new month. Without
               it a screen-reader user pressing "next" hears nothing at all. */}
@@ -91,11 +93,12 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             onClick={() => setViewMonth(shiftMonths(viewMonth, 1))}
             className={cn(
               'flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt active:bg-line',
+              coarseTouchTarget,
               focusRing,
               disabledStyles,
             )}
           >
-            <span aria-hidden="true">&#8250;</span>
+            <Icon name="chevron-right" />
           </button>
         </div>
 
@@ -157,6 +160,9 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                           disabled && 'cursor-not-allowed text-muted opacity-50',
                           focusRing,
                           'touch-manipulation',
+                          // 40px cells: the overlay overlaps a neighbour by 2px a side, and the
+                          // later cell in DOM order wins that sliver — see coarseTouchTarget.
+                          coarseTouchTarget,
                         )}
                       >
                         {day.day}

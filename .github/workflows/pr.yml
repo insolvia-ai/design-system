@@ -245,6 +245,12 @@ jobs:
       - name: Typecheck (design system, native)
         run: npm run typecheck:native --workspace @insolvia-ai/design-system
 
+      # The native leaves again under Expo's react-native-web typings, which
+      # make `hovered` required on Pressable's callback state. 0.24.0 nearly
+      # shipped a leaf that typechecked above and failed in every Expo app.
+      - name: Typecheck (design system, native under Expo's typings)
+        run: npm run typecheck:native-expo --workspace @insolvia-ai/design-system
+
       - name: Typecheck (design system, native tests)
         run: npm run typecheck:native-test --workspace @insolvia-ai/design-system
 
