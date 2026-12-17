@@ -12,10 +12,15 @@ import { spacing } from '@insolvia-ai/tokens';
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
-import { useNativeBodyFamily } from '../lib/native-typography';
 import {
-  CONTROL_HEIGHT_PX,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
+import { textScale, useNativeBodyFamily } from '../lib/native-typography';
+import {
+  controlHeightPx,
   isSecureType,
   keyboardTypeFor,
   useInputState,
@@ -57,6 +62,7 @@ export const Input = ({
   const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const [text, setText] = useInputState({ value, defaultValue, onValueChange });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -99,7 +105,8 @@ export const Input = ({
       }}
       style={[
         styles.base,
-        { height: CONTROL_HEIGHT_PX, color: disabled ? c.muted : c.ink },
+        { height: controlHeightPx(compact), color: disabled ? c.muted : c.ink },
+        compact && styles.compactText,
         group
           ? // Inside a group the Root draws the box; the control keeps only
             // its text and its share of the row. `flex: 1` is what lets the
@@ -127,6 +134,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     fontSize: 14,
   },
+  compactText: textScale.ui,
   bare: {
     flex: 1,
     minWidth: 0,

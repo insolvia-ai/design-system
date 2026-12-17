@@ -91,7 +91,7 @@ const SPACING_SCALE = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const;
  */
 const twMerge = extendTailwindMerge({
   extend: {
-    theme: { spacing: [...SPACING_SCALE], borderWidth: ['hairline'] },
+    theme: { spacing: [...SPACING_SCALE], borderWidth: ['hairline'], borderRadius: ['pill'] },
     conflictingClassGroups: { 'text-overflow': ['text-wrap'] },
   },
 });

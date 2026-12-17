@@ -4,15 +4,11 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import {
-  useNativeBorderWidths,
-  useNativeColors,
-  useNativeDensity,
-  useNativeRadii,
-} from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import type { ChipSize } from './chip.props';
 
@@ -58,7 +54,7 @@ export function Chip({
   // Colors resolve per render so the leaf follows the OS scheme; only the
   // scheme-independent layout lives at module level in StyleSheet.create.
   const c = useNativeColors();
-  const r = useNativeRadii();
+  const { hovered, hoverProps } = useNativeHover();
   const bw = useNativeBorderWidths();
   // Compact density takes `sm` to 24dp — the WCAG 2.5.8 floor — with hitSlop
   // still reaching 44. md is untouched.
@@ -98,27 +94,41 @@ export function Chip({
       }}
       style={(state) => [
         styles.base,
-        { borderRadius: r.md, borderWidth: bw.hairline },
+        { borderRadius: radii.pill, borderWidth: bw.hairline },
         {
           height: compact ? 24 : sizeHeight[size],
-          paddingHorizontal: compact ? spacing.sm : sizePadX[size],
+          ...(compact
+            ? { paddingLeft: 6, paddingRight: spacing.sm }
+            : { paddingHorizontal: sizePadX[size] }),
           // Both states carry a border and only its colour moves, so the box
           // never changes size as it is pressed — chip.props.ts has the why.
           borderColor: pressed === true ? c.primary : c.line,
-          backgroundColor: pressed === true ? c.primary : 'transparent',
-          opacity: disabled ? 0.5 : state.pressed ? 0.9 : 1,
+          backgroundColor:
+            pressed === true
+              ? state.pressed
+                ? c.primaryActive
+                : hovered
+                  ? c.primaryHover
+                  : c.primary
+              : state.pressed
+                ? c.line
+                : hovered
+                  ? c.surfaceAlt
+                  : c.control,
+          opacity: disabled ? 0.5 : 1,
         },
         focus.ringStyle,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
+      {...hoverProps}
     >
       <Text
         style={[
           styles.label,
           compact && textScale.xs,
           { fontFamily: body },
-          { color: pressed === true ? c.primaryText : c.muted },
+          { color: pressed === true ? c.primaryText : hovered ? c.ink : c.muted },
         ]}
       >
         {children}

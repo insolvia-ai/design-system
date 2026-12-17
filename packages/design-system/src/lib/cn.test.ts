@@ -82,4 +82,9 @@ describe('cn — truncate versus text-balance', () => {
     );
     expect(cn('border-hairline', 'border-2')).toBe('border-2');
   });
+
+  it('lets a corner override the pill', () => {
+    // `rounded-pill` is a theme radius tailwind-merge does not know by default.
+    expect(cn('rounded-pill', 'rounded-none')).toBe('rounded-none');
+  });
 });

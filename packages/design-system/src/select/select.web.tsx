@@ -171,7 +171,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // Field.Control stays 40 on BOTH leaves — it already agrees, and
             // the distinction above is the reason.
             'flex h-11 w-full items-center justify-between gap-sm rounded-md border-hairline border-line bg-card px-sm',
-            'font-body text-sm text-ink',
+            'font-body text-sm text-ink compact:h-8 compact:text-[13px]',
+            'hover:bg-surface-alt',
             focusRing,
             'touch-manipulation',
             // Ringed while the list is OPEN, not only while focus-visible.

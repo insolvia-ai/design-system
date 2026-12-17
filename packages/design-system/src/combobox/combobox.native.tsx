@@ -178,6 +178,7 @@ export const Combobox = ({
         }}
         style={[
           styles.control,
+          compact && styles.controlCompact,
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
             borderColor: isInvalid ? c.danger : c.line,
@@ -212,6 +213,7 @@ export const Combobox = ({
           style={[
             styles.list,
             compact && styles.listCompact,
+            compact && { top: COMPACT_H + spacing.xs },
             { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
             { borderColor: c.popoverLine, backgroundColor: c.popover },
           ]}
@@ -261,6 +263,7 @@ export const Combobox = ({
           role="status"
           style={[
             styles.empty,
+            compact && { top: COMPACT_H + spacing.xs },
             { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
             { borderColor: c.popoverLine, backgroundColor: c.popover },
           ]}
@@ -274,6 +277,9 @@ export const Combobox = ({
   );
 };
 
+// The compact control's height — the web leaf's `compact:h-8`.
+const COMPACT_H = 32;
+
 const styles = StyleSheet.create({
   root: { position: 'relative', width: '100%' },
   // Only while open, so a closed combobox creates no stacking context and
@@ -286,6 +292,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     fontSize: 14,
   },
+  controlCompact: { height: COMPACT_H, ...textScale.ui },
   list: {
     position: 'absolute',
     top: 44 + spacing.xs,

@@ -32,15 +32,20 @@ DEFAULT, so a consumer that overrides nothing sees a different product. Pin
   panels), `popover`, `popoverLine` and `popoverHover` (floating surfaces), and
   `primaryInk`, primary as TEXT. The dark `primary` fill scores 3.98:1 as text,
   so links and the primary text tone moved to `primaryInk`.
+- **`raised`** (modal panels, group header rows) and **`control`** (the filled
+  resting surface of a small control, such as a chip) are new roles too.
 - **Alias roles** `tooltip` (→ `popover`) and `tooltipText` (→ `ink`) follow
   their source until overridden. In CSS they are `var(--color-…)`, and the new
   `colorAliases` export names each source for a native theme merge.
-- **Radii** `xs`/`sm`/`md`/`lg` are 4/6/8/12 (were all 0).
+- **Dark `primaryHover` darkens** (8% black) instead of lightening. Lightening
+  it put white text on a hovered primary button at 3.77:1.
+- **Radii** `xs`/`sm`/`md`/`lg` are 4/6/8/12 (were all 0), and `xl` (20) is new.
 - **Fonts**: `heading` and `body` lead with `"Inter"`. No font file ships.
 - **`borderWidths.hairline`** is new, at 0.5: `--border-width-hairline`, and
   `borderWidths` in TypeScript.
 - **`shadows.popover`** and **`shadows.popoverNested`** are new
-  (`--shadow-popover`, `--shadow-popover-nested`).
+  (`--shadow-popover`, `--shadow-popover-nested`), as are **`shadows.dialog`**
+  and **`shadows.button`**.
 - **`theme.css` declares a `compact:` variant** that applies unless an ancestor
   sets `data-density="comfortable"`.
 - **Removed palette primitives** (`ink`, `brass`, `paper` and the like). They

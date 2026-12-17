@@ -76,16 +76,16 @@ const ToastViewport = ({
           style={[
             styles.toast,
             {
-              borderRadius: r.md,
+              borderRadius: r.lg,
               // Three sides only: the left edge is the 4dp intent stripe.
               borderTopWidth: bw.hairline,
               borderRightWidth: bw.hairline,
               borderBottomWidth: bw.hairline,
             },
             {
-              borderColor: c.line,
+              borderColor: c.popoverLine,
               borderLeftColor: stripeColor[toast.intent],
-              backgroundColor: c.card,
+              backgroundColor: c.popover,
             },
           ]}
         >
@@ -143,8 +143,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   body: { flex: 1, flexShrink: 1, gap: spacing.xs },
-  title: { ...textScale.sm, fontWeight: '600' },
-  description: { ...textScale.sm },
+  title: { ...textScale.ui, fontWeight: '600' },
+  description: { ...textScale.ui },
   dismiss: { paddingHorizontal: spacing.xs },
   dismissGlyph: { fontSize: 14, lineHeight: 14 },
 });

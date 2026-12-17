@@ -18,7 +18,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   resolveLabels,
@@ -192,6 +198,8 @@ function Row({
   const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   const rowDisabled = disabled || (option.disabled ?? false);
 
   return (
@@ -210,7 +218,15 @@ function Row({
       onPress={() => onToggle(option.value)}
       onFocus={() => focus.focus()}
       onBlur={() => focus.blur()}
-      style={[styles.row, { opacity: rowDisabled ? 0.5 : 1 }, focus.ringStyle]}
+      {...hoverProps}
+      style={({ pressed }) => [
+        styles.row,
+        compact ? styles.rowCompact : null,
+        { opacity: rowDisabled ? 0.5 : 1 },
+        hovered ? { backgroundColor: c.surfaceAlt } : null,
+        pressed ? { backgroundColor: c.line } : null,
+        focus.ringStyle,
+      ]}
     >
       <View
         // Named so a test can assert the glyph box's own colour — the
@@ -239,7 +255,8 @@ function Row({
         numberOfLines={1}
         style={[
           styles.label,
-          textScale.sm,
+          compact ? textScale.ui : textScale.sm,
+          compact ? { fontWeight: '500' } : null,
           { fontFamily: body },
           { color: rowDisabled ? c.muted : c.ink },
         ]}
@@ -302,6 +319,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
+  rowCompact: { minHeight: 36, paddingVertical: 0 },
   box: { height: 20, width: 20, alignItems: 'center', justifyContent: 'center' },
   glyph: { fontSize: 16 },
   label: { flexShrink: 1 },

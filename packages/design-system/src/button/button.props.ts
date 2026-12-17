@@ -33,10 +33,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
  * hard-coded value the semantic layer exists to prevent.
  */
 export const intentStyles: Record<ButtonIntent, string> = {
-  primary: 'bg-primary text-primary-text hover:bg-primary-hover active:bg-primary-active',
+  primary:
+    'bg-primary text-primary-text shadow-button hover:bg-primary-hover active:bg-primary-active',
   secondary: 'bg-surface-alt text-ink hover:bg-line active:bg-line',
   ghost: 'bg-transparent text-ink hover:bg-surface-alt active:bg-line',
-  danger: 'bg-danger text-danger-text hover:bg-danger-hover active:bg-danger-hover',
+  danger: 'bg-danger text-danger-text shadow-button hover:bg-danger-hover active:bg-danger-hover',
 };
 
 export const sizeStyles: Record<ButtonSize, string> = {
@@ -44,8 +45,8 @@ export const sizeStyles: Record<ButtonSize, string> = {
   // `h-11` (44px), the WCAG 2.5.5 target-size floor the Select trigger and
   // every Wheel row already hold. `sm` stays 32 as a deliberate opt-in to a smaller
   // target, and `lg` was already past it.
-  md: 'h-11 gap-2 px-4 text-sm',
-  lg: 'h-12 gap-2 px-6 text-base',
+  md: 'h-11 gap-2 px-4 text-sm compact:h-8 compact:px-3 compact:text-[13px]/[18px]',
+  lg: 'h-12 gap-2 px-6 text-base compact:h-9 compact:px-4 compact:text-[13px]/[18px]',
 };
 
 /**
@@ -70,8 +71,8 @@ export const sizeStyles: Record<ButtonSize, string> = {
  */
 export const wrapSizeStyles: Record<ButtonSize, string> = {
   sm: 'min-h-8 gap-1.5 px-3 py-1.5 text-sm compact:min-h-7 compact:px-2.5 compact:text-xs',
-  md: 'min-h-11 gap-2 px-4 py-2 text-sm',
-  lg: 'min-h-12 gap-2 px-6 py-2.5 text-base',
+  md: 'min-h-11 gap-2 px-4 py-2 text-sm compact:min-h-8 compact:px-3 compact:py-1.5 compact:text-[13px]/[18px]',
+  lg: 'min-h-12 gap-2 px-6 py-2.5 text-base compact:min-h-9 compact:px-4 compact:py-1.5 compact:text-[13px]/[18px]',
 };
 
 // The `| undefined` on each member is for `exactOptionalPropertyTypes` (on in
@@ -102,7 +103,7 @@ export function buttonClass({
   className,
 }: ButtonClassOptions = {}) {
   return cn(
-    'inline-flex cursor-pointer items-center justify-center rounded-md font-body font-medium no-underline transition-colors',
+    'inline-flex cursor-pointer items-center justify-center rounded-pill font-body font-medium no-underline transition-colors',
     // Emitted as a pair with the size row rather than in the base string: a
     // later `whitespace-normal` would merge the earlier `whitespace-nowrap`
     // away, but the fixed `h-*` in `sizeStyles` would survive it and clip the

@@ -16,7 +16,13 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { isOutOfRange } from '../lib/date';
 import {
@@ -65,6 +71,8 @@ export const Calendar = ({
   // THREE RINGS. Each pager is its own tab stop, so each owns its own hook
   // instance — one instance holds a single boolean and would light both.
   const prevFocus = useNativeFocusRing();
+  const prevHover = useNativeHover();
+  const nextHover = useNativeHover();
   const nextFocus = useNativeFocusRing();
   // The grid takes ONE instance for all 42 cells — the ring's GEOMETRY and
   // COLOUR are the same wherever it lands, and only one cell can hold focus at
@@ -74,6 +82,11 @@ export const Calendar = ({
   // the focused control is worse than no ring at all.
   const dayFocus = useNativeFocusRing();
   const [ringOn, setRingOn] = React.useState<string | null>(null);
+  // One hover slot for the whole grid — only one day can be under the pointer.
+  const [hoverOn, setHoverOn] = React.useState<string | null>(null);
+  const compact = useNativeDensity() === 'compact';
+  const cellSize = compact ? 32 : 40;
+  const cellBox = { width: cellSize, height: cellSize };
 
   // Follow the roving tabindex with REAL focus, as the web leaf does. Without
   // this the arrows moved `focused` — the tabindex, and what the next Tab
@@ -137,7 +150,14 @@ export const Calendar = ({
           onPress={() => setViewMonth(shiftMonths(viewMonth, -1))}
           onFocus={prevFocus.focus}
           onBlur={prevFocus.blur}
-          style={[styles.pager, prevFocus.ringStyle]}
+          {...prevHover.hoverProps}
+          style={({ pressed }) => [
+            styles.pager,
+            { borderRadius: r.md },
+            prevHover.hovered ? { backgroundColor: c.surfaceAlt } : null,
+            pressed ? { backgroundColor: c.line } : null,
+            prevFocus.ringStyle,
+          ]}
         >
           {/* Both pager glyphs sit in a fixed box, not body copy — they keep the platform face. */}
           <Text style={[styles.pagerGlyph, { color: c.muted }]}>&#8249;</Text>
@@ -157,7 +177,14 @@ export const Calendar = ({
           onPress={() => setViewMonth(shiftMonths(viewMonth, 1))}
           onFocus={nextFocus.focus}
           onBlur={nextFocus.blur}
-          style={[styles.pager, nextFocus.ringStyle]}
+          {...nextHover.hoverProps}
+          style={({ pressed }) => [
+            styles.pager,
+            { borderRadius: r.md },
+            nextHover.hovered ? { backgroundColor: c.surfaceAlt } : null,
+            pressed ? { backgroundColor: c.line } : null,
+            nextFocus.ringStyle,
+          ]}
         >
           <Text style={[styles.pagerGlyph, { color: c.muted }]}>&#8250;</Text>
         </Pressable>
@@ -166,7 +193,7 @@ export const Calendar = ({
       <View nativeID={gridId} {...webRole('grid')} {...webOnly}>
         <View {...webRole('row')} style={styles.week}>
           {WEEKDAYS.map((weekday) => (
-            <View key={weekday} {...webRole('columnheader')} style={styles.cell}>
+            <View key={weekday} {...webRole('columnheader')} style={[styles.cell, cellBox]}>
               <Text style={[styles.weekday, { fontFamily: body }, { color: c.muted }]}>
                 {weekday}
               </Text>
@@ -185,7 +212,7 @@ export const Calendar = ({
                   key={day.iso}
                   {...webRole('gridcell')}
                   {...({ 'aria-selected': selected } as object)}
-                  style={styles.cell}
+                  style={[styles.cell, cellBox]}
                 >
                   <Pressable
                     // Only ever the ONE tabbable day, so the effect above has
@@ -211,9 +238,16 @@ export const Calendar = ({
                       setRingOn((current) => (current === day.iso ? null : current));
                       dayFocus.blur();
                     }}
-                    style={[
+                    onHoverIn={() => setHoverOn(day.iso)}
+                    onHoverOut={() => setHoverOn((cur) => (cur === day.iso ? null : cur))}
+                    style={({ pressed }) => [
                       styles.day,
+                      cellBox,
                       { borderRadius: r.md },
+                      !selected && !disabled && hoverOn === day.iso
+                        ? { backgroundColor: c.surfaceAlt }
+                        : null,
+                      !selected && !disabled && pressed ? { backgroundColor: c.line } : null,
                       selected ? { backgroundColor: c.primary } : null,
                       disabled ? styles.disabled : null,
                       // The shared instance says WHETHER the grid holds focus
@@ -223,7 +257,7 @@ export const Calendar = ({
                   >
                     <Text
                       style={[
-                        styles.dayLabel,
+                        compact ? textScale.ui : styles.dayLabel,
                         { fontFamily: body },
                         {
                           color: selected ? c.primaryText : day.inMonth ? c.ink : c.muted,
@@ -262,14 +296,10 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   // `text-xs`, matching the web leaf's column headers.
   weekday: { ...textScale.xs, fontWeight: '600' },
-  // 40dp cells, matching the web leaf's `size-10`.
-  cell: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  day: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  // 40dp cells (32 under compact), matching the web leaf's `size-10 compact:size-8`;
+  // the size itself is applied at render time from `useNativeDensity`.
+  cell: { alignItems: 'center', justifyContent: 'center' },
+  day: { alignItems: 'center', justifyContent: 'center' },
   dayLabel: { ...textScale.sm },
   daySelected: { fontWeight: '500' },
   disabled: { opacity: 0.5 },

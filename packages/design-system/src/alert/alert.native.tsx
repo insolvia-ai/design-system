@@ -133,8 +133,8 @@ const styles = StyleSheet.create({
   dismiss: { paddingHorizontal: spacing.xs },
   // Sized to the web leaf's `text-sm leading-none` × glyph.
   dismissGlyph: { fontSize: 14, lineHeight: 14 },
-  title: { ...textScale.sm, fontWeight: '600' },
-  description: { ...textScale.sm },
+  title: { ...textScale.ui, fontWeight: '600' },
+  description: { ...textScale.ui },
   close: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
-  closeLabel: { ...textScale.sm, fontWeight: '500' },
+  closeLabel: { ...textScale.ui, fontWeight: '500' },
 });

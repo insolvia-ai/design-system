@@ -45,7 +45,7 @@ import {
 
 import { radii } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { useSliderState, valueAtPercent, type SliderOwnProps } from './slider.props';
 
 export interface SliderProps extends Omit<ViewProps, 'children' | 'style'>, SliderOwnProps {
@@ -68,6 +68,7 @@ export const Slider = ({
   ...props
 }: SliderProps) => {
   const c = useNativeColors();
+  const compact = useNativeDensity() === 'compact';
   const state = useSliderState({
     value,
     defaultValue,
@@ -149,7 +150,9 @@ export const Slider = ({
       {...responder.current.panHandlers}
       {...props}
     >
-      <View style={[styles.track, { backgroundColor: c.surfaceAlt }]}>
+      <View
+        style={[styles.track, compact && styles.trackCompact, { backgroundColor: c.surfaceAlt }]}
+      >
         {/* Buffered first: it is BEHIND the primary fill, and in RN that is
             simply the earlier sibling. */}
         {state.bufferedPercent === null ? null : (
@@ -175,6 +178,7 @@ const styles = StyleSheet.create({
   // see, the root is what you can hit.
   root: { width: '100%', height: 24, justifyContent: 'center' },
   disabled: { opacity: 0.5 },
+  trackCompact: { height: 4 },
   track: { height: 8, width: '100%', borderRadius: radii.pill, overflow: 'hidden' },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radii.pill },
   // `left` is the percentage; the negative margin pulls the 16px thumb back by

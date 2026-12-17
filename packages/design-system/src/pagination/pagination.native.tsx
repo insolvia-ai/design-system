@@ -20,7 +20,8 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   FIRST_LABEL,
@@ -28,6 +29,7 @@ import {
   NEXT_LABEL,
   PREV_LABEL,
   pageLabel,
+  compactSizeBox,
   sizeBox,
   sizeHitSlop,
   usePaginationState,
@@ -144,7 +146,9 @@ function PageButton({ page, active, size, disabled, onPress }: PageButtonProps) 
   const r = useNativeRadii();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
-  const box = sizeBox[size];
+  const compact = useNativeDensity() === 'compact';
+  const box = (compact ? compactSizeBox : sizeBox)[size];
+  const { hovered, hoverProps } = useNativeHover();
   // Cast for the same reason icon-button.native.tsx casts its toggle props:
   // core React Native's PressableProps type has no `aria-current`.
   const currentProps = (active ? { 'aria-current': 'page' } : {}) as PressableProps;
@@ -160,24 +164,27 @@ function PageButton({ page, active, size, disabled, onPress }: PageButtonProps) 
       onFocus={focus.focus}
       onBlur={focus.blur}
       onPress={onPress}
+      {...hoverProps}
       style={(pressState) => [
         styles.item,
         { width: box, height: box, borderRadius: r.md },
-        active
-          ? { backgroundColor: c.primary }
-          : pressState.pressed
-            ? { backgroundColor: c.surfaceAlt }
-            : null,
+        {
+          backgroundColor: pressState.pressed
+            ? c.line
+            : active || hovered
+              ? c.surfaceAlt
+              : 'transparent',
+        },
         { opacity: disabled ? 0.5 : 1 },
         focus.ringStyle,
       ]}
     >
       <Text
         style={[
-          textScale.sm,
+          compact ? textScale.ui : textScale.sm,
           styles.label,
           { fontFamily: body },
-          { color: active ? c.primaryText : c.ink },
+          { color: c.ink },
         ]}
       >
         {page}
@@ -201,7 +208,9 @@ function NavButton({ glyph, label, size, disabled, onPress }: NavButtonProps) {
   const c = useNativeColors();
   const r = useNativeRadii();
   const focus = useNativeFocusRing();
-  const box = sizeBox[size];
+  const compact = useNativeDensity() === 'compact';
+  const box = (compact ? compactSizeBox : sizeBox)[size];
+  const { hovered, hoverProps } = useNativeHover();
 
   return (
     <Pressable
@@ -213,15 +222,20 @@ function NavButton({ glyph, label, size, disabled, onPress }: NavButtonProps) {
       onFocus={focus.focus}
       onBlur={focus.blur}
       onPress={onPress}
+      {...hoverProps}
       style={(pressState) => [
         styles.item,
         { width: box, height: box, borderRadius: r.md },
-        !disabled && pressState.pressed ? { backgroundColor: c.surfaceAlt } : null,
+        !disabled && (pressState.pressed || hovered)
+          ? { backgroundColor: pressState.pressed ? c.line : c.surfaceAlt }
+          : null,
         { opacity: disabled ? 0.5 : 1 },
         focus.ringStyle,
       ]}
     >
-      <Text style={[textScale.sm, styles.label, { color: c.ink }]}>{glyph}</Text>
+      <Text style={[compact ? textScale.ui : textScale.sm, styles.label, { color: c.ink }]}>
+        {glyph}
+      </Text>
     </Pressable>
   );
 }
@@ -230,7 +244,7 @@ function NavButton({ glyph, label, size, disabled, onPress }: NavButtonProps) {
  * fixed box, so no body family — same carve-out as the nav buttons. */
 function Ellipsis({ size }: { size: PaginationSize }) {
   const c = useNativeColors();
-  const box = sizeBox[size];
+  const box = (useNativeDensity() === 'compact' ? compactSizeBox : sizeBox)[size];
 
   return (
     <View accessible={false} style={[styles.item, { width: box, height: box }]}>

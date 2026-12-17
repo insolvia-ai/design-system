@@ -35,8 +35,13 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
-import { CONTROL_HEIGHT_PX } from '../input/input.props';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import { CONTROL_HEIGHT_PX, controlHeightPx } from '../input/input.props';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
 import { useNativeBodyFamily, useNativeMonoFamily } from '../lib/native-typography';
 import {
   acceptChar,
@@ -87,6 +92,7 @@ export const PinInput = ({
   // reaches only the hidden input that owns the value — invisible, but still
   // the one TextInput here, and treated like every other.
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const [value, setValue] = usePinInputState({
     length,
     value: valueProp,
@@ -145,6 +151,7 @@ export const PinInput = ({
             accessible={false}
             style={[
               styles.box,
+              { height: controlHeightPx(compact), width: controlHeightPx(compact) },
               {
                 borderRadius: r.md,
                 borderWidth: isActive ? 2 : bw.hairline,
@@ -153,7 +160,13 @@ export const PinInput = ({
               },
             ]}
           >
-            <Text style={[styles.glyph, { fontFamily: mono, color: disabled ? c.muted : c.ink }]}>
+            <Text
+              style={[
+                styles.glyph,
+                compact && styles.glyphCompact,
+                { fontFamily: mono, color: disabled ? c.muted : c.ink },
+              ]}
+            >
               {ch === '' ? '' : mask ? '•' : ch}
             </Text>
           </View>
@@ -217,6 +230,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glyph: { fontSize: 18 },
+  glyphCompact: { fontSize: 16 },
   hiddenInput: {
     position: 'absolute',
     top: 0,

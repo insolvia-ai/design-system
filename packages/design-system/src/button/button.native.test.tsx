@@ -38,10 +38,10 @@ describe('Button (native leaf)', () => {
     render(<Button>Join the waitlist</Button>);
 
     const button = screen.getByRole('button', { name: 'Join the waitlist' });
-    expect(button.style.borderTopLeftRadius).toBe(`${radii.md}px`);
+    expect(button.style.borderTopLeftRadius).toBe(`${radii.pill}px`);
   });
 
-  it('takes its corner from a ThemeProvider above it', () => {
+  it('stays a pill under a ThemeProvider — a pill is a shape, not a corner', () => {
     render(
       <ThemeProvider theme={{ radii: { md: 12 } }}>
         <Button>Join the waitlist</Button>
@@ -49,8 +49,7 @@ describe('Button (native leaf)', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Join the waitlist' });
-    expect(button.style.borderTopLeftRadius).toBe('12px');
-    expect(button.style.borderBottomRightRadius).toBe('12px');
+    expect(button.style.borderTopLeftRadius).toBe(`${radii.pill}px`);
   });
 
   it('resolves light colors when the OS scheme is light', () => {

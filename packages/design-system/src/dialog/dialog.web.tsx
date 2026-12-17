@@ -155,7 +155,7 @@ const DialogBackdrop = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(false);
         }}
-        className={cn('fixed inset-0 z-40 bg-ink/50', className)}
+        className={cn('fixed inset-0 z-40 bg-overlay-scrim/40', className)}
         {...props}
       />,
       container,
@@ -246,7 +246,7 @@ const DialogPopupImpl = React.forwardRef<HTMLDivElement, DialogPopupProps>(
           // holds the four width utilities on the container scale instead, so
           // the class can say what it means; `styles/theme.test.ts` is what
           // fails if the shadowing ever comes back.
-          'fixed left-1/2 top-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-md overscroll-contain rounded-lg bg-card p-lg shadow-lg outline-none',
+          'fixed left-1/2 top-1/2 z-50 flex w-full max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-md overscroll-contain rounded-xl bg-raised p-lg shadow-dialog compact:p-md outline-none',
           className,
         )}
         {...props}
@@ -290,7 +290,7 @@ const DialogDescription = React.forwardRef<
     <p
       ref={ref}
       id={descriptionId}
-      className={cn('font-body text-sm text-muted', className)}
+      className={cn('font-body text-sm text-muted compact:text-[13px]/[18px]', className)}
       {...props}
     />
   );
@@ -320,7 +320,7 @@ const DialogClose = React.forwardRef<HTMLButtonElement, React.ComponentPropsWith
         // two leaves now start from the same place. A consumer's `className`
         // still overrides, which is the part that was worth keeping.
         className={cn(
-          'cursor-pointer self-start py-xs text-sm font-medium text-ink',
+          'cursor-pointer self-start py-xs text-sm font-medium text-ink compact:text-[13px]',
           focusRing,
           'touch-manipulation',
           disabledStyles,

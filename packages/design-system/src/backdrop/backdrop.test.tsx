@@ -110,7 +110,7 @@ describe('Backdrop', () => {
   it('paints a transparent scrim when invisible, and the scrim colour otherwise', () => {
     const { rerender } = render(<Backdrop open>Loading…</Backdrop>);
     let scrim = document.querySelector('[data-state="open"]') as HTMLElement;
-    expect(scrim).toHaveClass('bg-overlay-scrim');
+    expect(scrim).toHaveClass('bg-overlay-scrim/40');
     expect(scrim).not.toHaveClass('bg-transparent');
 
     rerender(
@@ -120,7 +120,7 @@ describe('Backdrop', () => {
     );
     scrim = document.querySelector('[data-state="open"]') as HTMLElement;
     expect(scrim).toHaveClass('bg-transparent');
-    expect(scrim).not.toHaveClass('bg-overlay-scrim');
+    expect(scrim).not.toHaveClass('bg-overlay-scrim/40');
   });
 
   it('locks body scroll while open and restores it on close', () => {

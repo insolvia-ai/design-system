@@ -45,6 +45,12 @@ export interface ColorScheme {
   /** Raised surface behind cards, sheets, and dialogs. */
   readonly card: string;
 
+  /** A surface one step above [card]: Dialog, AlertDialog and Drawer panels, and the group header row of a List or Table. [ink] is 13.7:1 on it (dark), 15.3:1 (light); [muted] 5.82:1 and 5.36:1. */
+  readonly raised: string;
+
+  /** The filled resting surface of a small control — a Chip at rest. [muted] on it is 4.74:1 (dark) and 4.71:1 (light). */
+  readonly control: string;
+
   /** Floating surface behind menus, listboxes, popovers, hover cards and tooltips. Dark: one step above [card] so a menu lifts off the page; light: white like [card], raised by [popoverLine] and `shadow-popover` instead. */
   readonly popover: string;
 
@@ -114,7 +120,7 @@ export interface ColorScheme {
   /** Tooltip text on [tooltip]. Follows [ink] — 12.7:1 dark, 15.3:1 light. Keep the pair at 4.5:1 or better when overriding either. */
   readonly tooltipText: string;
 
-  /** Hovered [primary]. */
+  /** Hovered [primary]. Dark darkens too: the dark fill carries white text, and lightening it 12% put that text at 3.77:1. */
   readonly primaryHover: string;
 
   /** Pressed [primary]. */
@@ -209,6 +215,8 @@ export const colors = {
     canvas: '#EFEFF0',
     bg: '#F9F9FA',
     card: '#FFFFFF',
+    raised: '#FFFFFF',
+    control: '#F0F0F2',
     popover: '#FFFFFF',
     popoverLine: '#DCDCE0',
     popoverHover: '#F0F0F2',
@@ -267,6 +275,8 @@ export const colors = {
     canvas: '#09090A',
     bg: '#121213',
     card: '#161617',
+    raised: '#1A1A1B',
+    control: '#2A2B2D',
     popover: '#212122',
     popoverLine: '#3C3D40',
     popoverHover: '#2C2D30',
@@ -290,7 +300,7 @@ export const colors = {
     overlayActive: '#FFFFFF4D',
     tooltip: '#212122',
     tooltipText: '#E3E4E6',
-    primaryHover: '#717CD7',
+    primaryHover: '#5662C1',
     primaryActive: '#4F59B0',
     accentHover: '#717CD7',
     dangerHover: '#ED6B6B',
@@ -396,6 +406,9 @@ export interface Radii {
   /** 12 — cards and raised surfaces. */
   readonly lg: number;
 
+  /** 20 — modal panels: Dialog, AlertDialog, Drawer. */
+  readonly xl: number;
+
   /** 999 — fully rounded (pills, avatars). */
   readonly pill: number;
 }
@@ -409,6 +422,7 @@ export const radii = {
   sm: 6,
   md: 8,
   lg: 12,
+  xl: 20,
   pill: 999,
 } as const satisfies Radii;
 

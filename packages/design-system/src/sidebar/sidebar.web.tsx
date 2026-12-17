@@ -188,11 +188,13 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
         // collapsed sidebar is a column of unnamed links.
         aria-label={collapsed ? label : undefined}
         className={cn(
-          // 44px, the WCAG 2.5.5 target-size floor every press target in this
-          // package holds.
-          'mx-sm flex min-h-[44px] items-center gap-sm rounded-md px-sm font-body text-sm no-underline',
+          // 44px, the WCAG 2.5.5 target-size floor, held by the comfortable
+          // density; compact is the 28px nav-item row.
+          'mx-sm flex min-h-[44px] items-center gap-sm rounded-md px-sm font-body text-sm no-underline compact:min-h-7 compact:text-[13px] compact:font-medium',
           collapsed && 'justify-center',
-          active ? 'bg-surface-alt font-medium text-ink' : 'text-muted hover:bg-surface-alt',
+          active
+            ? 'bg-surface-alt font-medium text-ink'
+            : 'text-muted hover:bg-surface-alt active:bg-surface-alt',
           focusRing,
           'touch-manipulation',
           className,

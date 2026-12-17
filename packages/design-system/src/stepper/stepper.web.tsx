@@ -153,7 +153,7 @@ const Step = React.forwardRef<HTMLLIElement, StepProps>(
           horizontal ? 'items-center text-center' : 'items-start text-left',
         )}
       >
-        <span className={cn('font-body text-sm', stepLabelClass[status])}>
+        <span className={cn('font-body text-sm compact:text-[13px]', stepLabelClass[status])}>
           {label}
           {optional ? <span className="ml-1 font-body text-xs text-muted">(Optional)</span> : null}
           {srSuffix ? (
@@ -182,7 +182,7 @@ const Step = React.forwardRef<HTMLLIElement, StepProps>(
         type="button"
         onClick={() => setActiveStep(index)}
         className={cn(
-          'flex gap-xs rounded-sm',
+          'flex gap-xs rounded-md hover:bg-surface-alt active:bg-surface-alt',
           horizontal ? 'flex-col items-center' : 'flex-row items-center',
           focusRing,
           'touch-manipulation',

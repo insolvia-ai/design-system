@@ -11,7 +11,8 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_STEPPER_LABEL,
@@ -139,6 +140,10 @@ const Step = ({
           ? c.primaryInk
           : c.muted;
 
+  const compact = useNativeDensity() === 'compact';
+  const r = useNativeRadii();
+  const { hovered, hoverProps } = useNativeHover();
+
   const labelColor = status === 'error' ? c.danger : status === 'upcoming' ? c.muted : c.ink;
 
   const indicator = (
@@ -154,7 +159,7 @@ const Step = ({
     <View style={horizontal ? styles.labelBlockHorizontal : styles.labelBlockVertical}>
       <Text
         style={[
-          textScale.sm,
+          compact ? textScale.ui : textScale.sm,
           { fontFamily: body, color: labelColor, fontWeight: active ? '500' : '400' },
         ]}
       >
@@ -187,7 +192,14 @@ const Step = ({
       onPress={() => setActiveStep(index)}
       onFocus={focus.focus}
       onBlur={focus.blur}
-      style={[contentStyle, styles.gap, focus.ringStyle]}
+      {...hoverProps}
+      style={({ pressed }) => [
+        contentStyle,
+        styles.gap,
+        { borderRadius: r.md },
+        hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+        focus.ringStyle,
+      ]}
     >
       {indicator}
       {labelBlock}

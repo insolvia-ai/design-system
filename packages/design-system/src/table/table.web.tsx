@@ -132,8 +132,8 @@ const TableHeaderCell = React.forwardRef<
       // header passes `scope="row"`.
       scope={scope}
       className={cn(
-        'px-sm text-left align-middle font-semibold text-muted',
-        dense ? 'h-9' : 'h-12',
+        'bg-raised px-sm text-left align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:text-xs compact:font-medium',
+        dense ? 'h-9' : 'h-12 compact:h-9',
         className,
       )}
       {...props}
@@ -148,7 +148,11 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.ComponentPropsWit
     return (
       <td
         ref={ref}
-        className={cn('px-sm align-middle', dense ? 'h-9' : 'h-12', className)}
+        className={cn(
+          'px-sm align-middle compact:text-[13px]/[18px]',
+          dense ? 'h-9' : 'h-12 compact:h-9',
+          className,
+        )}
         {...props}
       />
     );

@@ -10,9 +10,10 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   TabsRootContext,
@@ -43,11 +44,18 @@ const TabsRoot = ({
   );
 };
 
-const TabsList = ({ children, style, ...props }: ViewProps) => (
-  <View accessibilityRole="tablist" style={[styles.list, style]} {...props}>
-    {children}
-  </View>
-);
+const TabsList = ({ children, style, ...props }: ViewProps) => {
+  const compact = useNativeDensity() === 'compact';
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={[styles.list, compact && { gap: spacing.xs }, style]}
+      {...props}
+    >
+      {children}
+    </View>
+  );
+};
 
 export interface TabProps {
   /** Which panel this tab activates; matched against the same `value` on `Panel`. */
@@ -60,6 +68,8 @@ const Tab = ({ value, children }: TabProps) => {
   const active = activeValue === value;
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   return (
     <Pressable
       accessibilityRole="tab"
@@ -73,9 +83,23 @@ const Tab = ({ value, children }: TabProps) => {
       // "selected" signal.
       aria-selected={active}
       onPress={() => setValue(value)}
-      style={[styles.tab, { borderBottomColor: active ? c.primary : 'transparent' }]}
+      {...hoverProps}
+      style={({ pressed }) => [
+        styles.tab,
+        { borderBottomColor: active ? c.primary : 'transparent' },
+        compact && styles.tabCompact,
+        compact && { borderRadius: radii.pill },
+        (compact && active) || hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+      ]}
     >
-      <Text style={[styles.tabLabel, { fontFamily: body }, { color: active ? c.ink : c.muted }]}>
+      <Text
+        style={[
+          styles.tabLabel,
+          compact && textScale.xs,
+          { fontFamily: body },
+          { color: active ? c.ink : c.muted },
+        ]}
+      >
         {children}
       </Text>
     </Pressable>
@@ -117,6 +141,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderBottomWidth: 2,
+  },
+  tabCompact: {
+    height: 24,
+    paddingVertical: 0,
+    paddingHorizontal: spacing.sm,
+    borderBottomWidth: 0,
   },
   tabLabel: { ...textScale.sm, fontWeight: '500' },
   panel: { paddingVertical: spacing.md },

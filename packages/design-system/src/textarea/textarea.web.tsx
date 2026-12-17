@@ -54,11 +54,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           // `resize-y`, not `resize`: horizontal resizing breaks the form's
           // column and has no native counterpart at all, so allowing it would
           // be a divergence a consumer could drag into existence.
-          'w-full resize-y px-sm py-sm font-body text-sm text-ink placeholder:text-muted',
+          'w-full resize-y px-sm py-sm font-body text-sm text-ink placeholder:text-muted compact:text-[13px]',
           group
             ? 'min-w-0 flex-1 border-0 bg-transparent outline-none'
             : cn(
-                'rounded-md border-hairline border-line bg-card',
+                'rounded-md border-hairline border-line bg-card hover:bg-surface-alt',
                 focusRing,
                 'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
                 isInvalid && 'border-danger',

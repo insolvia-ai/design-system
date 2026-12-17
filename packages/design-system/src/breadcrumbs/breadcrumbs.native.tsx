@@ -14,7 +14,8 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_BREADCRUMBS_LABEL,
@@ -66,6 +67,9 @@ export interface BreadcrumbsItemProps extends BreadcrumbsItemOwnProps {
 const BreadcrumbsItem = ({ current = false, onPress, children }: BreadcrumbsItemProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
 
   if (current || !onPress) {
     // `aria-current` is web-only and outside RN's types; react-native-web
@@ -74,15 +78,42 @@ const BreadcrumbsItem = ({ current = false, onPress, children }: BreadcrumbsItem
     // uses for its web-only ARIA.
     const webAria = (current ? { 'aria-current': 'page' } : {}) as object;
     return (
-      <Text {...webAria} style={[styles.current, { fontFamily: body }, { color: c.ink }]}>
+      <Text
+        {...webAria}
+        style={[
+          styles.current,
+          compact && styles.compactText,
+          compact && styles.compactPad,
+          { fontFamily: body },
+          { color: c.ink },
+        ]}
+      >
         {children}
       </Text>
     );
   }
 
   return (
-    <Pressable accessibilityRole="link" onPress={onPress}>
-      <Text style={[styles.link, { fontFamily: body }, { color: c.muted }]}>{children}</Text>
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      {...hoverProps}
+      style={({ pressed }) => [
+        { borderRadius: r.md },
+        compact && styles.compactBox,
+        hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+      ]}
+    >
+      <Text
+        style={[
+          styles.link,
+          compact && styles.compactText,
+          { fontFamily: body },
+          { color: c.muted },
+        ]}
+      >
+        {children}
+      </Text>
     </Pressable>
   );
 };
@@ -102,5 +133,8 @@ const styles = StyleSheet.create({
   },
   separator: { ...textScale.sm },
   link: { ...textScale.sm },
+  compactBox: { height: 28, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  compactPad: { paddingHorizontal: spacing.sm },
+  compactText: { ...textScale.ui, fontWeight: '500' },
   current: { ...textScale.sm, fontWeight: '500' },
 });

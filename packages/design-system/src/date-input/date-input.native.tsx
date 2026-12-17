@@ -42,8 +42,13 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
-import { useNativeBodyFamily } from '../lib/native-typography';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
+import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 // Explicit `.native`, mirroring the `.web` imports in the sibling leaf.
 import { Calendar } from '../calendar/calendar.native';
 import { DatePicker } from '../date-picker/date-picker.native';
@@ -104,6 +109,8 @@ export const DateInput = ({
   const c = useNativeColors();
   const r = useNativeRadii();
   const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
+  const h = compact ? COMPACT_H : CONTROL_HEIGHT;
   const focus = useNativeFocusRing();
   // TWO RINGS, NOT ONE. The text field and the picker button are two
   // independently focusable controls — under react-native-web both are tab
@@ -246,7 +253,12 @@ export const DateInput = ({
                   : anchor.top - surfaceHeight - spacing.xs,
               left: anchor.left,
             })
-          : [styles.surface, placement === 'below' ? styles.below : styles.above]
+          : [
+              styles.surface,
+              placement === 'below' ? styles.below : styles.above,
+              compact &&
+                (placement === 'below' ? { top: h + spacing.xs } : { bottom: h + spacing.xs }),
+            ]
       }
     >
       {pickerFor(mode, picker) === 'calendar' ? (
@@ -304,6 +316,7 @@ export const DateInput = ({
         }}
         style={[
           styles.control,
+          compact && { height: h, paddingRight: h, ...textScale.ui },
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
             borderColor: invalid ? c.danger : c.line,
@@ -330,7 +343,7 @@ export const DateInput = ({
         onPress={() => setOpen(!open)}
         onFocus={buttonFocus.focus}
         onBlur={buttonFocus.blur}
-        style={[styles.button, buttonFocus.ringStyle]}
+        style={[styles.button, compact && { width: h, height: h }, buttonFocus.ringStyle]}
       >
         {icon ?? <PickerIcon mode={mode} color={c.muted} />}
       </Pressable>
@@ -344,6 +357,7 @@ export const DateInput = ({
 };
 
 const CONTROL_HEIGHT = 44;
+const COMPACT_H = 32;
 
 const styles = StyleSheet.create({
   root: { width: '100%', position: 'relative' },

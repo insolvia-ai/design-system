@@ -172,7 +172,7 @@ export const Intents: Story = {
 export const Sizes: Story = {
   render: () => (
     <LeafPair
-      note="`sm` is 32dp — below the 44dp WCAG 2.5.5 target-size floor, and a deliberate opt-in for dense chrome. `md` and `lg` clear it."
+      note="At the default compact density the items are 28, 32 and 36dp — Button's scale; comfortable density restores 32, 44 and 48."
       web={
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'start' }}>
           {SIZES.map((size) => (

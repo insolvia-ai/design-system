@@ -42,7 +42,7 @@ const TabsList = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef
       ref={ref}
       role="tablist"
       data-tabs-list=""
-      className={cn('flex flex-row', className)}
+      className={cn('flex flex-row compact:gap-xs', className)}
       {...props}
     />
   ),
@@ -102,8 +102,12 @@ const Tab = React.forwardRef<HTMLButtonElement, TabProps>(
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          'flex cursor-pointer items-center gap-sm border-b-2 px-md py-sm font-body text-sm font-medium',
-          active ? 'border-primary text-ink' : 'border-transparent text-muted',
+          'flex cursor-pointer items-center gap-sm border-b-2 px-md py-sm font-body text-sm font-medium hover:bg-surface-alt active:bg-surface-alt',
+          // Compact: 24px pill, no underline — the active tab is a filled pill.
+          'compact:h-6 compact:rounded-pill compact:border-b-0 compact:px-sm compact:py-0 compact:text-xs',
+          active
+            ? 'border-primary text-ink compact:bg-surface-alt'
+            : 'border-transparent text-muted',
           focusRing,
           'touch-manipulation',
           disabledStyles,

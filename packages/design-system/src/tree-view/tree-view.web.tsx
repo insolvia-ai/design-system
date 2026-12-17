@@ -238,18 +238,18 @@ const TreeViewItem = React.forwardRef<HTMLLIElement, TreeViewItemProps>(
             onFocus?.(event);
             if (!disabled) root.setActiveValue(value);
           }}
-          className={cn('list-none rounded-sm', focusRing, className)}
+          className={cn('list-none rounded-md', focusRing, className)}
           {...props}
         >
           <div
             onClick={selectAndToggle}
             style={{ paddingLeft: itemCtx.depth * 16 + 8 }}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center gap-sm rounded-sm pr-sm',
+              'flex min-h-11 cursor-pointer items-center gap-sm rounded-md pr-sm compact:min-h-7',
               selected && 'bg-surface-alt',
               disabled
                 ? 'pointer-events-none cursor-not-allowed opacity-50'
-                : 'hover:bg-surface-alt',
+                : 'hover:bg-surface-alt active:bg-surface-alt',
               'touch-manipulation',
             )}
           >
@@ -285,7 +285,9 @@ const TreeViewItem = React.forwardRef<HTMLLIElement, TreeViewItemProps>(
             {/* `min-w-0` for the reason select.web.tsx spells out: a flex item
                 will not shrink below its own text, so without it a long label
                 pushes the row wider instead of eliding inside it. */}
-            <span className="min-w-0 truncate font-body text-sm text-ink">{label}</span>
+            <span className="min-w-0 truncate font-body text-sm text-ink compact:text-[13px] compact:font-medium">
+              {label}
+            </span>
           </div>
           {/* A collapsed branch's children never mount at all — same call
               accordion.web.tsx and tabs.web.tsx make for their own panels,

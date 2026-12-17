@@ -25,6 +25,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { useNativeHover } from '../lib/native-hover';
 import { useNativeBorderWidths, useNativeColors, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
@@ -78,6 +79,8 @@ const PopoverTrigger = ({ children }: PopoverTriggerProps) => {
     ...(open ? { 'aria-controls': contentId } : {}),
   } as object;
 
+  const { hovered, hoverProps } = useNativeHover();
+  const r = useNativeRadii();
   return (
     <Pressable
       accessibilityRole="button"
@@ -87,9 +90,17 @@ const PopoverTrigger = ({ children }: PopoverTriggerProps) => {
       aria-expanded={open}
       {...webAria}
       onPress={() => setOpen(openOnHover ? true : !open)}
-      onHoverIn={openOnHover ? () => setOpen(true) : undefined}
+      {...hoverProps}
+      onHoverIn={() => {
+        hoverProps.onHoverIn();
+        if (openOnHover) setOpen(true);
+      }}
       onFocus={openOnHover ? () => setOpen(true) : undefined}
-      style={styles.trigger}
+      style={({ pressed }) => [
+        styles.trigger,
+        { borderRadius: r.md },
+        (hovered || pressed) && { backgroundColor: pressed ? c.line : c.surfaceAlt },
+      ]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>

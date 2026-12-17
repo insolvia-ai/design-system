@@ -47,7 +47,11 @@ CardTitle.displayName = 'Card.Title';
 
 const CardBody = React.forwardRef<HTMLParagraphElement, React.ComponentPropsWithoutRef<'p'>>(
   ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn('font-body text-sm text-muted', className)} {...props} />
+    <p
+      ref={ref}
+      className={cn('font-body text-sm text-muted compact:text-[13px]/[18px]', className)}
+      {...props}
+    />
   ),
 );
 CardBody.displayName = 'Card.Body';

@@ -52,7 +52,7 @@ export function Backdrop({ open, onDismiss, invisible = false, children, style }
         testID="backdrop-scrim"
         style={[
           styles.overlay,
-          { backgroundColor: invisible ? 'transparent' : c.overlayScrim },
+          { backgroundColor: invisible ? 'transparent' : `${c.overlayScrim}66` },
           style,
         ]}
       >

@@ -157,8 +157,10 @@ function Column({
             <li key={option.value} data-state={isChecked ? 'checked' : 'unchecked'}>
               <label
                 className={cn(
-                  'flex touch-manipulation items-center gap-sm px-sm py-xs text-sm text-ink',
-                  rowDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                  'flex touch-manipulation items-center gap-sm px-sm py-xs text-sm text-ink compact:min-h-9 compact:py-0 compact:text-[13px]/[18px] compact:font-medium',
+                  rowDisabled
+                    ? 'cursor-not-allowed opacity-50'
+                    : 'cursor-pointer hover:bg-surface-alt active:bg-line',
                 )}
               >
                 <input

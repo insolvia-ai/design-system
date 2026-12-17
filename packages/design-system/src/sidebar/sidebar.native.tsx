@@ -11,7 +11,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeColors,
+  useNativeRadii,
+  useNativeBorderWidths,
+  useNativeDensity,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   DEFAULT_NAV_LABEL,
@@ -177,6 +183,8 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
   const c = useNativeColors();
   const r = useNativeRadii();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
 
   // `aria-current` is web-only and outside RN's types; omitted rather than set
   // to undefined when this is not the current page.
@@ -190,11 +198,13 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
       accessibilityLabel={label}
       {...webAria}
       onPress={onPress}
-      style={[
+      {...hoverProps}
+      style={({ pressed }) => [
         styles.item,
+        compact && styles.itemCompact,
         { borderRadius: r.md },
         collapsed && styles.itemCollapsed,
-        active ? { backgroundColor: c.surfaceAlt } : null,
+        active || hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
       ]}
     >
       {icon === undefined ? null : (
@@ -214,6 +224,7 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
             styles.itemLabel,
             { fontFamily: body },
             { color: active ? c.ink : c.muted },
+            compact && styles.itemLabelCompact,
             active && styles.itemActive,
           ]}
         >
@@ -300,6 +311,8 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
     paddingHorizontal: spacing.sm,
   },
+  itemCompact: { minHeight: 28 },
+  itemLabelCompact: { ...textScale.ui, fontWeight: '500' },
   itemCollapsed: { justifyContent: 'center' },
   itemIcon: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   itemLabel: { ...textScale.sm, flexShrink: 1 },

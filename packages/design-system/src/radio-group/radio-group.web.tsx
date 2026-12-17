@@ -131,7 +131,10 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          'flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-pill border-hairline border-line bg-card',
+          // Compact draws a 16px circle; the ::after grows the hit area back to the 24px target floor.
+          'relative flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-pill border-hairline border-line bg-card',
+          'compact:size-4 compact:after:absolute compact:after:-inset-1 compact:after:content-[""]',
+          'enabled:hover:bg-surface-alt enabled:active:bg-line',
           focusRing,
           'touch-manipulation',
           disabledStyles,
@@ -159,7 +162,7 @@ const RadioGroupIndicator = React.forwardRef<
     <span
       ref={ref}
       data-radio-indicator=""
-      className={cn('h-2.5 w-2.5 rounded-pill bg-primary', className)}
+      className={cn('h-2.5 w-2.5 rounded-pill bg-primary compact:size-2', className)}
       {...props}
     >
       {children}

@@ -132,7 +132,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
           className={cn(
             // `h-11` (44px), the WCAG 2.5.5 target-size floor the Select
             // trigger and every Wheel row already hold.
-            'h-11 w-full rounded-md border-hairline border-line bg-card px-sm font-body text-sm text-ink',
+            'h-11 w-full rounded-md border-hairline border-line bg-card px-sm font-body text-sm text-ink compact:h-8 compact:text-[13px]',
+            'hover:bg-surface-alt',
             'placeholder:text-muted',
             focusRing,
             'touch-manipulation',

@@ -73,7 +73,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             aria-label="Previous month"
             onClick={() => setViewMonth(shiftMonths(viewMonth, -1))}
             className={cn(
-              'flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt',
+              'flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt active:bg-line',
               focusRing,
               disabledStyles,
             )}
@@ -90,7 +90,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             aria-label="Next month"
             onClick={() => setViewMonth(shiftMonths(viewMonth, 1))}
             className={cn(
-              'flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt',
+              'flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt active:bg-line',
               focusRing,
               disabledStyles,
             )}
@@ -109,7 +109,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                   // The full name is what a screen reader should read; the
                   // three letters are what the column has room for.
                   abbr={weekday}
-                  className="size-10 p-0 text-center text-xs font-semibold text-muted"
+                  className="size-10 p-0 text-center text-xs font-semibold text-muted compact:size-8"
                 >
                   {weekday}
                 </th>
@@ -150,10 +150,10 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                           if (!disabled) select(day.iso);
                         }}
                         className={cn(
-                          'flex size-10 cursor-pointer items-center justify-center rounded-md',
+                          'flex size-10 cursor-pointer items-center justify-center rounded-md compact:size-8 compact:text-[13px]/[18px]',
                           !day.inMonth && 'text-muted',
                           selected && 'bg-primary font-medium text-primary-text',
-                          !selected && !disabled && 'hover:bg-surface-alt',
+                          !selected && !disabled && 'hover:bg-surface-alt active:bg-line',
                           disabled && 'cursor-not-allowed text-muted opacity-50',
                           focusRing,
                           'touch-manipulation',

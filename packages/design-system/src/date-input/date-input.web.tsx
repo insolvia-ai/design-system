@@ -182,7 +182,8 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             // — see select.web.tsx for the target-size rule and why
             // Field.Control stays 40. `pr-11` leaves the button its own room
             // rather than letting text run underneath it.
-            'h-11 w-full rounded-md border-hairline border-line bg-card py-sm pl-sm pr-11 font-body text-sm text-ink',
+            'h-11 w-full rounded-md border-hairline border-line bg-card py-sm pl-sm pr-11 font-body text-sm text-ink compact:h-8 compact:py-0 compact:text-[13px]',
+            'hover:bg-surface-alt',
             'placeholder:text-muted',
             focusRing,
             'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',

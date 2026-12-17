@@ -30,10 +30,15 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
-import { CONTROL_HEIGHT_PX, keyboardTypeFor } from '../input/input.props';
+import { controlHeightPx, keyboardTypeFor } from '../input/input.props';
 import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
-import { useNativeBodyFamily } from '../lib/native-typography';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
+import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_DECREMENT_LABEL,
   DEFAULT_INCREMENT_LABEL,
@@ -91,6 +96,7 @@ export const NumberInput = ({
   const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const state = useNumberInputState({ value, defaultValue, onValueChange, min, max, step });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -120,7 +126,7 @@ export const NumberInput = ({
     <View
       style={[
         styles.row,
-        { height: CONTROL_HEIGHT_PX, borderRadius: r.md, borderWidth: bw.hairline },
+        { height: controlHeightPx(compact), borderRadius: r.md, borderWidth: bw.hairline },
         {
           borderColor: isInvalid ? c.danger : c.line,
           backgroundColor: disabled ? c.surfaceAlt : c.card,
@@ -168,6 +174,7 @@ export const NumberInput = ({
         // platform's own so only one paints. See suppressPlatformFocusRing.
         style={[
           styles.input,
+          compact && styles.inputCompact,
           suppressPlatformFocusRing,
           { fontFamily: body },
           { color: disabled ? c.muted : c.ink },
@@ -256,6 +263,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     fontSize: 14,
   },
+  inputCompact: textScale.ui,
   stepper: {
     width: 32,
     alignItems: 'center',

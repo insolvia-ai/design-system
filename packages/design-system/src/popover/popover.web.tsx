@@ -122,7 +122,12 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
           onFocus?.(event);
           if (openOnHover && !event.defaultPrevented) setOpen(true);
         }}
-        className={cn('cursor-pointer', focusRing, disabledStyles, className)}
+        className={cn(
+          'cursor-pointer rounded-md hover:bg-surface-alt active:bg-line',
+          focusRing,
+          disabledStyles,
+          className,
+        )}
         {...props}
       />
     );

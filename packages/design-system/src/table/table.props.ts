@@ -72,3 +72,6 @@ export function isLastRow(position: TableRowPosition | null): boolean {
 }
 
 export const rowHeight = { normal: 48, dense: 36 } as const;
+
+/** Under the default compact density every row is 36. */
+export const rowHeightCompact = { normal: 36, dense: 36 } as const;

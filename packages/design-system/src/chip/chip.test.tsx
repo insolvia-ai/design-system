@@ -54,7 +54,7 @@ describe('Chip', () => {
     const pressed = chipClass({ pressed: true });
     expect(pressed).toContain('bg-primary');
     expect(pressed).toContain('text-primary-text');
-    expect(pressed).toContain('rounded-md');
+    expect(pressed).toContain('rounded-pill');
   });
 
   it('sits on the shared height scale, and gives sm a coarse-pointer target', () => {
@@ -87,6 +87,6 @@ describe('Chip', () => {
 
     const chip = screen.getByTestId('chip');
     expect(chip).toHaveClass('rounded-none');
-    expect(chip.className).not.toContain('rounded-md');
+    expect(chip.className).not.toContain('rounded-pill');
   });
 });

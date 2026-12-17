@@ -90,11 +90,11 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
             onClick={onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined}
             className={cn(
               rowBase,
-              'touch-manipulation rounded-sm text-left no-underline',
+              'touch-manipulation rounded-md text-left no-underline',
               focusRing,
               disabled
                 ? 'pointer-events-none cursor-not-allowed opacity-50'
-                : 'hover:bg-surface-alt',
+                : 'hover:bg-surface-alt active:bg-line',
               className,
             )}
           >
@@ -114,7 +114,7 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
             onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
             className={cn(
               rowBase,
-              'touch-manipulation rounded-sm text-left hover:bg-surface-alt',
+              'touch-manipulation rounded-md text-left hover:bg-surface-alt active:bg-line',
               focusRing,
               disabledStyles,
               className,
@@ -180,7 +180,9 @@ export interface ListTextProps extends Omit<React.ComponentPropsWithoutRef<'div'
 const ListTextPart = React.forwardRef<HTMLDivElement, ListTextProps>(
   ({ className, primary, secondary, ...props }, ref) => (
     <div ref={ref} className={cn('min-w-0 flex-1', className)} {...props}>
-      <div className="truncate font-body text-sm text-ink">{primary}</div>
+      <div className="truncate font-body text-sm font-medium text-ink compact:text-[13px]/[18px]">
+        {primary}
+      </div>
       {secondary !== undefined ? (
         <div className="truncate font-body text-xs text-muted">{secondary}</div>
       ) : null}
@@ -202,7 +204,7 @@ const ListSubheader = React.forwardRef<HTMLLIElement, React.ComponentPropsWithou
     <li
       ref={ref}
       className={cn(
-        'px-md py-sm font-body text-xs font-medium uppercase tracking-wide text-muted',
+        'rounded-md bg-raised px-md py-sm font-body text-xs font-medium uppercase tracking-wide text-muted compact:flex compact:min-h-9 compact:items-center',
         className,
       )}
       {...props}

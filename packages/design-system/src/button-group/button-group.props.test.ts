@@ -30,7 +30,7 @@ describe('buttonGroupItemClass', () => {
       position: 'first',
     });
 
-    expect(cls).toContain('rounded-md');
+    expect(cls).toContain('rounded-pill');
     expect(cls).not.toContain('border-line');
     expect(cls).not.toContain('-ml-px');
   });
@@ -87,7 +87,7 @@ describe('buttonGroupItemClass', () => {
       position: 'only',
     });
 
-    expect(cls).toContain('rounded-md');
+    expect(cls).toContain('rounded-pill');
     expect(cls).not.toContain('rounded-none');
     expect(cls).not.toContain('-ml-px');
   });

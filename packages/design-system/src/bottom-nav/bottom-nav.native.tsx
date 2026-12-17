@@ -24,6 +24,7 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
+import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
@@ -119,6 +120,7 @@ const BottomNavItem = ({
   const c = useNativeColors();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const { hovered, hoverProps } = useNativeHover();
 
   // `aria-current` is web-only and outside RN's types; react-native-web
   // forwards it to the DOM regardless — the same shape
@@ -134,6 +136,7 @@ const BottomNavItem = ({
       accessibilityLabel={label}
       disabled={disabled}
       {...webAria}
+      {...hoverProps}
       onPress={() => setValue(value)}
       onFocus={(event) => {
         focus.focus();
@@ -146,7 +149,8 @@ const BottomNavItem = ({
       style={(pressableState) => [
         styles.item,
         focus.ringStyle,
-        { opacity: disabled ? 0.5 : pressableState.pressed ? 0.8 : 1 },
+        { opacity: disabled ? 0.5 : 1 },
+        !disabled && (hovered || pressableState.pressed) ? { backgroundColor: c.surfaceAlt } : null,
         typeof style === 'function' ? style(pressableState) : style,
       ]}
       {...props}

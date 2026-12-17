@@ -48,18 +48,18 @@ function fillGradient(percent: number, bufferedPercent: number | null): string {
 
 // The webkit/blink pseudo-elements. `appearance-none` on the thumb is what
 // lets it be sized at all, and the negative top margin re-centres it on the
-// track: (track 8px - thumb 16px) / 2 = -4px.
+// track: (track 8px - thumb 16px) / 2 = -4px; compact's 4px track is -6px.
 const WEBKIT_TRACK =
-  '[&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:w-full [&::-webkit-slider-runnable-track]:rounded-pill [&::-webkit-slider-runnable-track]:border-0 [&::-webkit-slider-runnable-track]:bg-surface-alt [&::-webkit-slider-runnable-track]:[background-image:var(--ds-slider-fill)]';
+  '[&::-webkit-slider-runnable-track]:h-2 compact:[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:w-full [&::-webkit-slider-runnable-track]:rounded-pill [&::-webkit-slider-runnable-track]:border-0 [&::-webkit-slider-runnable-track]:bg-surface-alt [&::-webkit-slider-runnable-track]:[background-image:var(--ds-slider-fill)]';
 
 const WEBKIT_THUMB =
-  '[&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-pill [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-sm';
+  '[&::-webkit-slider-thumb]:-mt-1 compact:[&::-webkit-slider-thumb]:-mt-1.5 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-pill [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-sm';
 
 // Gecko's equivalents. It centres its own thumb, so there is no margin here —
 // and `::-moz-range-progress` is deliberately NOT used: it would paint a second
 // fill on top of the gradient, and only in one engine.
 const MOZ_TRACK =
-  '[&::-moz-range-track]:h-2 [&::-moz-range-track]:w-full [&::-moz-range-track]:rounded-pill [&::-moz-range-track]:border-0 [&::-moz-range-track]:bg-surface-alt [&::-moz-range-track]:[background-image:var(--ds-slider-fill)]';
+  '[&::-moz-range-track]:h-2 compact:[&::-moz-range-track]:h-1 [&::-moz-range-track]:w-full [&::-moz-range-track]:rounded-pill [&::-moz-range-track]:border-0 [&::-moz-range-track]:bg-surface-alt [&::-moz-range-track]:[background-image:var(--ds-slider-fill)]';
 
 const MOZ_THUMB =
   '[&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-pill [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:shadow-sm';

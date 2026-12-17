@@ -12,7 +12,7 @@ import { Modal, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   DrawerRootContext,
@@ -67,7 +67,8 @@ const DrawerPanel = ({ side: sideProp, children, style, ...props }: DrawerPanelP
   const { open, setOpen, titleId, descriptionId, side: rootSide } = useDrawerRootContext('Panel');
   const side = sideProp ?? rootSide;
   const c = useNativeColors();
-  const bw = useNativeBorderWidths();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
 
   let hasTitle = false;
   let hasDescription = false;
@@ -94,10 +95,12 @@ const DrawerPanel = ({ side: sideProp, children, style, ...props }: DrawerPanelP
       aria-labelledby={hasTitle ? titleId : undefined}
       {...modalAria}
     >
-      {/* `${c.ink}80` is the ink token at ~50% alpha (#rrggbbaa) — the scrim
+      {/* `${c.overlayScrim}66` is the scrim token at 40% alpha (#rrggbbaa) — the scrim
           stays scheme-aware without inventing a new token, the same trick
           Dialog's native leaf uses. */}
-      <View style={[styles.overlay, edgeAlignment[side], { backgroundColor: `${c.ink}80` }]}>
+      <View
+        style={[styles.overlay, edgeAlignment[side], { backgroundColor: `${c.overlayScrim}66` }]}
+      >
         <Pressable
           accessible={false}
           style={StyleSheet.absoluteFill}
@@ -107,8 +110,9 @@ const DrawerPanel = ({ side: sideProp, children, style, ...props }: DrawerPanelP
           style={[
             styles.panel,
             edgeStyles[side],
-            { [edgeBorderProp[side]]: bw.hairline },
-            { backgroundColor: c.card, borderColor: c.line },
+            { backgroundColor: c.raised },
+            edgeRadius(side, r.xl),
+            compact && { padding: spacing.md },
             style,
           ]}
           {...props}
@@ -190,12 +194,14 @@ const edgeStyles: Record<DrawerSide, object> = {
   bottom: { width: '100%', maxHeight: '80%' },
 };
 
-const edgeBorderProp: Record<DrawerSide, string> = {
-  left: 'borderRightWidth',
-  right: 'borderLeftWidth',
-  top: 'borderBottomWidth',
-  bottom: 'borderTopWidth',
-};
+// Rounds only the inner edge, like the web leaf's `rounded-r-xl` and kin.
+const edgeRadius = (side: DrawerSide, radius: number) =>
+  ({
+    left: { borderTopRightRadius: radius, borderBottomRightRadius: radius },
+    right: { borderTopLeftRadius: radius, borderBottomLeftRadius: radius },
+    top: { borderBottomLeftRadius: radius, borderBottomRightRadius: radius },
+    bottom: { borderTopLeftRadius: radius, borderTopRightRadius: radius },
+  })[side];
 
 const styles = StyleSheet.create({
   trigger: { alignSelf: 'flex-start' },
@@ -209,7 +215,7 @@ const styles = StyleSheet.create({
     borderRadius: 0,
   },
   title: { ...textScale.lg, fontWeight: '600' },
-  description: { ...textScale.sm },
+  description: { ...textScale.ui },
   close: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
-  closeLabel: { ...textScale.sm, fontWeight: '500' },
+  closeLabel: { ...textScale.ui, fontWeight: '500' },
 });

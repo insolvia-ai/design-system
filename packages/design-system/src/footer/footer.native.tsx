@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import type { FooterGroupOwnProps } from './footer.props';
@@ -48,9 +49,20 @@ const FooterLink = ({
 }) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const { hovered, hoverProps } = useNativeHover();
   return (
-    <Pressable accessibilityRole="link" onPress={onPress}>
-      <Text style={[styles.link, { fontFamily: body }, { color: c.muted }]}>{children}</Text>
+    <Pressable accessibilityRole="link" onPress={onPress} {...hoverProps}>
+      {({ pressed }) => (
+        <Text
+          style={[
+            styles.link,
+            { fontFamily: body },
+            { color: hovered || pressed ? c.ink : c.muted },
+          ]}
+        >
+          {children}
+        </Text>
+      )}
     </Pressable>
   );
 };

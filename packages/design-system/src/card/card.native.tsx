@@ -7,7 +7,12 @@ import { Image, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import { CARD_IMAGE_HEIGHT, type CardElevation, type CardImageOwnProps } from './card.props';
 
@@ -49,7 +54,14 @@ const CardTitle = ({ children }: { children?: React.ReactNode }) => {
 const CardBody = ({ children }: { children?: React.ReactNode }) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
-  return <Text style={[styles.body, { fontFamily: body }, { color: c.muted }]}>{children}</Text>;
+  const compact = useNativeDensity() === 'compact';
+  return (
+    <Text
+      style={[styles.body, compact ? textScale.ui : null, { fontFamily: body }, { color: c.muted }]}
+    >
+      {children}
+    </Text>
+  );
 };
 
 const CardFooter = ({ style, ...props }: ViewProps) => (

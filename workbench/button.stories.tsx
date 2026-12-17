@@ -154,7 +154,7 @@ export const Intents: Story = {
 export const Sizes: Story = {
   render: () => (
     <LeafPair
-      note="`sm` is 28dp at the default compact density — below the 44dp WCAG 2.5.5 target-size floor, above the 24px 2.5.8 floor, and a deliberate opt-in for dense chrome. `md` and `lg` clear 44."
+      note="At the default compact density `sm` is 28dp, `md` 32dp and `lg` 36dp — all below the 44dp WCAG 2.5.5 floor, above the 24px 2.5.8 floor, and a deliberate trade for dense chrome. Comfortable density restores 32, 44 and 48."
       web={
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {SIZES.map((size) => (
@@ -185,7 +185,7 @@ export const Sizes: Story = {
 export const Comfortable: Story = {
   render: () => (
     <LeafPair
-      note="Comfortable density: `sm` is 32dp; `md` and `lg` do not move."
+      note="Comfortable density: `sm` is 32dp, `md` 44dp, `lg` 48dp."
       web={
         <div
           data-density="comfortable"

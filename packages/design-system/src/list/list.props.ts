@@ -37,12 +37,15 @@ export function useListRowContext(): ListRootContextValue {
  */
 export const ROW_HEIGHT: Record<'normal' | 'dense', number> = { normal: 48, dense: 40 };
 
+/** Row height under the default compact density — 36 either way, 32 when dense. */
+export const ROW_HEIGHT_COMPACT: Record<'normal' | 'dense', number> = { normal: 36, dense: 32 };
+
 /** `min-h-*` per `ROW_HEIGHT`, in Tailwind's own numeric scale (`min-h-12` is
  *  48px, `min-h-10` is 40px) — never the t-shirt-suffixed form, which this
  *  package's ESLint config rejects because it resolves to a few px. */
 export const rowHeightStyles: Record<'normal' | 'dense', string> = {
-  normal: 'min-h-12',
-  dense: 'min-h-10',
+  normal: 'min-h-12 compact:min-h-9',
+  dense: 'min-h-10 compact:min-h-8',
 };
 
 /** Row padding per `ListRootContextValue.inset`. */

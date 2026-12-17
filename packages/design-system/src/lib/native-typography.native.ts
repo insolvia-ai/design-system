@@ -72,6 +72,9 @@ import { useThemeOverrides } from './theme';
  */
 export const textScale = {
   xs: { fontSize: 12, lineHeight: 16 },
+  // 13px — the compact density's label and body size; web spells it
+  // `text-[13px]/[18px]`.
+  ui: { fontSize: 13, lineHeight: 18 },
   sm: { fontSize: 14, lineHeight: 20 },
   base: { fontSize: 16, lineHeight: 24 },
   lg: { fontSize: 18, lineHeight: 28 },

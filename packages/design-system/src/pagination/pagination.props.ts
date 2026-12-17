@@ -107,10 +107,13 @@ export function pageLabel(page: number, current: boolean): string {
 /** Item edge length in px, shared by both leaves — 32/40. */
 export const sizeBox: Record<PaginationSize, number> = { sm: 32, md: 40 };
 
+/** Compact density: the web leaf's `compact:size-6` / `compact:size-7`. */
+export const compactSizeBox: Record<PaginationSize, number> = { sm: 24, md: 28 };
+
 /** Web item classes: size plus the two states shared by every item. */
 export const sizeItemClass: Record<PaginationSize, string> = {
-  sm: 'size-8 text-sm',
-  md: 'size-10 text-sm',
+  sm: 'size-8 text-sm compact:size-6 compact:text-[13px]/[18px]',
+  md: 'size-10 text-sm compact:size-7 compact:text-[13px]/[18px]',
 };
 
 /**

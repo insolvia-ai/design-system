@@ -150,6 +150,7 @@ const BottomNavItem = React.forwardRef<HTMLButtonElement, BottomNavItemProps>(
         className={cn(
           'flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-xs border-none bg-transparent px-xs font-body text-xs',
           selected ? 'text-primary-ink' : 'text-muted',
+          'hover:bg-surface-alt active:bg-surface-alt',
           focusRing,
           'touch-manipulation',
           disabledStyles,

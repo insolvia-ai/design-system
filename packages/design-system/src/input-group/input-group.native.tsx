@@ -15,8 +15,13 @@ import { StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { CONTROL_HEIGHT_PX } from '../input/input.props';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import { controlHeightPx } from '../input/input.props';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { InputGroupContext, type InputGroupRootOwnProps } from './input-group.props';
 
@@ -34,6 +39,7 @@ const InputGroupRoot = ({
   const c = useNativeColors();
   const r = useNativeRadii();
   const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   const ctx = React.useMemo(() => ({ bare: true as const }), []);
 
   return (
@@ -43,7 +49,7 @@ const InputGroupRoot = ({
           styles.root,
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
-            height: CONTROL_HEIGHT_PX,
+            height: controlHeightPx(compact),
             borderColor: invalid ? c.danger : c.line,
             backgroundColor: disabled ? c.surfaceAlt : c.card,
             opacity: disabled ? 0.5 : 1,
@@ -65,9 +71,19 @@ export interface InputGroupTextProps extends ViewProps {
 const InputGroupText = ({ style, children, ...props }: InputGroupTextProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
     <View style={[styles.addon, { backgroundColor: c.surfaceAlt }, style]} {...props}>
-      <Text style={[styles.addonLabel, { fontFamily: body }, { color: c.muted }]}>{children}</Text>
+      <Text
+        style={[
+          styles.addonLabel,
+          compact && textScale.ui,
+          { fontFamily: body },
+          { color: c.muted },
+        ]}
+      >
+        {children}
+      </Text>
     </View>
   );
 };

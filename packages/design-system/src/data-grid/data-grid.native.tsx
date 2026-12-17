@@ -47,9 +47,15 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
-import { rowHeight } from '../table/table.props';
+import { rowHeight, rowHeightCompact } from '../table/table.props';
 import {
   cellContent,
   NATIVE_COLUMN_WIDTH,
@@ -113,7 +119,9 @@ export function DataGrid<Row>({
     onPageChange,
   });
 
-  const cellHeight = dense ? rowHeight.dense : rowHeight.normal;
+  const compact = useNativeDensity() === 'compact';
+  const r = useNativeRadii();
+  const cellHeight = (compact ? rowHeightCompact : rowHeight)[dense ? 'dense' : 'normal'];
 
   return (
     <View style={[styles.root, style]} {...props}>
@@ -143,7 +151,13 @@ export function DataGrid<Row>({
             role="row"
             style={[
               styles.headerRow,
-              { borderBottomWidth: bw.hairline, borderBottomColor: c.line },
+              {
+                borderBottomWidth: bw.hairline,
+                borderBottomColor: c.line,
+                backgroundColor: c.raised,
+                borderRadius: r.md,
+                minHeight: cellHeight,
+              },
             ]}
           >
             {selectable ? (
@@ -243,11 +257,15 @@ function HeaderCell<Row>({
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   const focus = useNativeFocusRing();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   const alignEnd = column.align === 'end';
   const content = (
     <Text
       style={[
         styles.headerText,
+        compact ? styles.headerTextCompact : null,
         { fontFamily: body, color: c.muted },
         alignEnd ? styles.textEnd : null,
       ]}
@@ -267,7 +285,14 @@ function HeaderCell<Row>({
           onPress={onSort}
           onFocus={focus.focus}
           onBlur={focus.blur}
-          style={[styles.headerButton, focus.ringStyle]}
+          {...hoverProps}
+          style={({ pressed }) => [
+            styles.headerButton,
+            { borderRadius: r.sm },
+            hovered ? { backgroundColor: c.surfaceAlt } : null,
+            pressed ? { backgroundColor: c.line } : null,
+            focus.ringStyle,
+          ]}
         >
           {content}
         </Pressable>
@@ -302,6 +327,7 @@ function DataRow<Row>({
   const c = useNativeColors();
   const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
 
   // Joins every cell's plain text into the row's `accessibilityLabel` — a
   // valid attribute on `role="row"` — so VoiceOver/TalkBack can still read
@@ -343,7 +369,7 @@ function DataRow<Row>({
             {typeof value === 'string' || typeof value === 'number' ? (
               <Text
                 style={[
-                  styles.cellText,
+                  compact ? textScale.ui : styles.cellText,
                   { fontFamily: body, color: c.ink },
                   column.align === 'end' ? styles.textEnd : null,
                 ]}
@@ -462,6 +488,7 @@ function FooterButton({
   const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   const focus = useNativeFocusRing();
+  const { hovered, hoverProps } = useNativeHover();
   return (
     <Pressable
       accessibilityRole="button"
@@ -471,7 +498,8 @@ function FooterButton({
       onPress={onPress}
       onFocus={focus.focus}
       onBlur={focus.blur}
-      style={[
+      {...hoverProps}
+      style={({ pressed }) => [
         styles.footerButton,
         {
           borderRadius: r.md,
@@ -479,6 +507,8 @@ function FooterButton({
           borderColor: c.line,
           opacity: disabled ? 0.5 : 1,
         },
+        hovered ? { backgroundColor: c.surfaceAlt } : null,
+        pressed ? { backgroundColor: c.line } : null,
         focus.ringStyle,
       ]}
     >
@@ -509,6 +539,7 @@ const styles = StyleSheet.create({
   cell: { justifyContent: 'center', paddingHorizontal: spacing.sm },
   selectCell: { width: 40, alignItems: 'flex-start' },
   headerText: { ...textScale.sm, fontWeight: '600' },
+  headerTextCompact: { ...textScale.xs, fontWeight: '500' },
   cellText: { ...textScale.sm },
   textEnd: { textAlign: 'right' },
   emptyCell: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.sm },

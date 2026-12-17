@@ -41,7 +41,10 @@ const MeterTrack = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutR
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('h-2 w-full overflow-hidden rounded-pill bg-surface-alt', className)}
+      className={cn(
+        'h-2 w-full overflow-hidden rounded-pill bg-surface-alt compact:h-1',
+        className,
+      )}
       {...props}
     />
   ),

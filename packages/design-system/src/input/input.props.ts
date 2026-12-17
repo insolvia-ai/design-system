@@ -57,8 +57,15 @@ export type InputType = 'text' | 'number' | 'email' | 'password' | 'search' | 't
  */
 export const CONTROL_HEIGHT_PX = 40;
 
+/** The compact density's height for the same controls; see `controlHeightPx`. */
+export const CONTROL_HEIGHT_COMPACT_PX = 32;
+
+/** `CONTROL_HEIGHT_PX` at comfortable density, 32 at compact. */
+export const controlHeightPx = (compact: boolean) =>
+  compact ? CONTROL_HEIGHT_COMPACT_PX : CONTROL_HEIGHT_PX;
+
 /** The box every plain text control draws. Web class names. */
-export const controlBox = 'h-10 w-full px-sm text-sm';
+export const controlBox = 'h-10 w-full px-sm text-sm compact:h-8 compact:text-[13px]';
 
 /**
  * The native keyboard for a web `type`.

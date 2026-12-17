@@ -41,7 +41,7 @@ const FooterLink = React.forwardRef<HTMLAnchorElement, React.ComponentPropsWitho
       <a
         ref={ref}
         className={cn(
-          'rounded-sm font-body text-sm text-muted no-underline transition-colors hover:text-ink',
+          'rounded-sm font-body text-sm text-muted no-underline transition-colors hover:text-ink active:text-ink',
           focusRing,
           'touch-manipulation',
           className,

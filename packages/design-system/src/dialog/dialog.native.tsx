@@ -12,7 +12,7 @@ import { Modal, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   DialogRootContext,
@@ -58,6 +58,7 @@ const DialogPopup = ({ children, style, ...props }: DialogPopupProps) => {
   const { open, setOpen, titleId, descriptionId } = useDialogRootContext('Popup');
   const c = useNativeColors();
   const r = useNativeRadii();
+  const density = useNativeDensity();
 
   // Same child-presence scan as Field.Root: the card only points at the
   // Title/Description ids when those parts are actually rendered — a dangling
@@ -91,16 +92,22 @@ const DialogPopup = ({ children, style, ...props }: DialogPopupProps) => {
       aria-labelledby={hasTitle ? titleId : undefined}
       {...modalAria}
     >
-      {/* `${c.ink}80` is the ink token at ~50% alpha (#rrggbbaa) — the scrim
+      {/* `${c.overlayScrim}66` is the scrim token at 40% alpha (#rrggbbaa) — the scrim
           stays scheme-aware without inventing a new token. */}
-      <View style={[styles.overlay, { backgroundColor: `${c.ink}80` }]}>
+      <View style={[styles.overlay, { backgroundColor: `${c.overlayScrim}66` }]}>
         <Pressable
           accessible={false}
           style={StyleSheet.absoluteFill}
           onPress={() => setOpen(false)}
         />
         <View
-          style={[styles.card, { borderRadius: r.lg }, { backgroundColor: c.card }, style]}
+          style={[
+            styles.card,
+            { borderRadius: r.xl },
+            { backgroundColor: c.raised },
+            density === 'compact' && { padding: spacing.md },
+            style,
+          ]}
           {...props}
         >
           {children}
@@ -176,7 +183,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   title: { ...textScale.lg, fontWeight: '600' },
-  description: { ...textScale.sm },
+  description: { ...textScale.ui },
   close: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
-  closeLabel: { ...textScale.sm, fontWeight: '500' },
+  closeLabel: { ...textScale.ui, fontWeight: '500' },
 });

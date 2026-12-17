@@ -38,20 +38,37 @@ the native leaves read its new roles, `colorAliases` and `borderWidths`.
   active BottomNav label and the active Stepper number. `primary` stays the
   fill.
 - **Sidebar paints `canvas`.**
+- **Every component takes the new look**, not only the floating surfaces:
+  - Buttons of every intent are pills; primary and danger carry
+    `--shadow-button`.
+  - Dialog, AlertDialog and Drawer panels paint `raised` with a 20px (`xl`)
+    corner, `--shadow-dialog` and no border. The scrim is `overlay-scrim` at
+    40%, with no blur.
+  - Toast uses the popover surface, line and shadow.
+  - Chips rest on `control` in `muted` text.
+  - Tabs are 24px pills under compact.
+  - Pagination marks the current page with `surface-alt`, not a primary fill.
+  - Every pressable has a hover and a pressed state on both leaves; native
+    tracks hover through `onHoverIn`/`onHoverOut`.
+  - List, Table, DataGrid and TransferList group or header rows paint `raised`.
 - **Border width is themeable, and 0.5px by default.** Every border and divider
   reads `--border-width-hairline` (utility `border-hairline`) on web and
   `borderWidths.hairline` on native. Set `1px` / `1` for solid strokes.
 - **Compact density by default.** Dropdown, Select and Combobox rows are 32px,
   with 13px text and an inset rounded highlight inside a `lg`-rounded surface.
-  Button `sm` is 28px with a 12px label, and Chip `sm` is 24px. `md`/`lg` do
-  not move. Opt out with `data-density="comfortable"` on web or `ThemeProvider
+  Button is 28/32/36px (`sm`/`md`/`lg`) with 12–13px labels. Chip `sm` is
+  24px, inputs and triggers are 32px, and IconButton and Toggle are 28/24px.
+  List, Table, DataGrid and TransferList rows are 36px; nav, Sidebar and
+  TreeView items are 28px; Accordion and Collapsible triggers are 36px.
+  Calendar days are 32px, Progress, Meter and Slider tracks are 4px, and
+  Checkbox and Radio are 16px, with a hit area that stays 24px. Opt out with `data-density="comfortable"` on web or `ThemeProvider
   theme={{ density: 'comfortable' }}` on native (new type `ThemeDensity`).
 - **The focus ring is 1px** in `accent` (the indigo), 2px off the control.
 - **`Dropdown.Item` takes `shortcut`**: a right-aligned 11px hint, hidden from
   assistive tech.
 - **Native menu rows highlight on hover**, not only on press.
-- `cn` knows `border-hairline` is a width, so adding `border-danger` keeps the
-  border.
+- `cn` knows `border-hairline` is a width and `rounded-pill` is a radius, so
+  `border-danger` keeps the border and `rounded-none` replaces the pill.
 
 [#36](https://github.com/insolvia-ai/design-system/pull/36)
 

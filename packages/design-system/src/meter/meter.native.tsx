@@ -14,7 +14,7 @@ import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { radii } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeDensity } from '../lib/native-theme';
 import {
   MeterRootContext,
   meterPercent,
@@ -54,7 +54,11 @@ const MeterRoot = ({ value, min = 0, max = 100, children, style, ...props }: Met
 
 const MeterTrack = ({ style, ...props }: ViewProps) => {
   const c = useNativeColors();
-  return <View style={[styles.track, { backgroundColor: c.surfaceAlt }, style]} {...props} />;
+  // 4px under compact, 8px otherwise — the web leaf's `h-2 compact:h-1`.
+  const height = useNativeDensity() === 'compact' ? 4 : 8;
+  return (
+    <View style={[styles.track, { backgroundColor: c.surfaceAlt, height }, style]} {...props} />
+  );
 };
 
 const MeterIndicator = ({ style, ...props }: ViewProps) => {

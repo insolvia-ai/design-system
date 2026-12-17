@@ -95,8 +95,8 @@ export interface ToggleState {
  * have shipped an axis whose two ends disagreed about what they were matching.
  */
 export const toggleSizeStyles: Record<ToggleSize, string> = {
-  sm: 'h-8 gap-1.5 px-3',
-  md: 'h-11 gap-2 px-4',
+  sm: 'h-8 gap-1.5 px-3 compact:h-6 compact:px-2 compact:text-[13px]/[18px]',
+  md: 'h-11 gap-2 px-4 compact:h-7 compact:px-3 compact:text-[13px]/[18px]',
 };
 
 /**
@@ -105,8 +105,8 @@ export const toggleSizeStyles: Record<ToggleSize, string> = {
  * toolbar line up by construction rather than by two files agreeing.
  */
 export const toggleIconSizeStyles: Record<ToggleSize, string> = {
-  sm: 'size-8 p-0',
-  md: 'size-11 p-0',
+  sm: 'size-8 p-0 compact:size-6',
+  md: 'size-11 p-0 compact:size-7',
 };
 
 /**

@@ -39,6 +39,7 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
+import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeBorderWidths,
   useNativeColors,
@@ -95,6 +96,7 @@ export const Select = ({
   const bw = useNativeBorderWidths();
   const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
+  const { hovered, hoverProps } = useNativeHover();
   const body = useNativeBodyFamily();
   const state = useSelectState({ options, value, defaultValue, onValueChange });
   const { open, setOpen, active, setActive, commit, selected, rootId } = state;
@@ -216,7 +218,7 @@ export const Select = ({
               left: anchor.left,
               width: anchor.width,
             })
-          : styles.listInline,
+          : [styles.listInline, compact && { top: COMPACT_H + spacing.xs }],
         { backgroundColor: c.popover, borderColor: c.popoverLine },
       ]}
     >
@@ -332,19 +334,22 @@ export const Select = ({
         }}
         style={[
           styles.trigger,
+          compact && styles.triggerCompact,
           { borderRadius: r.md, borderWidth: bw.hairline },
           {
-            backgroundColor: disabled ? c.surfaceAlt : c.card,
+            backgroundColor: disabled || hovered ? c.surfaceAlt : c.card,
             borderColor: invalid ? c.danger : c.line,
           },
           focus.ringStyle,
         ]}
+        {...hoverProps}
         {...webOnly}
       >
         <Text
           numberOfLines={1}
           style={[
             styles.triggerLabel,
+            compact && textScale.ui,
             { fontFamily: body },
             { color: selected && !disabled ? c.ink : c.muted },
           ]}
@@ -365,6 +370,9 @@ export const Select = ({
   );
 };
 
+// The compact trigger's height — the web leaf's `compact:h-8`.
+const COMPACT_H = 32;
+
 const styles = StyleSheet.create({
   root: { position: 'relative' },
   // Above the form controls that follow it. Not a large number on purpose —
@@ -382,6 +390,7 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: spacing.sm,
   },
+  triggerCompact: { height: COMPACT_H },
   triggerLabel: { flexShrink: 1, ...textScale.sm },
   chevron: { fontSize: 12 },
   // The list's box, shared by both placements; where it sits comes from

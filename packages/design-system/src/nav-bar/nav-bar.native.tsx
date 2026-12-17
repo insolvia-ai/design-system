@@ -7,7 +7,13 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeColors,
+  useNativeBorderWidths,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import type { NavBarLinkOwnProps } from './nav-bar.props';
 
@@ -47,11 +53,24 @@ interface NativeLinkProps extends NavBarLinkOwnProps {
 const NavBarLink = ({ active = false, children, onPress }: NativeLinkProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   return (
-    <Pressable accessibilityRole="link" onPress={onPress}>
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      {...hoverProps}
+      style={({ pressed }) => [
+        { borderRadius: r.md },
+        compact && styles.linkBoxCompact,
+        active || hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+      ]}
+    >
       <Text
         style={[
           styles.link,
+          compact && styles.linkCompact,
           { fontFamily: body },
           { color: active ? c.ink : c.muted },
           active ? styles.linkActive : null,
@@ -87,6 +106,8 @@ const styles = StyleSheet.create({
   brand: { ...textScale.lg, fontWeight: '600' },
   links: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   link: { ...textScale.sm },
+  linkBoxCompact: { height: 28, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  linkCompact: { ...textScale.ui, fontWeight: '500' },
   linkActive: { fontWeight: '500' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

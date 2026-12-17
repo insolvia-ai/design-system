@@ -18,7 +18,12 @@ import { StyleSheet, Text, View, type TextInputProps, type ViewProps } from 'rea
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   FieldContext,
@@ -86,8 +91,12 @@ const FieldLabel = ({ children }: { children?: React.ReactNode }) => {
   const { labelId } = useFieldContext('Label');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
-    <Text nativeID={labelId} style={[styles.label, { fontFamily: body }, { color: c.ink }]}>
+    <Text
+      nativeID={labelId}
+      style={[styles.label, compact && textScale.ui, { fontFamily: body }, { color: c.ink }]}
+    >
       {children}
     </Text>
   );
@@ -118,6 +127,7 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
   const r = useNativeRadii();
   const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
 
   // React Native has no `:focus` selector, so the focused state is held in a
   // hook and the ring applied as a style — the web leaf gets the same thing
@@ -182,6 +192,7 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
     },
     style: [
       styles.control,
+      compact && { height: 32, ...textScale.ui },
       { borderRadius: r.md, borderWidth: bw.hairline },
       {
         borderColor: invalid ? c.danger : c.line,
@@ -205,10 +216,16 @@ const FieldDescription = ({ children }: { children?: React.ReactNode }) => {
   const { descriptionId } = useFieldContext('Description');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
     <Text
       nativeID={descriptionId}
-      style={[styles.description, { fontFamily: body }, { color: c.muted }]}
+      style={[
+        styles.description,
+        compact && textScale.xs,
+        { fontFamily: body },
+        { color: c.muted },
+      ]}
     >
       {children}
     </Text>
@@ -219,8 +236,12 @@ const FieldError = ({ children }: { children?: React.ReactNode; match?: boolean 
   const { errorId } = useFieldContext('Error');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
-    <Text nativeID={errorId} style={[styles.error, { fontFamily: body }, { color: c.danger }]}>
+    <Text
+      nativeID={errorId}
+      style={[styles.error, compact && textScale.xs, { fontFamily: body }, { color: c.danger }]}
+    >
       {children}
     </Text>
   );
