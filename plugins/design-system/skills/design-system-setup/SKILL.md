@@ -83,8 +83,10 @@ nothing else changes.
 There is no stylesheet to import — the native leaves carry their own values.
 Two differences from web:
 
-- **Dark mode follows the OS**, through React Native's `useColorScheme()`.
-  There is no attribute to set, and no way to force a scheme from this package.
+- **Dark mode follows the OS** by default, through React Native's
+  `useColorScheme()`. To force one instead, for an in-app light/dark switch, pass
+  `scheme="dark"` or `scheme="light"` to `ThemeProvider` (0.23.0 or later). An
+  inner provider can force a different scheme for its subtree.
 - **`ThemeProvider` is the only re-branding seam.** It is optional; without it
   you get the default theme. See the `design-system-theming` skill.
 

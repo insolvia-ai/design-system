@@ -118,6 +118,41 @@ one that can express a time — so `time` and `datetime` use them whatever
 alone cannot distinguish "cleared" from "still typing", and an autosaving caller
 that ignores the status will wipe saved dates on that ambiguity.
 
+## Parts and props that are easy to miss
+
+The README lists everything. These are the ones an agent tends to rebuild by
+hand because it did not know they exist, or to pass the wrong way:
+
+- **A grouped list is `List.Group`**, not a `Subheader` followed by rows.
+  `<List.Group label="Backlog" count={12}>` draws the header band and names
+  its rows for a screen reader, which a flat run of rows cannot do. Put
+  `List.Meta` inside `List.Trailing` for a right-aligned id or date. A row with
+  `href` is a link on both platforms.
+- **Table and DataGrid rows do not wrap** under the default density. A long
+  cell ends in an ellipsis and the row stays 36px, so size a column (`w-*` on
+  its web header cell, `width` on native) instead of expecting it to grow.
+- **Icons are props, not children.** `Button` and `Dropdown.Item` /
+  `Dropdown.SubTrigger` take `icon`. It is hidden from assistive tech, so the
+  label still names the control. Don't put an icon in the children, where it
+  becomes part of the name.
+- **Pick an intent for its meaning, not its colour.** A ghost Button is muted
+  until hovered; that is the toolbar look, not a disabled one. A pressed
+  `Toggle` is a quiet fill, not the brand colour: a state, not a call to
+  action. An `Alert` is a tinted callout whose intent picks the accent (`info`
+  teal, `warning` orange, `danger`, `success`); don't restyle it to get a
+  colour.
+- **A search field is `Input type="search"`**, which renders the 28px pill
+  with a magnifier. Inside an `InputGroup` it is a plain field.
+- **Every text field, and the Select and Combobox triggers, share one look.**
+  A custom control beside them should read the same `field` roles (see the
+  `design-system-theming` skill) rather than copying a hex.
+- **Compact is the default density.** Button `sm` is 28px and `md` 32px. A
+  touch-first screen opts into the 44px sizes with `data-density="comfortable"`
+  (web) or `ThemeProvider` `density: 'comfortable'` (native), not by passing a
+  larger `size`.
+- **`ThemeProvider` `scheme`** forces light or dark for the native leaves below
+  it, for an in-app scheme switch. Web follows `data-theme` instead.
+
 ## What is deliberately absent
 
 Desktop-menu surfaces (menubar, navigation menu), preview card, scroll area

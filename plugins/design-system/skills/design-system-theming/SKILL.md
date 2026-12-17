@@ -15,9 +15,20 @@ description: >-
 
 # Re-branding the design system
 
-Nothing in this package ships one brand. `tokens.json` holds the **default**
-theme, and each platform has an override seam. Speak the **semantic** layer
-only.
+The default theme is a complete, opinionated look, not a blank slate to
+colour in. Since tokens 0.6.0 (design-system 0.24.0) it is dense and
+dark-first:
+- an indigo `primary`, neutral greys, 0.5px hairlines, and corners of
+  4/6/8/12/20px;
+- Inter, compact 28–36px controls, and pill buttons;
+- light and dark measured to WCAG contrast.
+
+**A consumer that wants exactly that look passes no overrides at all.** Every
+component already paints in colour; nothing waits on a theme to become
+usable.
+
+Each platform still has an override seam for a re-brand. Speak the
+**semantic** layer only.
 
 ## The semantic roles
 
@@ -25,20 +36,34 @@ These are the names an override may use:
 
 | Role | Use |
 | --- | --- |
+| `canvas` | The ground behind side navigation and inset panels |
 | `bg` | Page background |
-| `card` | Raised surface |
-| `surfaceAlt` | Secondary surface |
+| `card` | A card on the page |
+| `raised` | One step above `card`: modal panels (Dialog, AlertDialog, Drawer) |
+| `header` | The band behind a list group header or a table header row |
+| `surfaceAlt` | Secondary surface; hover and selected fills |
+| `control` | The filled resting surface of a small control (a chip, an active tab, a pressed toggle) |
+| `popover` / `popoverLine` / `popoverHover` | Floating surfaces (menus, listboxes, popovers), their border, a highlighted row |
+| `field` / `fieldLine` / `fieldLineHover` | A text field's fill, its border (measured to 3:1), its hovered border |
+| `secondary` / `secondaryHover` | A secondary Button's fill |
 | `ink` | Body text |
-| `brand` | Brand mark |
-| `primary` | Primary action |
-| `primaryText` | Text on `primary` |
-| `accent` | Accent |
+| `inkStrong` | What a user typed into a field |
 | `muted` | Secondary text |
+| `brand` | Brand mark |
+| `primary` / `primaryText` | The primary FILL, and the text on it |
+| `primaryInk` | Primary as TEXT or a glyph (links, active labels); the fill is too dark to read as text in the dark scheme |
+| `accent` | The focus ring |
 | `line` | Borders and dividers |
 | `success` / `warning` / `danger` | Status |
+| `info` / `caution` | The accents of an informational and a cautionary Alert. `caution` is warmer than `warning` |
 
-Plus the derived states `primaryHover`, `primaryActive`, `accentHover`,
-`dangerHover`.
+Plus the derived states `primaryHover`, `primaryActive`, `accentHover` and
+`dangerHover`, and the alias roles `tooltip` / `tooltipText`, which follow
+`popover` / `ink` until overridden.
+
+Beyond colour: radii `xs` to `xl` (4/6/8/12/20; `xl` rounds modal panels), the
+`--shadow-popover`, `--shadow-popover-nested`, `--shadow-dialog` and
+`--shadow-button` shadows (web only), and `--border-width-hairline`.
 
 **Raw palette names are exported nowhere, in either direction.** That is
 deliberate and it is what makes a re-brand a one-place change. If you find
@@ -72,9 +97,10 @@ the dark palette:
 ```
 
 Typography is the same seam: `--font-heading` and `--font-body`. So are the
-corners: `--radius-xs` through `--radius-lg`. Since 0.24.0 the base theme
-rounds at 4 / 6 / 8 / 12px and sets Inter (falling back to the platform sans);
-setting `--radius-md: 0` squares every control at once.
+corners: `--radius-xs` through `--radius-xl`. Since 0.24.0 the base theme
+rounds at 4 / 6 / 8 / 12px (20px for `xl`) and sets Inter, falling back to the
+platform sans; no font file ships, so load Inter yourself if you want it rather
+than the fallback. Setting `--radius-md: 0` squares every control at once.
 
 Three more seams arrived in 0.24.0:
 
@@ -85,9 +111,9 @@ Three more seams arrived in 0.24.0:
   is `--color-primary-ink`, separate from the `--color-primary` fill.
 - **Stroke width** — every border and divider reads `--border-width-hairline`,
   0.5px by default. Set `1px` for solid strokes.
-- **Density** — compact by default (32px menu rows, 28px `sm` buttons, 24px
-  `sm` chips). `data-density="comfortable"` on an ancestor restores 44px rows
-  and 32px `sm` controls for a touch-first surface.
+- **Density** — compact by default: 28/32/36px buttons, 32px fields and menu
+  rows, 36px list and table rows, 28px tabs. `data-density="comfortable"` on an
+  ancestor restores the 44px touch sizes for a touch-first surface.
 
 ## React Native: wrap the tree in ThemeProvider
 
@@ -154,9 +180,10 @@ resolves a single family and falls back to the system sans for anything it
 cannot match, with no error — so `'Spectral, Georgia, serif'` renders as the
 default and looks like the override was ignored. Register the font in your own
 app (`expo-font`, or the platform project) and name it exactly:
-`'Spectral_600SemiBold'`. Only `heading` and `mono` are accepted; `body` is
-absent on purpose, because the native leaves set no family for body copy and
-the platform's own sans is what `--font-body`'s stack asks for anyway.
+`'Spectral_600SemiBold'`. `heading`, `body` and `mono` are accepted. Since
+0.22.0 `body` reaches every text a native leaf renders. Without it the native
+leaves fall back to the platform sans, not Inter, because React Native cannot
+load a font for you.
 
 ## Overrides are partial
 
