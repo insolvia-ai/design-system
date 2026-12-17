@@ -305,7 +305,7 @@ const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
           // choices keeps its trailing edge.
           <span
             aria-hidden="true"
-            className={cn('size-3.5 shrink-0', shortcut === undefined ? 'ml-auto pl-md' : 'ml-sm')}
+            className={cn('size-3.5 shrink-0', shortcut === undefined ? 'ml-auto' : 'ml-sm')}
           >
             {checked && (
               <svg
