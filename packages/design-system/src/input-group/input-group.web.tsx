@@ -24,10 +24,10 @@ const InputGroupRoot = React.forwardRef<HTMLDivElement, InputGroupRootProps>(
         <div
           ref={ref}
           className={cn(
-            'flex w-full items-stretch overflow-hidden rounded-md border border-line bg-card',
-            'focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
+            'flex w-full items-stretch overflow-hidden rounded-md border-hairline border-line bg-card',
+            'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
             // The same 40px every plain text control draws; see input.props.ts.
-            'h-10',
+            'h-10 compact:h-8',
             invalid && 'border-danger',
             disabled && 'bg-surface-alt opacity-50',
             className,
@@ -60,7 +60,7 @@ const InputGroupText = React.forwardRef<HTMLSpanElement, InputGroupTextProps>(
     <span
       ref={ref}
       className={cn(
-        'flex shrink-0 items-center whitespace-nowrap bg-surface-alt px-sm font-body text-sm text-muted',
+        'flex shrink-0 items-center whitespace-nowrap bg-surface-alt px-sm font-body text-sm text-muted compact:text-[13px]',
         className,
       )}
       {...props}

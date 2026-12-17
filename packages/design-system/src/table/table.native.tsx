@@ -18,12 +18,18 @@ import { ScrollView, StyleSheet, Text, View, type ViewProps } from 'react-native
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   isLastRow,
   isStripedRow,
   rowHeight,
+  rowHeightCompact,
   TableContext,
   TableRowPositionContext,
   useRowPosition,
@@ -103,10 +109,20 @@ const TableRoot = ({
 
 const TableHead = ({ style, children, ...props }: ViewProps & { children?: React.ReactNode }) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
+  const r = useNativeRadii();
   return (
     <View
       {...webRole('rowgroup')}
-      style={[styles.head, { borderBottomColor: c.line }, style]}
+      style={[
+        {
+          borderBottomWidth: bw.hairline,
+          borderBottomColor: c.line,
+          backgroundColor: c.raised,
+          borderRadius: r.md,
+        },
+        style,
+      ]}
       {...props}
     >
       {positioned(children, false)}
@@ -122,10 +138,11 @@ const TableBody = ({ style, children, ...props }: ViewProps & { children?: React
 
 const TableFoot = ({ style, children, ...props }: ViewProps & { children?: React.ReactNode }) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <View
       {...webRole('rowgroup')}
-      style={[styles.foot, { borderTopColor: c.line }, style]}
+      style={[{ borderTopWidth: bw.hairline, borderTopColor: c.line }, style]}
       {...props}
     >
       {positioned(children, false)}
@@ -137,12 +154,18 @@ const TableRow = ({ style, children, ...props }: ViewProps & { children?: React.
   const { striped, dense } = useTableContext('Row');
   const position = useRowPosition();
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   return (
     <View
       {...webRole('row')}
       style={[
         styles.row,
-        { minHeight: dense ? rowHeight.dense : rowHeight.normal, borderBottomColor: c.line },
+        {
+          minHeight: (compact ? rowHeightCompact : rowHeight)[dense ? 'dense' : 'normal'],
+          borderBottomWidth: bw.hairline,
+          borderBottomColor: c.line,
+        },
         // The section owns its bottom edge, so the last row drops its own rule
         // — the native counterpart of the web leaf's `last:border-b-0`.
         isLastRow(position) ? styles.lastRow : null,
@@ -165,13 +188,23 @@ export interface TableCellProps extends ViewProps {
 const TableHeaderCell = ({ style, width, children, ...props }: TableCellProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
     <View
       {...webRole('columnheader')}
       style={[styles.cell, width === undefined ? styles.flexCell : { width }, style]}
       {...props}
     >
-      <Text style={[styles.headerText, { fontFamily: body }, { color: c.muted }]}>{children}</Text>
+      <Text
+        style={[
+          styles.headerText,
+          compact ? styles.headerTextCompact : null,
+          { fontFamily: body },
+          { color: c.muted },
+        ]}
+      >
+        {children}
+      </Text>
     </View>
   );
 };
@@ -179,6 +212,7 @@ const TableHeaderCell = ({ style, width, children, ...props }: TableCellProps) =
 const TableCell = ({ style, width, children, ...props }: TableCellProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
     <View
       {...webRole('cell')}
@@ -189,7 +223,11 @@ const TableCell = ({ style, width, children, ...props }: TableCellProps) => {
           else is passed through, because a cell may hold a Badge or a Button
           that owns its own colour. */}
       {typeof children === 'string' || typeof children === 'number' ? (
-        <Text style={[styles.cellText, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
+        <Text
+          style={[compact ? textScale.ui : styles.cellText, { fontFamily: body }, { color: c.ink }]}
+        >
+          {children}
+        </Text>
       ) : (
         children
       )}
@@ -212,12 +250,11 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   caption: { ...textScale.sm, paddingBottom: spacing.sm },
   table: { minWidth: '100%' },
-  head: { borderBottomWidth: 1 },
-  foot: { borderTopWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
   lastRow: { borderBottomWidth: 0 },
   cell: { justifyContent: 'center', paddingHorizontal: spacing.sm },
   flexCell: { flex: 1, minWidth: 120 },
   headerText: { ...textScale.sm, fontWeight: '600' },
+  headerTextCompact: { ...textScale.xs, fontWeight: '500' },
   cellText: { ...textScale.sm },
 });

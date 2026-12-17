@@ -78,7 +78,11 @@ const CheckboxRoot = React.forwardRef<HTMLButtonElement, CheckboxRootProps>(
             if (!event.defaultPrevented) state.toggle();
           }}
           className={cn(
-            'flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-line bg-card',
+            // Compact draws a 16px box; the ::after grows the hit area back to the 24px target floor.
+            'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border-hairline border-line bg-card',
+            'compact:size-4 compact:after:absolute compact:after:-inset-1 compact:after:content-[""]',
+            'enabled:aria-[checked=false]:hover:bg-surface-alt enabled:aria-[checked=false]:active:bg-line',
+            'enabled:aria-checked:hover:bg-primary-hover enabled:aria-[checked=mixed]:hover:bg-primary-hover',
             'aria-checked:border-primary aria-checked:bg-primary',
             'aria-[checked=mixed]:border-primary aria-[checked=mixed]:bg-primary',
             focusRing,

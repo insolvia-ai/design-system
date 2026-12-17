@@ -32,7 +32,7 @@ const SidebarRoot = React.forwardRef<HTMLDivElement, SidebarRootProps>(
           data-collapsed={ctx.collapsed ? '' : undefined}
           style={{ width: ctx.collapsed ? sidebarWidth.collapsed : sidebarWidth.expanded }}
           className={cn(
-            'flex h-full flex-col gap-sm border-r border-line bg-card py-md transition-[width] motion-reduce:transition-none',
+            'flex h-full flex-col gap-sm border-r-hairline border-line bg-canvas py-md transition-[width] motion-reduce:transition-none',
             className,
           )}
           {...props}
@@ -188,11 +188,13 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
         // collapsed sidebar is a column of unnamed links.
         aria-label={collapsed ? label : undefined}
         className={cn(
-          // 44px, the WCAG 2.5.5 target-size floor every press target in this
-          // package holds.
-          'mx-sm flex min-h-[44px] items-center gap-sm rounded-md px-sm font-body text-sm no-underline',
+          // 44px, the WCAG 2.5.5 target-size floor, held by the comfortable
+          // density; compact is the 28px nav-item row.
+          'mx-sm flex min-h-[44px] items-center gap-sm rounded-md px-sm font-body text-sm no-underline compact:min-h-7 compact:text-[13px] compact:font-medium',
           collapsed && 'justify-center',
-          active ? 'bg-surface-alt font-medium text-ink' : 'text-muted hover:bg-surface-alt',
+          active
+            ? 'bg-surface-alt font-medium text-ink'
+            : 'text-muted hover:bg-surface-alt active:bg-surface-alt',
           focusRing,
           'touch-manipulation',
           className,
@@ -219,7 +221,7 @@ const SidebarSeparator = React.forwardRef<HTMLDivElement, React.ComponentPropsWi
     <div
       ref={ref}
       role="separator"
-      className={cn('mx-md my-xs h-px bg-line', className)}
+      className={cn('mx-md my-xs h-(--border-width-hairline) bg-line', className)}
       {...props}
     />
   ),

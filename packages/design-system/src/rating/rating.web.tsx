@@ -163,7 +163,7 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
                 sizeStyles[size],
                 filled ? 'text-primary' : 'text-line',
                 focusRing,
-                'touch-manipulation',
+                'touch-manipulation active:opacity-70',
                 coarseTouchTarget,
                 disabledStyles,
               )}

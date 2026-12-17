@@ -192,7 +192,7 @@ describe('DateInput (native leaf)', () => {
 
     expect(onFocus).toHaveBeenCalledTimes(1);
     const style = getComputedStyle(field);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });
 
@@ -208,13 +208,13 @@ describe('DateInput (native leaf)', () => {
       render(<DateInput aria-label="Date" />);
 
       const button = screen.getByRole('button', { name: 'Choose a date' });
-      expect(getComputedStyle(button).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(button).outlineWidth).not.toBe('1px');
 
       act(() => button.focus());
 
       const style = getComputedStyle(button);
       expect(style.outlineStyle).toBe('solid');
-      expect(style.outlineWidth).toBe('2px');
+      expect(style.outlineWidth).toBe('1px');
       expect(style.outlineOffset).toBe('2px');
       expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
     });
@@ -237,12 +237,12 @@ describe('DateInput (native leaf)', () => {
       const button = screen.getByRole('button', { name: 'Choose a date' });
 
       act(() => button.focus());
-      expect(getComputedStyle(button).outlineWidth).toBe('2px');
-      expect(getComputedStyle(field).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(button).outlineWidth).toBe('1px');
+      expect(getComputedStyle(field).outlineWidth).not.toBe('1px');
 
       act(() => field.focus());
-      expect(getComputedStyle(field).outlineWidth).toBe('2px');
-      expect(getComputedStyle(button).outlineWidth).not.toBe('2px');
+      expect(getComputedStyle(field).outlineWidth).toBe('1px');
+      expect(getComputedStyle(button).outlineWidth).not.toBe('1px');
     });
   });
 });

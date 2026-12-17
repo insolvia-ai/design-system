@@ -72,9 +72,22 @@ the dark palette:
 ```
 
 Typography is the same seam: `--font-heading` and `--font-body`. So are the
-corners: `--radius-xs` through `--radius-lg`. The base theme sets every radius
-except `--radius-pill` to 0, so setting `--radius-md` is what brings rounding
-back across every component at once.
+corners: `--radius-xs` through `--radius-lg`. Since 0.24.0 the base theme
+rounds at 4 / 6 / 8 / 12px and sets Inter (falling back to the platform sans);
+setting `--radius-md: 0` squares every control at once.
+
+Three more seams arrived in 0.24.0:
+
+- **Floating surfaces** — menus, listboxes, popovers, tooltips — paint
+  `--color-popover`, `--color-popover-line` and `--color-popover-hover`, apart
+  from `--color-card`. Tooltips follow them (`--color-tooltip`,
+  `--color-tooltip-text`). Primary-coloured TEXT (links, the primary text tone)
+  is `--color-primary-ink`, separate from the `--color-primary` fill.
+- **Stroke width** — every border and divider reads `--border-width-hairline`,
+  0.5px by default. Set `1px` for solid strokes.
+- **Density** — compact by default (32px menu rows, 28px `sm` buttons, 24px
+  `sm` chips). `data-density="comfortable"` on an ancestor restores 44px rows
+  and 32px `sm` controls for a touch-first surface.
 
 ## React Native: wrap the tree in ThemeProvider
 
@@ -97,6 +110,9 @@ Every leaf below picks the overrides up at render time. `ThemeProvider` imports
 no renderer, so it is safe to wrap a web tree in it too — it is simply inert
 there, which lets a cross-platform app write one provider instead of branching
 on platform.
+
+`borderWidths: { hairline: 1 }` and `density: 'comfortable'` are the native
+spellings of the stroke and density seams above, and need **0.24.0 or later**.
 
 `radii` and `fonts` need **0.20.0 or later**. Before that the provider carried
 colours and nothing else, so on React Native a corner and a heading face could

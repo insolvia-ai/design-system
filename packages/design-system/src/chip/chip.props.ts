@@ -35,7 +35,9 @@ export type ChipSize = 'sm' | 'md';
  * wider than 44.
  */
 export const chipSizeStyles: Record<ChipSize, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-sm',
+  // `compact:` — under `[data-density='compact']` — takes sm to 24px, the
+  // WCAG 2.5.8 floor; `coarseTouchTarget` still gives a finger 44.
+  sm: 'h-8 gap-1.5 px-3 text-sm compact:h-6 compact:pl-1.5 compact:pr-2 compact:text-xs',
   md: 'h-11 gap-2 px-4 text-sm',
 };
 
@@ -51,12 +53,12 @@ export const chipSizeStyles: Record<ChipSize, string> = {
  * usually long, and twelve labels at full contrast compete with whatever the
  * page is actually about.
  *
- * Radius comes from `rounded-md`, so a brand whose corners are square gets
- * square chips from its own `--radius-md` and this file never learns about it.
+ * A chip is a pill (`rounded-pill`), a shape rather than a corner.
  */
 export const chipStateStyles = {
-  rest: 'border-line bg-transparent text-muted hover:bg-surface-alt hover:text-ink',
-  pressed: 'border-primary bg-primary text-primary-text hover:bg-primary-hover',
+  rest: 'border-line bg-control text-muted hover:bg-surface-alt hover:text-ink active:bg-line active:text-ink',
+  pressed:
+    'border-primary bg-primary text-primary-text hover:bg-primary-hover active:bg-primary-active',
 } as const;
 
 // The `| undefined` on each member is for `exactOptionalPropertyTypes`, the
@@ -86,7 +88,7 @@ export interface ChipClassOptions {
  */
 export function chipClass({ pressed, size = 'md', className }: ChipClassOptions = {}) {
   return cn(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border font-body font-medium no-underline transition-colors',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pill border-hairline font-body font-medium no-underline transition-colors',
     focusRing,
     'touch-manipulation',
     disabledStyles,

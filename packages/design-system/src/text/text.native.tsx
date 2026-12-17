@@ -106,7 +106,7 @@ export const Text = ({
   const toneColor: Record<TextTone, string> = {
     ink: c.ink,
     muted: c.muted,
-    primary: c.primary,
+    primary: c.primaryInk,
   };
 
   return (

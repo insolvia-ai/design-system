@@ -69,8 +69,8 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       <div
         data-state={state.value === null ? 'empty' : 'filled'}
         className={cn(
-          'flex h-10 w-full items-stretch overflow-hidden rounded-md border border-line bg-card',
-          'focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
+          'flex h-10 compact:h-8 w-full items-stretch overflow-hidden rounded-md border-hairline border-line bg-card',
+          'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
           isInvalid && 'border-danger',
           disabled && 'bg-surface-alt opacity-50',
           className,
@@ -133,7 +133,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             }
           }}
           className={cn(
-            'min-w-0 flex-1 border-0 bg-transparent px-sm font-body text-sm text-ink outline-none',
+            'min-w-0 flex-1 border-0 bg-transparent px-sm font-body text-sm text-ink outline-none compact:text-[13px]',
             'placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted',
             'touch-manipulation',
           )}
@@ -146,8 +146,8 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           disabled={decDisabled}
           onClick={() => state.stepBy('decrement')}
           className={cn(
-            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l border-line',
-            'text-sm text-ink hover:bg-surface-alt',
+            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-line',
+            'text-sm text-ink hover:bg-surface-alt active:bg-line',
             'disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent',
           )}
         >
@@ -160,7 +160,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           disabled={incDisabled}
           onClick={() => state.stepBy('increment')}
           className={cn(
-            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l border-line',
+            'flex w-8 shrink-0 touch-manipulation items-center justify-center border-l-hairline border-line',
             'text-sm text-ink hover:bg-surface-alt',
             'disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent',
           )}

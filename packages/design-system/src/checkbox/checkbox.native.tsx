@@ -20,7 +20,13 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
 import {
   CheckboxRootContext,
   useCheckboxRootContext,
@@ -58,6 +64,9 @@ const CheckboxRoot = ({
   );
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
 
   const ctx: CheckboxIndicatorContextValue = {
     checked: state.checked,
@@ -80,16 +89,24 @@ const CheckboxRoot = ({
           onPress?.(event);
           state.toggle();
         }}
-        style={[
+        // Compact draws a 16dp box; the slop restores the 24dp target floor.
+        hitSlop={compact ? 4 : undefined}
+        style={(pressState) => [
           styles.base,
-          { borderRadius: r.sm },
+          compact && styles.baseCompact,
+          { borderRadius: r.xs, borderWidth: bw.hairline },
           {
             borderColor: active ? c.primary : c.line,
-            backgroundColor: active ? c.primary : c.card,
+            backgroundColor: active
+              ? c.primary
+              : (hovered || pressState.pressed) && !state.disabled
+                ? c.surfaceAlt
+                : c.card,
             opacity: state.disabled ? 0.5 : 1,
           },
           style,
         ]}
+        {...hoverProps}
         {...props}
       >
         {children}
@@ -101,6 +118,7 @@ const CheckboxRoot = ({
 const CheckboxIndicator = ({ children }: { children?: React.ReactNode }) => {
   const { checked, indeterminate } = useCheckboxRootContext('Indicator');
   const c = useNativeColors();
+  const compact = useNativeDensity() === 'compact';
   if (!checked && !indeterminate) return null;
 
   // THE INDICATOR OWNS THE GLYPH'S COLOUR, because on this platform nothing
@@ -123,7 +141,11 @@ const CheckboxIndicator = ({ children }: { children?: React.ReactNode }) => {
   return (
     <View style={styles.indicator}>
       {isGlyph ? (
-        <Text style={[styles.indicatorGlyph, { color: c.primaryText }]}>{children}</Text>
+        <Text
+          style={[styles.indicatorGlyph, compact && { fontSize: 12 }, { color: c.primaryText }]}
+        >
+          {children}
+        </Text>
       ) : (
         children
       )}
@@ -140,10 +162,10 @@ const styles = StyleSheet.create({
   base: {
     height: 20,
     width: 20,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  baseCompact: { height: 16, width: 16 },
   indicator: {
     alignItems: 'center',
     justifyContent: 'center',

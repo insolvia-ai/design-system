@@ -83,7 +83,7 @@ export function DataGrid<Row>({
   }, [state.headerSelectState]);
 
   const columnCount = columns.length + (selectable ? 1 : 0);
-  const rowHeightClass = dense ? 'h-9' : 'h-12';
+  const rowHeightClass = dense ? 'h-9' : 'h-12 compact:h-9';
 
   return (
     <div className="w-full">
@@ -96,10 +96,10 @@ export function DataGrid<Row>({
           {caption === undefined ? null : (
             <caption className="pb-sm text-left font-body text-sm text-muted">{caption}</caption>
           )}
-          <thead className="border-b border-line">
+          <thead className="border-b-hairline border-line">
             <tr>
               {selectable ? (
-                <th scope="col" className={cn('w-10 px-sm', rowHeightClass)}>
+                <th scope="col" className={cn('w-10 rounded-l-md bg-raised px-sm', rowHeightClass)}>
                   <input
                     ref={headerCheckboxRef}
                     type="checkbox"
@@ -128,7 +128,7 @@ export function DataGrid<Row>({
                     }
                     style={{ width: column.width }}
                     className={cn(
-                      'px-sm align-middle font-semibold text-muted',
+                      'bg-raised px-sm align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:text-xs compact:font-medium',
                       rowHeightClass,
                       alignEnd ? 'text-right' : 'text-left',
                     )}
@@ -178,8 +178,9 @@ export function DataGrid<Row>({
                     aria-selected={selectable ? isSelected : undefined}
                     data-state={selectable ? (isSelected ? 'selected' : 'unselected') : undefined}
                     className={cn(
-                      'border-b border-line last:border-b-0',
+                      'border-b-hairline border-line last:border-b-0',
                       striped && 'even:bg-surface-alt',
+                      selectable && 'hover:bg-surface-alt',
                     )}
                   >
                     {selectable ? (
@@ -197,7 +198,7 @@ export function DataGrid<Row>({
                       <td
                         key={column.key}
                         className={cn(
-                          'px-sm align-middle',
+                          'px-sm align-middle compact:text-[13px]/[18px]',
                           rowHeightClass,
                           column.align === 'end' && 'tabular-nums text-right',
                         )}
@@ -222,7 +223,7 @@ export function DataGrid<Row>({
               disabled={state.page <= 1}
               onClick={() => state.setPage(state.page - 1)}
               className={cn(
-                'rounded-md border border-line px-sm py-1 text-ink touch-manipulation',
+                'rounded-md border-hairline border-line px-sm py-1 text-ink touch-manipulation hover:bg-surface-alt active:bg-line',
                 'disabled:pointer-events-none disabled:opacity-50',
                 focusRing,
               )}
@@ -234,7 +235,7 @@ export function DataGrid<Row>({
               disabled={state.page >= state.pageCount}
               onClick={() => state.setPage(state.page + 1)}
               className={cn(
-                'rounded-md border border-line px-sm py-1 text-ink touch-manipulation',
+                'rounded-md border-hairline border-line px-sm py-1 text-ink touch-manipulation hover:bg-surface-alt active:bg-line',
                 'disabled:pointer-events-none disabled:opacity-50',
                 focusRing,
               )}

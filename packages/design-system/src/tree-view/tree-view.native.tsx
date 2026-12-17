@@ -22,7 +22,8 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   TreeViewItemContext,
@@ -95,6 +96,12 @@ const TreeViewItem = ({
   const rowFocus = useNativeFocusRing();
   const chevronFocus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  // One hover/pressed state for the whole row: the container paints it, the
+  // two Pressables report it.
+  const { hovered, hoverProps } = useNativeHover();
+  const [pressed, setPressed] = React.useState(false);
 
   const disabled = root.disabled || itemDisabled;
   const isBranch = children !== undefined && children !== null;
@@ -124,7 +131,12 @@ const TreeViewItem = ({
           style={[
             styles.rowContainer,
             { paddingLeft: itemCtx.depth * 16 + 8 },
-            { backgroundColor: selected ? c.surfaceAlt : 'transparent' },
+            compact && styles.rowCompact,
+            { borderRadius: r.md },
+            {
+              backgroundColor:
+                selected || (!disabled && (hovered || pressed)) ? c.surfaceAlt : 'transparent',
+            },
             disabled && styles.disabled,
           ]}
         >
@@ -141,6 +153,7 @@ const TreeViewItem = ({
               onPress={disabled ? undefined : () => root.setExpanded(value, !open)}
               onFocus={chevronFocus.focus}
               onBlur={chevronFocus.blur}
+              {...hoverProps}
               style={[styles.chevron, chevronFocus.ringStyle]}
             >
               {/* No body family: a chevron in a fixed box keeps the platform face. */}
@@ -195,7 +208,10 @@ const TreeViewItem = ({
             onPress={disabled ? undefined : () => root.select(value)}
             onFocus={rowFocus.focus}
             onBlur={rowFocus.blur}
-            style={[styles.row, rowFocus.ringStyle]}
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
+            {...hoverProps}
+            style={[styles.row, compact && styles.rowCompact, rowFocus.ringStyle]}
           >
             {icon !== undefined ? (
               <View accessible={false} style={styles.icon}>
@@ -204,7 +220,14 @@ const TreeViewItem = ({
               </View>
             ) : null}
             {isTextLabel ? (
-              <Text numberOfLines={1} style={[styles.label, { fontFamily: body, color: c.ink }]}>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.label,
+                  compact && styles.labelCompact,
+                  { fontFamily: body, color: c.ink },
+                ]}
+              >
                 {label}
               </Text>
             ) : (
@@ -253,6 +276,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 44,
   },
+  rowCompact: { minHeight: 28 },
+  labelCompact: { ...textScale.ui, fontWeight: '500' },
   disabled: { opacity: 0.5 },
   chevron: {
     height: 24,

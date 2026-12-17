@@ -24,7 +24,8 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   BottomNavRootContext,
@@ -57,6 +58,7 @@ const BottomNavRoot = ({
 }: BottomNavRootProps) => {
   const ctx = useBottomNavState(value, defaultValue, onValueChange, showLabels);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
 
   return (
     <BottomNavRootContext.Provider value={ctx}>
@@ -65,7 +67,12 @@ const BottomNavRoot = ({
         accessibilityLabel={label}
         style={[
           styles.root,
-          { borderTopColor: c.line, backgroundColor: c.card, paddingBottom: insetBottom },
+          {
+            borderTopWidth: bw.hairline,
+            borderTopColor: c.line,
+            backgroundColor: c.card,
+            paddingBottom: insetBottom,
+          },
           // `bottom`/`left`/`right` anchor to the nearest POSITIONED ancestor,
           // same as web's `fixed inset-x-0 bottom-0` anchors to the viewport —
           // a real device screen is that ancestor for an RN consumer's root
@@ -113,6 +120,7 @@ const BottomNavItem = ({
   const c = useNativeColors();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const { hovered, hoverProps } = useNativeHover();
 
   // `aria-current` is web-only and outside RN's types; react-native-web
   // forwards it to the DOM regardless — the same shape
@@ -128,6 +136,7 @@ const BottomNavItem = ({
       accessibilityLabel={label}
       disabled={disabled}
       {...webAria}
+      {...hoverProps}
       onPress={() => setValue(value)}
       onFocus={(event) => {
         focus.focus();
@@ -140,7 +149,8 @@ const BottomNavItem = ({
       style={(pressableState) => [
         styles.item,
         focus.ringStyle,
-        { opacity: disabled ? 0.5 : pressableState.pressed ? 0.8 : 1 },
+        { opacity: disabled ? 0.5 : 1 },
+        !disabled && (hovered || pressableState.pressed) ? { backgroundColor: c.surfaceAlt } : null,
         typeof style === 'function' ? style(pressableState) : style,
       ]}
       {...props}
@@ -149,7 +159,9 @@ const BottomNavItem = ({
           above, never the icon. */}
       <View accessible={false}>{icon}</View>
       {showLabel ? (
-        <Text style={[styles.label, { fontFamily: body, color: selected ? c.primary : c.muted }]}>
+        <Text
+          style={[styles.label, { fontFamily: body, color: selected ? c.primaryInk : c.muted }]}
+        >
           {label}
         </Text>
       ) : null}
@@ -167,7 +179,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     minHeight: BAR_HEIGHT,
-    borderTopWidth: 1,
   },
   fixed: {
     position: 'absolute',

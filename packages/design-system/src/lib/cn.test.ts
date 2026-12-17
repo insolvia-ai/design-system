@@ -73,4 +73,18 @@ describe('cn — truncate versus text-balance', () => {
   it('leaves unrelated utilities on a balanced heading alone', () => {
     expect(cn('text-balance text-ink', 'text-3xl')).toBe('text-balance text-ink text-3xl');
   });
+
+  it('keeps the hairline width when a border colour follows', () => {
+    // An invalid input adds `border-danger`; read as a colour, `border-hairline`
+    // used to be dropped and the border disappeared.
+    expect(cn('border-hairline border-line', 'border-danger')).toBe(
+      'border-hairline border-danger',
+    );
+    expect(cn('border-hairline', 'border-2')).toBe('border-2');
+  });
+
+  it('lets a corner override the pill', () => {
+    // `rounded-pill` is a theme radius tailwind-merge does not know by default.
+    expect(cn('rounded-pill', 'rounded-none')).toBe('rounded-none');
+  });
 });

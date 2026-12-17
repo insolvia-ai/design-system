@@ -20,7 +20,8 @@ import { Pressable, StyleSheet, View, type PressableProps, type ViewProps } from
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeBorderWidths } from '../lib/native-theme';
 import {
   RadioGroupItemContext,
   RadioGroupRootContext,
@@ -73,6 +74,9 @@ const RadioGroupItem = ({
   const root = useRadioGroupRootContext('Item');
   const itemState = useRadioGroupItemState(value, root.value, root.disabled, itemDisabled ?? false);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
 
   return (
     <RadioGroupItemContext.Provider value={itemState}>
@@ -84,15 +88,25 @@ const RadioGroupItem = ({
         onPress={() => {
           if (!itemState.disabled) root.setValue(value);
         }}
+        // Compact draws a 16dp circle; the slop restores the 24dp target floor.
+        hitSlop={compact ? 4 : undefined}
         style={(state) => [
           styles.item,
+          compact && styles.itemCompact,
           {
+            borderWidth: bw.hairline,
             borderColor: itemState.checked ? c.primary : c.line,
-            backgroundColor: c.card,
-            opacity: itemState.disabled ? 0.5 : state.pressed ? 0.9 : 1,
+            backgroundColor:
+              !itemState.disabled && state.pressed
+                ? c.line
+                : !itemState.disabled && hovered
+                  ? c.surfaceAlt
+                  : c.card,
+            opacity: itemState.disabled ? 0.5 : 1,
           },
           typeof style === 'function' ? style(state) : style,
         ]}
+        {...hoverProps}
         {...props}
       >
         {children}
@@ -104,8 +118,15 @@ const RadioGroupItem = ({
 const RadioGroupIndicator = ({ children }: { children?: React.ReactNode }) => {
   const { checked } = useRadioGroupItemContext('Indicator');
   const c = useNativeColors();
+  const compact = useNativeDensity() === 'compact';
   if (!checked) return null;
-  return <View style={[styles.indicator, { backgroundColor: c.primary }]}>{children}</View>;
+  return (
+    <View
+      style={[styles.indicator, compact && styles.indicatorCompact, { backgroundColor: c.primary }]}
+    >
+      {children}
+    </View>
+  );
 };
 
 export const RadioGroup = {
@@ -120,9 +141,10 @@ const styles = StyleSheet.create({
     height: 20,
     width: 20,
     borderRadius: radii.pill,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  itemCompact: { height: 16, width: 16 },
+  indicatorCompact: { height: 8, width: 8 },
   indicator: { height: 10, width: 10, borderRadius: radii.pill },
 });

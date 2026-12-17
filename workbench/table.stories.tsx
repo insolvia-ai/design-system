@@ -119,7 +119,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {};
 
-/** Tighter rows for dense data — 36px against the default 48. */
+/** Tighter rows for dense data — 36px, the same as the default row under compact density (48 default under comfortable). */
 export const Dense: Story = {
   args: { dense: true },
 };

@@ -70,14 +70,14 @@ const ToastViewport = React.forwardRef<HTMLDivElement, ToastViewportProps>(
               // is click-through: a fixed strip across the corner would
               // otherwise swallow presses on whatever is under it, for as long
               // as the app runs.
-              'pointer-events-auto flex items-start gap-sm rounded-md border border-line bg-card p-md shadow-lg',
+              'pointer-events-auto flex items-start gap-sm rounded-lg border-hairline border-popover-line bg-popover p-md shadow-popover',
               intentStripe[toast.intent],
             )}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-xs">
-              <p className="font-body text-sm font-semibold text-ink">{toast.title}</p>
+              <p className="font-body text-[13px]/[18px] font-semibold text-ink">{toast.title}</p>
               {toast.description === undefined ? null : (
-                <p className="font-body text-sm text-muted">{toast.description}</p>
+                <p className="font-body text-[13px]/[18px] text-muted">{toast.description}</p>
               )}
             </div>
             <button

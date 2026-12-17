@@ -131,7 +131,7 @@ const DrawerBackdrop = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(false);
         }}
-        className={cn('fixed inset-0 z-40 bg-ink/50', className)}
+        className={cn('fixed inset-0 z-40 bg-overlay-scrim/40', className)}
         {...props}
       />,
       container,
@@ -205,7 +205,7 @@ const DrawerPanelImpl = React.forwardRef<HTMLDivElement, DrawerPanelProps>(
           if (event.key === 'Tab') trapTabKey(event, panelRef.current);
         }}
         className={cn(
-          'fixed z-50 flex flex-col gap-md overflow-auto overscroll-contain border-line bg-card p-lg shadow-lg outline-none',
+          'fixed z-50 flex flex-col gap-md overflow-auto overscroll-contain bg-raised p-lg shadow-dialog compact:p-md outline-none',
           sideStyles[side],
           className,
         )}
@@ -250,7 +250,7 @@ const DrawerDescription = React.forwardRef<
     <p
       ref={ref}
       id={descriptionId}
-      className={cn('font-body text-sm text-muted', className)}
+      className={cn('font-body text-sm text-muted compact:text-[13px]/[18px]', className)}
       {...props}
     />
   );
@@ -269,7 +269,7 @@ const DrawerClose = React.forwardRef<HTMLButtonElement, React.ComponentPropsWith
           if (!event.defaultPrevented) setOpen(false);
         }}
         className={cn(
-          'cursor-pointer self-start py-xs text-sm font-medium text-ink',
+          'cursor-pointer self-start py-xs text-sm font-medium text-ink compact:text-[13px]',
           focusRing,
           'touch-manipulation',
           disabledStyles,

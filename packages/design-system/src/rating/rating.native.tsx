@@ -64,6 +64,8 @@ export function Rating({
 }: RatingProps) {
   const state = useRatingState(value, defaultValue, onValueChange);
   const c = useNativeColors();
+  // The hover preview, as the web leaf's `hoverValue`: stars up to the pointer fill.
+  const [hoverValue, setHoverValue] = React.useState<number | null>(null);
   const box = sizeBoxPx[size];
   const items = React.useMemo(() => Array.from({ length: max }, (_, i) => i + 1), [max]);
 
@@ -110,7 +112,9 @@ export function Rating({
         <RatingItem
           key={n}
           checked={state.value === n}
-          filled={n <= (state.value ?? 0)}
+          filled={n <= (hoverValue ?? state.value ?? 0)}
+          onHoverIn={() => setHoverValue(n)}
+          onHoverOut={() => setHoverValue(null)}
           disabled={disabled}
           box={box}
           hitSlop={hitSlopFor[size]}
@@ -133,6 +137,8 @@ function RatingItem({
   hitSlop,
   label,
   onPress,
+  onHoverIn,
+  onHoverOut,
 }: {
   checked: boolean;
   filled: boolean;
@@ -141,6 +147,8 @@ function RatingItem({
   hitSlop: number;
   label: string;
   onPress: () => void;
+  onHoverIn: () => void;
+  onHoverOut: () => void;
 }) {
   const c = useNativeColors();
   // This package's ring rather than the browser's default blue one under
@@ -164,6 +172,8 @@ function RatingItem({
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={onPress}
+      onHoverIn={onHoverIn}
+      onHoverOut={onHoverOut}
       onFocus={focus.focus}
       onBlur={focus.blur}
       style={(pressState) => [
@@ -172,7 +182,7 @@ function RatingItem({
           height: box,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: disabled ? 0.5 : pressState.pressed ? 0.9 : 1,
+          opacity: disabled ? 0.5 : pressState.pressed ? 0.7 : 1,
         },
         focus.ringStyle,
       ]}

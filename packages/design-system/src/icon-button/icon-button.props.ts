@@ -117,8 +117,8 @@ export const pressedStyles: Record<IconButtonIntent, string> = {
  * deliberately, so the caller's icon keeps the last word.
  */
 export const iconSizeStyles: Record<IconButtonSize, string> = {
-  sm: 'h-8 w-8 text-sm',
-  md: 'h-11 w-11 text-base',
+  sm: 'h-8 w-8 text-sm compact:h-6 compact:w-6',
+  md: 'h-11 w-11 text-base compact:h-7 compact:w-7',
 };
 
 /**

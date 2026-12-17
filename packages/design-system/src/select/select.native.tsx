@@ -39,7 +39,13 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   OverlayPortal,
@@ -87,7 +93,10 @@ export const Select = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
   const focus = useNativeFocusRing();
+  const { hovered, hoverProps } = useNativeHover();
   const body = useNativeBodyFamily();
   const state = useSelectState({ options, value, defaultValue, onValueChange });
   const { open, setOpen, active, setActive, commit, selected, rootId } = state;
@@ -201,15 +210,16 @@ export const Select = ({
       } as unknown as Partial<ViewProps>)}
       style={[
         styles.list,
-        { borderRadius: r.md },
+        compact && styles.listCompact,
+        { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
         anchor
           ? overlayPortalPosition({
               top: anchor.bottom + spacing.xs,
               left: anchor.left,
               width: anchor.width,
             })
-          : styles.listInline,
-        { backgroundColor: c.card, borderColor: c.line },
+          : [styles.listInline, compact && { top: COMPACT_H + spacing.xs }],
+        { backgroundColor: c.popover, borderColor: c.popoverLine },
       ]}
     >
       <ScrollView keyboardShouldPersistTaps="always">
@@ -255,11 +265,16 @@ export const Select = ({
               onHoverIn={() => {
                 if (!option.disabled) setActive(option.value);
               }}
-              style={[styles.option, option.value === active && { backgroundColor: c.surfaceAlt }]}
+              style={[
+                styles.option,
+                compact && [styles.optionCompact, { borderRadius: r.md }],
+                option.value === active && { backgroundColor: c.popoverHover },
+              ]}
             >
               <Text
                 style={[
                   styles.optionLabel,
+                  compact && styles.optionLabelCompact,
                   { fontFamily: body },
                   { color: option.disabled ? c.muted : c.ink },
                   isSelected && styles.optionLabelSelected,
@@ -319,19 +334,22 @@ export const Select = ({
         }}
         style={[
           styles.trigger,
-          { borderRadius: r.md },
+          compact && styles.triggerCompact,
+          { borderRadius: r.md, borderWidth: bw.hairline },
           {
-            backgroundColor: disabled ? c.surfaceAlt : c.card,
+            backgroundColor: disabled || hovered ? c.surfaceAlt : c.card,
             borderColor: invalid ? c.danger : c.line,
           },
           focus.ringStyle,
         ]}
+        {...hoverProps}
         {...webOnly}
       >
         <Text
           numberOfLines={1}
           style={[
             styles.triggerLabel,
+            compact && textScale.ui,
             { fontFamily: body },
             { color: selected && !disabled ? c.ink : c.muted },
           ]}
@@ -352,6 +370,9 @@ export const Select = ({
   );
 };
 
+// The compact trigger's height — the web leaf's `compact:h-8`.
+const COMPACT_H = 32;
+
 const styles = StyleSheet.create({
   root: { position: 'relative' },
   // Above the form controls that follow it. Not a large number on purpose —
@@ -368,17 +389,17 @@ const styles = StyleSheet.create({
     // press target.
     height: 44,
     paddingHorizontal: spacing.sm,
-    borderWidth: 1,
   },
+  triggerCompact: { height: COMPACT_H },
   triggerLabel: { flexShrink: 1, ...textScale.sm },
   chevron: { fontSize: 12 },
   // The list's box, shared by both placements; where it sits comes from
   // `listInline` or from `overlayPortalPosition` at render time.
   list: {
     maxHeight: 240,
-    borderWidth: 1,
     paddingVertical: spacing.xs,
   },
+  listCompact: { padding: spacing.xs },
   listInline: {
     position: 'absolute',
     top: 44 + spacing.xs,
@@ -392,6 +413,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
+  // Compact density: 32dp rows, above the 24px WCAG 2.5.8 floor.
+  optionCompact: { minHeight: 32, paddingVertical: 0 },
   optionLabel: { ...textScale.sm },
+  optionLabelCompact: { fontSize: 13, lineHeight: 18 },
   optionLabelSelected: { fontWeight: '500' },
 });

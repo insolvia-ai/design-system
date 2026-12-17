@@ -16,6 +16,43 @@ the PR is why, what was rejected, and how it was verified.
 > `0.1.x` is absent because it was never published — the package was
 > `private: true` while every consumer resolved it from the same workspace.
 
+## 0.6.0 — minor
+
+**Widen your range to take this:** `^0.5.x` will not resolve it.
+
+**Breaking, visually: the default theme changed.** Every value below is a new
+DEFAULT, so a consumer that overrides nothing sees a different product. Pin
+`~0.5.1` to keep the old look, or override the roles you care about.
+
+- **Colours.** A dark-first neutral set with an indigo brand replaces the
+  monochrome gray mapping. Every text role clears 4.5:1 on `bg`, `card` and
+  `surfaceAlt` in both schemes; the per-role ratios are in each token's
+  description.
+- **New roles:** `canvas` (the ground behind side navigation and inset
+  panels), `popover`, `popoverLine` and `popoverHover` (floating surfaces), and
+  `primaryInk`, primary as TEXT. The dark `primary` fill scores 3.98:1 as text,
+  so links and the primary text tone moved to `primaryInk`.
+- **`raised`** (modal panels, group header rows) and **`control`** (the filled
+  resting surface of a small control, such as a chip) are new roles too.
+- **Alias roles** `tooltip` (→ `popover`) and `tooltipText` (→ `ink`) follow
+  their source until overridden. In CSS they are `var(--color-…)`, and the new
+  `colorAliases` export names each source for a native theme merge.
+- **Dark `primaryHover` darkens** (8% black) instead of lightening. Lightening
+  it put white text on a hovered primary button at 3.77:1.
+- **Radii** `xs`/`sm`/`md`/`lg` are 4/6/8/12 (were all 0), and `xl` (20) is new.
+- **Fonts**: `heading` and `body` lead with `"Inter"`. No font file ships.
+- **`borderWidths.hairline`** is new, at 0.5: `--border-width-hairline`, and
+  `borderWidths` in TypeScript.
+- **`shadows.popover`** and **`shadows.popoverNested`** are new
+  (`--shadow-popover`, `--shadow-popover-nested`), as are **`shadows.dialog`**
+  and **`shadows.button`**.
+- **`theme.css` declares a `compact:` variant** that applies unless an ancestor
+  sets `data-density="comfortable"`.
+- **Removed palette primitives** (`ink`, `brass`, `paper` and the like). They
+  were never exported, so no import breaks.
+
+[#36](https://github.com/insolvia-ai/design-system/pull/36)
+
 ## 0.5.1 — patch
 
 - **No token value changed, and nothing this package exports changed.** 0.4.0's

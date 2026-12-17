@@ -65,13 +65,13 @@ describe('BottomNav (native leaf)', () => {
     render(<Nav />);
 
     const home = screen.getByText('Home');
-    expect(rgb(home.style.color)).toEqual(rgb(colors.dark.primary));
+    expect(rgb(home.style.color)).toEqual(rgb(colors.dark.primaryInk));
   });
 
   it('resolves light colors for the selected item’s label when the OS scheme is light', () => {
     render(<Nav />);
 
     const home = screen.getByText('Home');
-    expect(rgb(home.style.color)).toEqual(rgb(colors.light.primary));
+    expect(rgb(home.style.color)).toEqual(rgb(colors.light.primaryInk));
   });
 });

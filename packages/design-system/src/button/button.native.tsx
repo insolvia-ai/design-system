@@ -4,10 +4,11 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import type { ButtonIntent, ButtonSize } from './button.props';
 
@@ -57,14 +58,17 @@ export function Button({
   // Colors resolve per render so the leaf follows the OS scheme; only the
   // scheme-independent maps and layout live at module level.
   const c = useNativeColors();
-  // Radii resolve per render for the same reason colours do: `StyleSheet.create`
-  // runs once at module load, so a corner baked in there could never follow a
-  // `ThemeProvider`.
-  const r = useNativeRadii();
   // The body family, when a `ThemeProvider` names one; `undefined` otherwise,
   // which React Native ignores — so the label stays on the platform sans by
   // default and follows the consumer's face when they set it.
   const body = useNativeBodyFamily();
+  // Compact density — sm 28dp/10dp sides/12-16 type, md 32, lg 36 with 13/18
+  // type — the web leaf's `compact:` classes.
+  const compactDensity = useNativeDensity() === 'compact';
+  const compact = compactDensity && size === 'sm';
+  const compactHeight = { sm: 28, md: 32, lg: 36 }[size];
+  const compactPadX = { sm: 10, md: spacing.md - 4, lg: spacing.md }[size];
+  const { hovered, hoverProps } = useNativeHover();
   // Without this a focused Button falls through to the BROWSER's default focus
   // ring under react-native-web — blue, hard against the control — while the
   // web leaf draws this package's own. The migration that introduced
@@ -76,6 +80,18 @@ export function Button({
     secondary: c.surfaceAlt,
     ghost: 'transparent',
     danger: c.danger,
+  };
+  const intentHover: Record<ButtonIntent, string> = {
+    primary: c.primaryHover,
+    secondary: c.line,
+    ghost: c.surfaceAlt,
+    danger: c.dangerHover,
+  };
+  const intentPressed: Record<ButtonIntent, string> = {
+    primary: c.primaryActive,
+    secondary: c.line,
+    ghost: c.line,
+    danger: c.dangerHover,
   };
   const intentText: Record<ButtonIntent, string> = {
     primary: c.primaryText,
@@ -106,22 +122,30 @@ export function Button({
           // instead of clipping the second line — the same trade the web leaf
           // makes between `h-*` and `min-h-*`.
           ...(wrap
-            ? { minHeight: sizeHeight[size], paddingVertical: sizePadY[size] }
-            : { height: sizeHeight[size] }),
-          paddingHorizontal: sizePadX[size],
-          borderRadius: r.md,
-          backgroundColor: intentBg[intent],
-          opacity: disabled ? 0.5 : state.pressed ? 0.9 : 1,
+            ? {
+                minHeight: compactDensity ? compactHeight : sizeHeight[size],
+                paddingVertical: sizePadY[size],
+              }
+            : { height: compactDensity ? compactHeight : sizeHeight[size] }),
+          paddingHorizontal: compactDensity ? compactPadX : sizePadX[size],
+          borderRadius: radii.pill,
+          backgroundColor: state.pressed
+            ? intentPressed[intent]
+            : hovered
+              ? intentHover[intent]
+              : intentBg[intent],
+          opacity: disabled ? 0.5 : 1,
         },
         focus.ringStyle,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
+      {...hoverProps}
     >
       <Text
         style={[
           styles.label,
-          sizeText[size],
+          compact ? textScale.xs : compactDensity ? textScale.ui : sizeText[size],
           // Only when wrapping. RN's Text wraps on its own, but as the single
           // child of a `flexDirection: 'row'` box it will not SHRINK to a width
           // that forces a break — it overflows sideways instead, which is the

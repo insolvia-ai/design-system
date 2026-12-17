@@ -11,9 +11,17 @@
 // static in StyleSheet.create and apply colors from this hook at render time.
 import { useColorScheme } from 'react-native';
 
-import { colors, radii, type ColorScheme, type Radii } from '@insolvia-ai/tokens';
+import {
+  borderWidths,
+  colorAliases,
+  colors,
+  radii,
+  type BorderWidths,
+  type ColorScheme,
+  type Radii,
+} from '@insolvia-ai/tokens';
 
-import { useThemeOverrides, type ThemeOverrides } from './theme';
+import { useThemeOverrides, type ThemeDensity, type ThemeOverrides } from './theme';
 
 /** Anything but `'dark'` is light. See `nativeColorsFor`. */
 type SchemeName = 'light' | 'dark';
@@ -59,7 +67,15 @@ export function nativeColorsWith(
   // types — see lib/theme.ts), so the cast is where that looseness is paid
   // for, and it is contained to this one line. Spreading a partial patch over
   // a complete base cannot produce a partial result.
-  return { ...base, ...patch } as ColorScheme;
+  const merged: Record<string, string> = { ...base, ...patch };
+  // An alias role (`popover` follows `card`, …) follows an OVERRIDE of its
+  // role too, unless the patch names the alias itself — the native half of
+  // what `var(--color-card)` does on web. In declaration order, so an alias of
+  // an alias sees the value its parent just took.
+  for (const [alias, from] of Object.entries(colorAliases)) {
+    if (!(alias in patch) && from in patch) merged[alias] = merged[from] as string;
+  }
+  return merged as unknown as ColorScheme;
 }
 
 /**
@@ -144,4 +160,27 @@ export function nativeRadiiWith(overrides: ThemeOverrides): Radii {
  */
 export function useNativeRadii(): Radii {
   return nativeRadiiWith(useThemeOverrides());
+}
+
+/**
+ * The package's stroke widths with a consumer's overrides merged over the top.
+ * Identity when there is nothing to apply, for the same reason as the colours.
+ */
+export function nativeBorderWidthsWith(overrides: ThemeOverrides): BorderWidths {
+  const patch = overrides.borderWidths;
+  if (patch === undefined) return borderWidths;
+  return { ...borderWidths, ...patch } as BorderWidths;
+}
+
+/**
+ * The stroke widths in scope. Apply `hairline` in the render-time style array,
+ * never in `StyleSheet.create` — same reason as `useNativeRadii()`.
+ */
+export function useNativeBorderWidths(): BorderWidths {
+  return nativeBorderWidthsWith(useThemeOverrides());
+}
+
+/** The density in scope: `'compact'` unless a `ThemeProvider` says otherwise. */
+export function useNativeDensity(): ThemeDensity {
+  return useThemeOverrides().density ?? 'compact';
 }

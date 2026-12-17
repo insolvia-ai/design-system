@@ -5,7 +5,8 @@ import * as React from 'react';
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import type { IconButtonIntent, IconButtonOwnProps, IconButtonSize } from './icon-button.props';
 
 // `children` is Omit-ed because PressableProps types it as a render function
@@ -19,6 +20,8 @@ export interface IconButtonProps
     IconButtonOwnProps {}
 
 const sizeBox: Record<IconButtonSize, number> = { sm: 32, md: 44 };
+// Compact density: the web leaf's `compact:size-6` / `compact:size-7`.
+const compactBox: Record<IconButtonSize, number> = { sm: 24, md: 28 };
 
 /**
  * The 44dp hit area, in this platform's dialect.
@@ -65,6 +68,8 @@ export function IconButton({
   // lib/native-focus.native.ts. An icon button is the control most likely to be
   // reached by keyboard alone, and it was showing Chrome's ring.
   const focus = useNativeFocusRing();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   const intentBg: Record<IconButtonIntent, string> = {
     primary: c.primary,
     secondary: c.surfaceAlt,
@@ -82,6 +87,13 @@ export function IconButton({
     // foreground no longer silently moves the glyph on its danger fill.
     danger: c.dangerText,
     overlay: c.overlayInk,
+  };
+  const hoverBg: Record<IconButtonIntent, string> = {
+    primary: c.primaryHover,
+    secondary: c.line,
+    ghost: c.surfaceAlt,
+    danger: c.dangerHover,
+    overlay: c.overlayHover,
   };
   const pressedBg: Record<IconButtonIntent, string> = {
     primary: c.primaryActive,
@@ -123,15 +135,21 @@ export function IconButton({
         styles.base,
         { borderRadius: r.md },
         {
-          width: sizeBox[size],
-          height: sizeBox[size],
-          backgroundColor: pressed === true ? pressedBg[intent] : intentBg[intent],
-          opacity: disabled ? 0.5 : state.pressed ? 0.9 : 1,
+          width: (compact ? compactBox : sizeBox)[size],
+          height: (compact ? compactBox : sizeBox)[size],
+          backgroundColor:
+            pressed === true || state.pressed
+              ? pressedBg[intent]
+              : hovered
+                ? hoverBg[intent]
+                : intentBg[intent],
+          opacity: disabled ? 0.5 : 1,
         },
         focus.ringStyle,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
+      {...hoverProps}
     >
       {/* The icon rides inside a <Text> for the same reason Button's label
           does: it is the only RN primitive that passes a colour down. An icon

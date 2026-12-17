@@ -61,6 +61,12 @@ export interface DropdownItemOwnProps {
    * confirm something already happened.
    */
   onSelect?: (() => void) | undefined;
+  /**
+   * A keyboard shortcut HINT drawn at the row's trailing edge (`⌘K`, `Ctrl+K`).
+   * Display only: it is hidden from assistive tech, so the item's accessible
+   * name stays its label, and binding the key is the caller's job.
+   */
+  shortcut?: string | undefined;
 }
 
 // ---------------------------------------------------------------------------

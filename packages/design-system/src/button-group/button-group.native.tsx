@@ -21,10 +21,16 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   ButtonGroupContext,
@@ -92,6 +98,9 @@ export interface ButtonGroupItemProps extends PressableProps {
 }
 
 const sizeHeight: Record<ButtonGroupSize, number> = { sm: 32, md: 44, lg: 48 };
+// Compact density — Button's 28/32/36, the web leaf's `compact:` classes.
+const compactHeight: Record<ButtonGroupSize, number> = { sm: 28, md: 32, lg: 36 };
+const compactPadX: Record<ButtonGroupSize, number> = { sm: 10, md: spacing.md - 4, lg: spacing.md };
 const sizePadX: Record<ButtonGroupSize, number> = {
   sm: spacing.md,
   md: spacing.md,
@@ -121,13 +130,26 @@ const ButtonGroupItem = ({
   const isDisabled = ctx.disabled || Boolean(disabled);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
 
   const intentBg: Record<ButtonGroupIntent, string> = {
     primary: c.primary,
     secondary: c.surfaceAlt,
     ghost: 'transparent',
+  };
+  const intentHover: Record<ButtonGroupIntent, string> = {
+    primary: c.primaryHover,
+    secondary: c.line,
+    ghost: c.surfaceAlt,
+  };
+  const intentPressed: Record<ButtonGroupIntent, string> = {
+    primary: c.primaryActive,
+    secondary: c.line,
+    ghost: c.line,
   };
   const intentText: Record<ButtonGroupIntent, string> = {
     primary: c.primaryText,
@@ -141,12 +163,13 @@ const ButtonGroupItem = ({
   // `rounded-none`/`rounded-l-md` pairing — RN has no single shorthand that
   // can zero three corners and keep one, so every corner is named explicitly.
   const corners = (() => {
+    // Detached or alone: a pill, like Button. Attached ends keep the md corner.
     if (!ctx.attached || position === 'only') {
       return {
-        borderTopLeftRadius: r.md,
-        borderTopRightRadius: r.md,
-        borderBottomLeftRadius: r.md,
-        borderBottomRightRadius: r.md,
+        borderTopLeftRadius: radii.pill,
+        borderTopRightRadius: radii.pill,
+        borderBottomLeftRadius: radii.pill,
+        borderBottomRightRadius: radii.pill,
       };
     }
     if (position === 'middle') {
@@ -199,12 +222,17 @@ const ButtonGroupItem = ({
       style={(state) => [
         styles.item,
         {
-          height: sizeHeight[ctx.size],
-          paddingHorizontal: sizePadX[ctx.size],
-          backgroundColor: intentBg[ctx.intent],
-          opacity: isDisabled ? 0.5 : state.pressed ? 0.9 : 1,
+          height: (compact ? compactHeight : sizeHeight)[ctx.size],
+          paddingHorizontal: (compact ? compactPadX : sizePadX)[ctx.size],
+          backgroundColor: state.pressed
+            ? intentPressed[ctx.intent]
+            : hovered
+              ? intentHover[ctx.intent]
+              : intentBg[ctx.intent],
+          opacity: isDisabled ? 0.5 : 1,
         },
-        ctx.attached ? { borderWidth: 1, borderColor: c.line, ...corners } : null,
+        ctx.attached ? { borderWidth: bw.hairline, borderColor: c.line } : null,
+        corners,
         overlap,
         // The native spelling of `focus-visible:z-10`: a focused Item's ring
         // would otherwise paint UNDER the neighbour it overlaps by a
@@ -214,11 +242,12 @@ const ButtonGroupItem = ({
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
+      {...hoverProps}
     >
       <Text
         style={[
           styles.label,
-          sizeText[ctx.size],
+          compact && ctx.size !== 'sm' ? textScale.ui : compact ? textScale.xs : sizeText[ctx.size],
           { fontFamily: body },
           { color: intentText[ctx.intent] },
         ]}

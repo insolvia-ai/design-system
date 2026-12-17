@@ -4,7 +4,7 @@
 // off @insolvia-ai/tokens instead.
 
 export const focusRing =
-  'outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
+  'outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
 
 export const disabledStyles =
   'disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed';

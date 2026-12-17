@@ -89,11 +89,11 @@ const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
         id={tooltipId}
         role="tooltip"
         className={cn(
-          // `bg-ink`/`text-bg` is the one high-contrast inversion the tokens
-          // guarantee in both schemes — the same pairing in reverse that
-          // `ribbon.props.ts` reasons about.
+          // `tooltip`/`tooltip-text` follow `popover`/`ink`: a tooltip is a
+          // small floating surface, bordered like a menu so it still reads as
+          // raised where it lands on a surface of its own colour.
           'absolute bottom-full left-1/2 z-20 mb-xs w-max max-w-[16rem] -translate-x-1/2',
-          'rounded-md bg-ink px-sm py-xs font-body text-xs text-bg shadow-md',
+          'rounded-md border-hairline border-popover-line bg-tooltip px-sm py-xs font-body text-xs text-tooltip-text shadow-popover',
           className,
         )}
         {...props}

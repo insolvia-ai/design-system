@@ -11,7 +11,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeColors,
+  useNativeRadii,
+  useNativeBorderWidths,
+  useNativeDensity,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
   DEFAULT_NAV_LABEL,
@@ -38,6 +44,7 @@ const SidebarRoot = ({
 }: SidebarRootProps) => {
   const ctx = useSidebarState(collapsed, defaultCollapsed, onCollapsedChange);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <SidebarContext.Provider value={ctx}>
       <View
@@ -45,8 +52,9 @@ const SidebarRoot = ({
           styles.root,
           {
             width: ctx.collapsed ? sidebarWidth.collapsed : sidebarWidth.expanded,
+            borderRightWidth: bw.hairline,
             borderRightColor: c.line,
-            backgroundColor: c.card,
+            backgroundColor: c.canvas,
           },
           style,
         ]}
@@ -175,6 +183,8 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
   const c = useNativeColors();
   const r = useNativeRadii();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
 
   // `aria-current` is web-only and outside RN's types; omitted rather than set
   // to undefined when this is not the current page.
@@ -188,11 +198,13 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
       accessibilityLabel={label}
       {...webAria}
       onPress={onPress}
-      style={[
+      {...hoverProps}
+      style={({ pressed }) => [
         styles.item,
+        compact && styles.itemCompact,
         { borderRadius: r.md },
         collapsed && styles.itemCollapsed,
-        active ? { backgroundColor: c.surfaceAlt } : null,
+        active || hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
       ]}
     >
       {icon === undefined ? null : (
@@ -212,6 +224,7 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
             styles.itemLabel,
             { fontFamily: body },
             { color: active ? c.ink : c.muted },
+            compact && styles.itemLabelCompact,
             active && styles.itemActive,
           ]}
         >
@@ -224,7 +237,13 @@ const SidebarItem = ({ label, active = false, icon, onPress }: SidebarItemProps)
 
 const SidebarSeparator = () => {
   const c = useNativeColors();
-  return <View role="separator" style={[styles.separator, { backgroundColor: c.line }]} />;
+  const bw = useNativeBorderWidths();
+  return (
+    <View
+      role="separator"
+      style={[styles.separator, { height: bw.hairline, backgroundColor: c.line }]}
+    />
+  );
 };
 
 const SidebarFooter = ({
@@ -255,7 +274,6 @@ const styles = StyleSheet.create({
     height: '100%',
     flexDirection: 'column',
     gap: spacing.sm,
-    borderRightWidth: 1,
     paddingVertical: spacing.md,
   },
   head: {
@@ -293,11 +311,13 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
     paddingHorizontal: spacing.sm,
   },
+  itemCompact: { minHeight: 28 },
+  itemLabelCompact: { ...textScale.ui, fontWeight: '500' },
   itemCollapsed: { justifyContent: 'center' },
   itemIcon: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   itemLabel: { ...textScale.sm, flexShrink: 1 },
   itemActive: { fontWeight: '500' },
-  separator: { height: 1, marginHorizontal: spacing.md, marginVertical: spacing.xs },
+  separator: { marginHorizontal: spacing.md, marginVertical: spacing.xs },
   footer: {
     marginTop: 'auto',
     gap: spacing.xs,

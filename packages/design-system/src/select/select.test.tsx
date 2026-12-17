@@ -82,7 +82,7 @@ describe('Select', () => {
     const combobox = screen.getByRole('combobox');
     expect(combobox).not.toHaveClass('ring-accent');
     await open(user);
-    expect(combobox).toHaveClass('ring-2', 'ring-accent', 'ring-offset-2', 'ring-offset-bg');
+    expect(combobox).toHaveClass('ring-1', 'ring-accent', 'ring-offset-2', 'ring-offset-bg');
     await user.keyboard('{Escape}');
     expect(combobox).not.toHaveClass('ring-accent');
   });

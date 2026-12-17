@@ -71,7 +71,7 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, React.ComponentPropsWithou
         ref={ref}
         id={labelId}
         htmlFor={controlId}
-        className={cn('font-body text-sm font-medium text-ink', className)}
+        className={cn('font-body text-sm font-medium text-ink compact:text-[13px]', className)}
         {...props}
       />
     );
@@ -85,7 +85,7 @@ FieldLabel.displayName = 'Field.Label';
 // they did, at 40 against 44, until the size scale came out.
 const controlClass = cn(
   controlBox,
-  'rounded-md border border-line bg-card font-body text-ink',
+  'rounded-md border-hairline border-line bg-card font-body text-ink hover:bg-surface-alt',
   'placeholder:text-muted',
   focusRing,
   'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
@@ -158,7 +158,7 @@ const FieldDescription = React.forwardRef<
     <p
       ref={ref}
       id={descriptionId}
-      className={cn('font-body text-sm text-muted', className)}
+      className={cn('font-body text-sm text-muted compact:text-xs', className)}
       {...props}
     />
   );
@@ -181,7 +181,7 @@ const FieldError = React.forwardRef<HTMLParagraphElement, FieldErrorProps>(
       <p
         ref={ref}
         id={errorId}
-        className={cn('font-body text-sm text-danger', className)}
+        className={cn('font-body text-sm text-danger compact:text-xs', className)}
         {...props}
       />
     );

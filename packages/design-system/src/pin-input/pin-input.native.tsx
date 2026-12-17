@@ -35,8 +35,13 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
-import { CONTROL_HEIGHT_PX } from '../input/input.props';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { CONTROL_HEIGHT_PX, controlHeightPx } from '../input/input.props';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
 import { useNativeBodyFamily, useNativeMonoFamily } from '../lib/native-typography';
 import {
   acceptChar,
@@ -81,11 +86,13 @@ export const PinInput = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const mono = useNativeMonoFamily();
   // The boxes draw in mono, so the family a consumer's `fonts.body` names
   // reaches only the hidden input that owns the value — invisible, but still
   // the one TextInput here, and treated like every other.
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const [value, setValue] = usePinInputState({
     length,
     value: valueProp,
@@ -144,15 +151,22 @@ export const PinInput = ({
             accessible={false}
             style={[
               styles.box,
+              { height: controlHeightPx(compact), width: controlHeightPx(compact) },
               {
                 borderRadius: r.md,
-                borderWidth: isActive ? 2 : 1,
+                borderWidth: isActive ? 2 : bw.hairline,
                 borderColor: isInvalid ? c.danger : isActive ? c.accent : c.line,
                 backgroundColor: disabled ? c.surfaceAlt : c.card,
               },
             ]}
           >
-            <Text style={[styles.glyph, { fontFamily: mono, color: disabled ? c.muted : c.ink }]}>
+            <Text
+              style={[
+                styles.glyph,
+                compact && styles.glyphCompact,
+                { fontFamily: mono, color: disabled ? c.muted : c.ink },
+              ]}
+            >
               {ch === '' ? '' : mask ? '•' : ch}
             </Text>
           </View>
@@ -216,6 +230,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glyph: { fontSize: 18 },
+  glyphCompact: { fontSize: 16 },
   hiddenInput: {
     position: 'absolute',
     top: 0,

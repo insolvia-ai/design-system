@@ -31,7 +31,8 @@ export interface PaginationProps
     PaginationOwnProps,
     Omit<React.ComponentPropsWithoutRef<'nav'>, keyof PaginationOwnProps> {}
 
-const itemBase = 'inline-flex items-center justify-center rounded-md font-body touch-manipulation';
+const itemBase =
+  'inline-flex items-center justify-center rounded-md font-body font-medium touch-manipulation';
 
 export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
   (
@@ -72,7 +73,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
       itemBase,
       sizeItemClass[size],
       focusRing,
-      'text-ink hover:bg-surface-alt',
+      'text-ink hover:bg-surface-alt active:bg-line',
     );
 
     return (
@@ -131,8 +132,8 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                     focusRing,
                     'tabular-nums',
                     item.page === state.page
-                      ? 'bg-primary text-primary-text'
-                      : 'text-ink hover:bg-surface-alt',
+                      ? 'bg-surface-alt text-ink active:bg-line'
+                      : 'text-ink hover:bg-surface-alt active:bg-line',
                   )}
                 >
                   {item.page}

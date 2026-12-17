@@ -13,8 +13,13 @@ import { spacing } from '@insolvia-ai/tokens';
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
-import { useNativeBodyFamily } from '../lib/native-typography';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
+import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { minHeightForRows, useTextareaState, type TextareaOwnProps } from './textarea.props';
 
 export interface TextareaProps
@@ -49,8 +54,10 @@ export const Textarea = ({
   const group = useInputGroup();
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const [text, setText] = useTextareaState({ value, defaultValue, onValueChange });
 
   const isInvalid = invalid || (field?.invalid ?? false);
@@ -84,12 +91,12 @@ export const Textarea = ({
       }}
       style={[
         styles.base,
+        compact && styles.compactText,
         { minHeight: minHeightForRows(rows), color: disabled ? c.muted : c.ink },
         group
           ? styles.bare
           : [
-              styles.boxed,
-              { borderRadius: r.md },
+              { borderRadius: r.md, borderWidth: bw.hairline },
               {
                 borderColor: isInvalid ? c.danger : c.line,
                 backgroundColor: disabled ? c.surfaceAlt : c.card,
@@ -113,6 +120,6 @@ const styles = StyleSheet.create({
     // Android centres the first line of a multiline input without this.
     textAlignVertical: 'top',
   },
-  boxed: { borderWidth: 1 },
+  compactText: textScale.ui,
   bare: { flex: 1, minWidth: 0, width: 'auto', backgroundColor: 'transparent' },
 });

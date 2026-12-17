@@ -84,13 +84,13 @@ describe('Stepper (native leaf)', () => {
     // circle shows its 1-indexed number, "3", since active steps draw no
     // check/error glyph.
     const activeNumber = screen.getByText('3');
-    expect(rgb(getComputedStyle(activeNumber).color)).toEqual(rgb(colors.dark.primary));
+    expect(rgb(getComputedStyle(activeNumber).color)).toEqual(rgb(colors.dark.primaryInk));
   });
 
   it('resolves light colors for the active step when the OS scheme is light', () => {
     render(<Flow />);
 
     const activeNumber = screen.getByText('3');
-    expect(rgb(getComputedStyle(activeNumber).color)).toEqual(rgb(colors.light.primary));
+    expect(rgb(getComputedStyle(activeNumber).color)).toEqual(rgb(colors.light.primaryInk));
   });
 });

@@ -80,6 +80,6 @@ describe('Table (native leaf)', () => {
     const last = rows.at(-1)!;
     const firstBodyRow = rows[1]!;
     expect(getComputedStyle(last).borderBottomWidth).toBe('0px');
-    expect(getComputedStyle(firstBodyRow).borderBottomWidth).toBe('1px');
+    expect(getComputedStyle(firstBodyRow).borderBottomWidth).toBe('0.5px');
   });
 });

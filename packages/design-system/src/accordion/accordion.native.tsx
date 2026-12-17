@@ -8,7 +8,13 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeColors,
+  useNativeBorderWidths,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   AccordionItemContext,
@@ -47,9 +53,13 @@ const AccordionItem = ({ value, children, style, ...props }: AccordionItemProps)
   const { isOpen } = useAccordionRootContext('Item');
   const ctx = useAccordionItemState(value, isOpen);
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     <AccordionItemContext.Provider value={ctx}>
-      <View style={[styles.item, { borderBottomColor: c.line }, style]} {...props}>
+      <View
+        style={[{ borderBottomWidth: bw.hairline, borderBottomColor: c.line }, style]}
+        {...props}
+      >
         {children}
       </View>
     </AccordionItemContext.Provider>
@@ -65,6 +75,9 @@ const AccordionTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { value, open } = useAccordionItemContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   return (
     <Pressable
       accessibilityRole="button"
@@ -79,9 +92,24 @@ const AccordionTrigger = ({ children }: { children?: React.ReactNode }) => {
       accessibilityState={{ expanded: open }}
       aria-expanded={open}
       onPress={() => toggle(value)}
-      style={styles.trigger}
+      {...hoverProps}
+      style={({ pressed }) => [
+        styles.trigger,
+        compact && styles.triggerCompact,
+        { borderRadius: r.md },
+        hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+      ]}
     >
-      <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
+      <Text
+        style={[
+          styles.triggerLabel,
+          compact && textScale.ui,
+          { fontFamily: body },
+          { color: c.ink },
+        ]}
+      >
+        {children}
+      </Text>
     </Pressable>
   );
 };
@@ -120,13 +148,13 @@ export const Accordion = {
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'column' },
-  item: { borderBottomWidth: 1 },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: spacing.md,
   },
+  triggerCompact: { height: 36, paddingVertical: 0, paddingHorizontal: spacing.sm },
   triggerLabel: { ...textScale.base, fontWeight: '500' },
   // Spacing only. The panel no longer styles its content's text — see the
   // asymmetry note on AccordionPanel.

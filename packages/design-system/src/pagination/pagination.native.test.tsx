@@ -49,13 +49,13 @@ describe('Pagination (native leaf)', () => {
     render(<Pagination count={5} defaultPage={3} />);
 
     const current = screen.getByText('3');
-    expect(rgb(current.style.color)).toEqual(rgb(colors.dark.primaryText));
+    expect(rgb(current.style.color)).toEqual(rgb(colors.dark.ink));
   });
 
   it('resolves light colors for the current page label when the OS scheme is light', () => {
     render(<Pagination count={5} defaultPage={3} />);
 
     const current = screen.getByText('3');
-    expect(rgb(current.style.color)).toEqual(rgb(colors.light.primaryText));
+    expect(rgb(current.style.color)).toEqual(rgb(colors.light.ink));
   });
 });

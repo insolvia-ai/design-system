@@ -26,7 +26,8 @@ import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { useToggleState, type ToggleOwnProps, type ToggleSize } from './toggle.props';
 
@@ -35,6 +36,9 @@ import { useToggleState, type ToggleOwnProps, type ToggleSize } from './toggle.p
 // in the package holds, and which this component used to miss at 36; the props
 // module records that change.
 const sizeHeight: Record<ToggleSize, number> = { sm: 32, md: 44 };
+// Compact density — the web leaf's `compact:h-6` / `compact:h-7`.
+const compactHeight: Record<ToggleSize, number> = { sm: 24, md: 28 };
+const compactPadX: Record<ToggleSize, number> = { sm: spacing.sm, md: spacing.md - 4 };
 const sizePadX: Record<ToggleSize, number> = { sm: spacing.sm, md: spacing.md };
 
 /**
@@ -94,6 +98,9 @@ export function Toggle({
   // until now the two panes disagreed on nothing but focus.
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
+  const height = (compact ? compactHeight : sizeHeight)[state.size];
 
   // Web-only ARIA attribute, not in react-native's PressableProps type but
   // forwarded verbatim by react-native-web — see the file header.
@@ -122,20 +129,35 @@ export function Toggle({
         styles.base,
         { borderRadius: r.md },
         iconOnly
-          ? { width: sizeHeight[state.size], height: sizeHeight[state.size] }
-          : { height: sizeHeight[state.size], paddingHorizontal: sizePadX[state.size] },
+          ? { width: height, height }
+          : {
+              height,
+              paddingHorizontal: (compact ? compactPadX : sizePadX)[state.size],
+            },
         {
-          backgroundColor: state.pressed ? c.primary : 'transparent',
-          opacity: state.disabled ? 0.5 : pressableState.pressed ? 0.9 : 1,
+          backgroundColor: state.pressed
+            ? pressableState.pressed
+              ? c.primaryActive
+              : hovered
+                ? c.primaryHover
+                : c.primary
+            : pressableState.pressed
+              ? c.line
+              : hovered
+                ? c.surfaceAlt
+                : 'transparent',
+          opacity: state.disabled ? 0.5 : 1,
         },
         focus.ringStyle,
         typeof style === 'function' ? style(pressableState) : style,
       ]}
       {...props}
+      {...hoverProps}
     >
       <Text
         style={[
           styles.label,
+          compact && textScale.ui,
           { fontFamily: body },
           { color: state.pressed ? c.primaryText : c.ink },
         ]}

@@ -67,7 +67,7 @@ const TableHead = React.forwardRef<
   HTMLTableSectionElement,
   React.ComponentPropsWithoutRef<'thead'>
 >(({ className, children, ...props }, ref) => (
-  <thead ref={ref} className={cn('border-b border-line', className)} {...props}>
+  <thead ref={ref} className={cn('border-b-hairline border-line', className)} {...props}>
     {positioned(children, false)}
   </thead>
 ));
@@ -89,7 +89,11 @@ const TableFoot = React.forwardRef<
   HTMLTableSectionElement,
   React.ComponentPropsWithoutRef<'tfoot'>
 >(({ className, children, ...props }, ref) => (
-  <tfoot ref={ref} className={cn('border-t border-line font-medium', className)} {...props}>
+  <tfoot
+    ref={ref}
+    className={cn('border-t-hairline border-line font-medium', className)}
+    {...props}
+  >
     {positioned(children, false)}
   </tfoot>
 ));
@@ -102,7 +106,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.ComponentPropsWitho
       <tr
         ref={ref}
         className={cn(
-          'border-b border-line last:border-b-0',
+          'border-b-hairline border-line last:border-b-0',
           // `nth-child(even)` is the web spelling of `isStripedRow(index)` —
           // both mean "the second row and every other one after it".
           striped && 'even:bg-surface-alt',
@@ -128,8 +132,8 @@ const TableHeaderCell = React.forwardRef<
       // header passes `scope="row"`.
       scope={scope}
       className={cn(
-        'px-sm text-left align-middle font-semibold text-muted',
-        dense ? 'h-9' : 'h-12',
+        'bg-raised px-sm text-left align-middle font-semibold text-muted first:rounded-l-md last:rounded-r-md compact:text-xs compact:font-medium',
+        dense ? 'h-9' : 'h-12 compact:h-9',
         className,
       )}
       {...props}
@@ -144,7 +148,11 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.ComponentPropsWit
     return (
       <td
         ref={ref}
-        className={cn('px-sm align-middle', dense ? 'h-9' : 'h-12', className)}
+        className={cn(
+          'px-sm align-middle compact:text-[13px]/[18px]',
+          dense ? 'h-9' : 'h-12 compact:h-9',
+          className,
+        )}
         {...props}
       />
     );

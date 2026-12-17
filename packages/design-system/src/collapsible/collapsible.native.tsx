@@ -11,7 +11,8 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   CollapsibleRootContext,
@@ -45,6 +46,9 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { toggle, open, disabled } = useCollapsibleRootContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   return (
     <Pressable
       accessibilityRole="button"
@@ -57,10 +61,21 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
       aria-disabled={disabled}
       disabled={disabled}
       onPress={toggle}
-      style={styles.trigger}
+      {...hoverProps}
+      style={({ pressed }) => [
+        styles.trigger,
+        compact && styles.triggerCompact,
+        { borderRadius: r.md },
+        !disabled && (hovered || pressed) ? { backgroundColor: c.surfaceAlt } : null,
+      ]}
     >
       <Text
-        style={[styles.triggerLabel, { fontFamily: body }, { color: disabled ? c.muted : c.ink }]}
+        style={[
+          styles.triggerLabel,
+          compact && textScale.ui,
+          { fontFamily: body },
+          { color: disabled ? c.muted : c.ink },
+        ]}
       >
         {children}
       </Text>
@@ -91,6 +106,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm,
   },
+  triggerCompact: { height: 36, paddingVertical: 0, paddingHorizontal: spacing.sm },
   triggerLabel: { ...textScale.sm, fontWeight: '500' },
   // Spacing only — the panel no longer styles its content's text.
   panel: { paddingBottom: spacing.sm },

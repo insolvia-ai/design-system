@@ -122,7 +122,7 @@ export const Pressed: Story = {
 export const Sizes: Story = {
   render: () => (
     <LeafPair
-      note="`sm` is 32dp and gains a 44dp hit area on a coarse pointer — invisible on a mouse, which is the point."
+      note="`sm` is 24dp at the default compact density (32dp comfortable) and gains a 44dp hit area on a coarse pointer — invisible on a mouse, which is the point."
       web={
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           {SIZES.map((size) => (

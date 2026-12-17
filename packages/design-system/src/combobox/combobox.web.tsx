@@ -132,7 +132,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
           className={cn(
             // `h-11` (44px), the WCAG 2.5.5 target-size floor the Select
             // trigger and every Wheel row already hold.
-            'h-11 w-full rounded-md border border-line bg-card px-sm font-body text-sm text-ink',
+            'h-11 w-full rounded-md border-hairline border-line bg-card px-sm font-body text-sm text-ink compact:h-8 compact:text-[13px]',
+            'hover:bg-surface-alt',
             'placeholder:text-muted',
             focusRing,
             'touch-manipulation',
@@ -158,8 +159,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             // reverts the query before the click lands.
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border border-line bg-card py-xs',
-              'font-body text-sm text-ink shadow-lg',
+              'absolute z-10 mt-xs max-h-60 w-full overflow-auto rounded-md border-hairline border-popover-line bg-popover py-xs',
+              'font-body text-sm text-ink shadow-popover compact:rounded-lg compact:p-xs',
             )}
           >
             {visible.map((option) => {
@@ -181,7 +182,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
                     // `min-h-[44px]` + centring, matching the native leaf and
                     // Select's list exactly — see the note in select.web.tsx.
                     'flex min-h-[44px] cursor-pointer items-center px-sm py-xs',
-                    option.value === active && 'bg-surface-alt',
+                    'compact:min-h-8 compact:rounded-md compact:py-0 compact:text-[13px]',
+                    option.value === active && 'bg-popover-hover',
                     isSelected && 'font-medium',
                     option.disabled && 'cursor-not-allowed text-muted',
                   )}
@@ -201,8 +203,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
           <div
             role="status"
             className={cn(
-              'absolute z-10 mt-xs w-full rounded-md border border-line bg-card px-sm py-sm',
-              'font-body text-sm text-muted shadow-lg',
+              'absolute z-10 mt-xs w-full rounded-md border-hairline border-popover-line bg-popover px-sm py-sm',
+              'font-body text-sm text-muted shadow-popover compact:rounded-lg',
             )}
           >
             {emptyMessage}

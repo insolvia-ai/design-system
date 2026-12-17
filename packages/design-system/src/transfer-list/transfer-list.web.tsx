@@ -148,7 +148,7 @@ function Column({
       </legend>
       <ul
         role="list"
-        className="max-h-64 overflow-y-auto overscroll-contain rounded-md border border-line bg-card"
+        className="max-h-64 overflow-y-auto overscroll-contain rounded-md border-hairline border-line bg-card"
       >
         {options.map((option) => {
           const rowDisabled = disabled || (option.disabled ?? false);
@@ -157,8 +157,10 @@ function Column({
             <li key={option.value} data-state={isChecked ? 'checked' : 'unchecked'}>
               <label
                 className={cn(
-                  'flex touch-manipulation items-center gap-sm px-sm py-xs text-sm text-ink',
-                  rowDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                  'flex touch-manipulation items-center gap-sm px-sm py-xs text-sm text-ink compact:min-h-9 compact:py-0 compact:text-[13px]/[18px] compact:font-medium',
+                  rowDisabled
+                    ? 'cursor-not-allowed opacity-50'
+                    : 'cursor-pointer hover:bg-surface-alt active:bg-line',
                 )}
               >
                 <input
@@ -167,7 +169,7 @@ function Column({
                   disabled={rowDisabled}
                   onChange={() => onToggle(option.value)}
                   className={cn(
-                    'h-4 w-4 shrink-0 touch-manipulation rounded-sm border border-line',
+                    'h-4 w-4 shrink-0 touch-manipulation rounded-sm border-hairline border-line',
                     focusRing,
                     disabledStyles,
                   )}

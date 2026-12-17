@@ -126,12 +126,12 @@ describe('IconButton (native leaf)', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Dismiss' });
-    expect(getComputedStyle(button).outlineWidth).not.toBe('2px');
+    expect(getComputedStyle(button).outlineWidth).not.toBe('1px');
 
     act(() => button.focus());
 
     const style = getComputedStyle(button);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(style.outlineOffset).toBe('2px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });

@@ -68,7 +68,7 @@ export function Backdrop({
       onClick={onDismiss}
       className={cn(
         'fixed inset-0 z-50 flex items-center justify-center overscroll-contain touch-manipulation transition-opacity motion-reduce:transition-none',
-        invisible ? 'bg-transparent' : 'bg-overlay-scrim',
+        invisible ? 'bg-transparent' : 'bg-overlay-scrim/40',
         className,
       )}
     >

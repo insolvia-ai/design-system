@@ -47,9 +47,14 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
-import { CONTROL_HEIGHT_PX, useInputState } from '../input/input.props';
+import { controlHeightPx, useInputState } from '../input/input.props';
 import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import {
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+  useNativeBorderWidths,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_AUTO_COMPLETE,
@@ -96,8 +101,10 @@ export const PasswordInput = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   const toggleFocus = useNativeFocusRing();
   const [text, setText] = useInputState({ value, defaultValue, onValueChange });
   const [isRevealed, setRevealed] = useRevealedState({
@@ -132,7 +139,7 @@ export const PasswordInput = ({
     <View
       style={[
         styles.root,
-        { height: CONTROL_HEIGHT_PX, borderRadius: r.md },
+        { height: controlHeightPx(compact), borderRadius: r.md, borderWidth: bw.hairline },
         {
           // No `opacity` dimming here — mirrors `input.native.tsx`, which
           // dims disabled text to `muted` and swaps the fill to `surfaceAlt`
@@ -187,6 +194,7 @@ export const PasswordInput = ({
         // platform's own so only one paints. See suppressPlatformFocusRing.
         style={[
           styles.input,
+          compact && styles.inputCompact,
           suppressPlatformFocusRing,
           { fontFamily: body },
           { color: disabled ? c.muted : c.ink },
@@ -218,7 +226,6 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'stretch',
-    borderWidth: 1,
     paddingHorizontal: spacing.sm,
     gap: spacing.xs,
   },
@@ -227,6 +234,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: 14,
   },
+  inputCompact: textScale.ui,
   toggle: {
     flexShrink: 0,
     justifyContent: 'center',

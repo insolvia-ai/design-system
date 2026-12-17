@@ -55,7 +55,7 @@ describe('Textarea (native leaf)', () => {
 
     expect(onFocus).toHaveBeenCalledTimes(1);
     const style = getComputedStyle(textarea);
-    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineWidth).toBe('1px');
     expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
   });
 });

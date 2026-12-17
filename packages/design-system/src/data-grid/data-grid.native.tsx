@@ -47,9 +47,15 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
-import { rowHeight } from '../table/table.props';
+import { rowHeight, rowHeightCompact } from '../table/table.props';
 import {
   cellContent,
   NATIVE_COLUMN_WIDTH,
@@ -95,6 +101,7 @@ export function DataGrid<Row>({
   ...props
 }: DataGridProps<Row>) {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   const state = useDataGridState({
     columns,
@@ -112,7 +119,9 @@ export function DataGrid<Row>({
     onPageChange,
   });
 
-  const cellHeight = dense ? rowHeight.dense : rowHeight.normal;
+  const compact = useNativeDensity() === 'compact';
+  const r = useNativeRadii();
+  const cellHeight = (compact ? rowHeightCompact : rowHeight)[dense ? 'dense' : 'normal'];
 
   return (
     <View style={[styles.root, style]} {...props}>
@@ -138,7 +147,19 @@ export function DataGrid<Row>({
           accessibilityState={{ busy: loading }}
           style={styles.grid}
         >
-          <View role="row" style={[styles.headerRow, { borderBottomColor: c.line }]}>
+          <View
+            role="row"
+            style={[
+              styles.headerRow,
+              {
+                borderBottomWidth: bw.hairline,
+                borderBottomColor: c.line,
+                backgroundColor: c.raised,
+                borderRadius: r.md,
+                minHeight: cellHeight,
+              },
+            ]}
+          >
             {selectable ? (
               <View role="columnheader" style={[styles.cell, styles.selectCell]}>
                 <SelectAllCheckbox
@@ -161,7 +182,14 @@ export function DataGrid<Row>({
             {state.pageRows.length === 0 ? (
               <View
                 role="row"
-                style={[styles.row, { minHeight: cellHeight, borderBottomColor: c.line }]}
+                style={[
+                  styles.row,
+                  {
+                    minHeight: cellHeight,
+                    borderBottomWidth: bw.hairline,
+                    borderBottomColor: c.line,
+                  },
+                ]}
               >
                 <View role="cell" style={styles.emptyCell}>
                   <Text style={[styles.emptyText, { fontFamily: body, color: c.muted }]}>
@@ -229,11 +257,15 @@ function HeaderCell<Row>({
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   const focus = useNativeFocusRing();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   const alignEnd = column.align === 'end';
   const content = (
     <Text
       style={[
         styles.headerText,
+        compact ? styles.headerTextCompact : null,
         { fontFamily: body, color: c.muted },
         alignEnd ? styles.textEnd : null,
       ]}
@@ -253,7 +285,14 @@ function HeaderCell<Row>({
           onPress={onSort}
           onFocus={focus.focus}
           onBlur={focus.blur}
-          style={[styles.headerButton, focus.ringStyle]}
+          {...hoverProps}
+          style={({ pressed }) => [
+            styles.headerButton,
+            { borderRadius: r.sm },
+            hovered ? { backgroundColor: c.surfaceAlt } : null,
+            pressed ? { backgroundColor: c.line } : null,
+            focus.ringStyle,
+          ]}
         >
           {content}
         </Pressable>
@@ -286,7 +325,9 @@ function DataRow<Row>({
   isLast: boolean;
 }) {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
 
   // Joins every cell's plain text into the row's `accessibilityLabel` — a
   // valid attribute on `role="row"` — so VoiceOver/TalkBack can still read
@@ -311,7 +352,7 @@ function DataRow<Row>({
       accessibilityLabel={label}
       style={[
         styles.row,
-        { minHeight: cellHeight, borderBottomColor: c.line },
+        { minHeight: cellHeight, borderBottomWidth: bw.hairline, borderBottomColor: c.line },
         isLast ? styles.lastRow : null,
         striped ? { backgroundColor: c.surfaceAlt } : null,
       ]}
@@ -328,7 +369,7 @@ function DataRow<Row>({
             {typeof value === 'string' || typeof value === 'number' ? (
               <Text
                 style={[
-                  styles.cellText,
+                  compact ? textScale.ui : styles.cellText,
                   { fontFamily: body, color: c.ink },
                   column.align === 'end' ? styles.textEnd : null,
                 ]}
@@ -355,6 +396,7 @@ function SelectAllCheckbox({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const checked = state === 'all';
   return (
@@ -373,7 +415,7 @@ function SelectAllCheckbox({
       onBlur={focus.blur}
       style={[
         styles.checkbox,
-        { borderRadius: r.sm },
+        { borderRadius: r.sm, borderWidth: bw.hairline },
         {
           borderColor: checked || state === 'some' ? c.primary : c.line,
           backgroundColor: checked || state === 'some' ? c.primary : c.card,
@@ -403,6 +445,7 @@ function RowCheckbox({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   return (
     <Pressable
@@ -417,7 +460,7 @@ function RowCheckbox({
       onBlur={focus.blur}
       style={[
         styles.checkbox,
-        { borderRadius: r.sm },
+        { borderRadius: r.sm, borderWidth: bw.hairline },
         {
           borderColor: checked ? c.primary : c.line,
           backgroundColor: checked ? c.primary : c.card,
@@ -442,8 +485,10 @@ function FooterButton({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   const focus = useNativeFocusRing();
+  const { hovered, hoverProps } = useNativeHover();
   return (
     <Pressable
       accessibilityRole="button"
@@ -453,9 +498,17 @@ function FooterButton({
       onPress={onPress}
       onFocus={focus.focus}
       onBlur={focus.blur}
-      style={[
+      {...hoverProps}
+      style={({ pressed }) => [
         styles.footerButton,
-        { borderRadius: r.md, borderColor: c.line, opacity: disabled ? 0.5 : 1 },
+        {
+          borderRadius: r.md,
+          borderWidth: bw.hairline,
+          borderColor: c.line,
+          opacity: disabled ? 0.5 : 1,
+        },
+        hovered ? { backgroundColor: c.surfaceAlt } : null,
+        pressed ? { backgroundColor: c.line } : null,
         focus.ringStyle,
       ]}
     >
@@ -473,11 +526,11 @@ const styles = StyleSheet.create({
   // `cell` roles) — never the header or footer. 0.5 measured at 3.19:1 for
   // ink-on-`bg`, under the 4.5:1 floor; 0.7 measures ≈5.6:1.
   dimmedBody: { opacity: 0.7 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  headerRow: { flexDirection: 'row', alignItems: 'center' },
   // Fills its `role="columnheader"` cell so the tap target matches the old
   // Pressable-is-the-cell layout.
   headerButton: { width: '100%' },
-  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
   lastRow: { borderBottomWidth: 0 },
   // Fixed, not flexible — see this file's header comment. Every column gets
   // an explicit width, from `column.width` or the `NATIVE_COLUMN_WIDTH`
@@ -486,6 +539,7 @@ const styles = StyleSheet.create({
   cell: { justifyContent: 'center', paddingHorizontal: spacing.sm },
   selectCell: { width: 40, alignItems: 'flex-start' },
   headerText: { ...textScale.sm, fontWeight: '600' },
+  headerTextCompact: { ...textScale.xs, fontWeight: '500' },
   cellText: { ...textScale.sm },
   textEnd: { textAlign: 'right' },
   emptyCell: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.sm },
@@ -495,7 +549,6 @@ const styles = StyleSheet.create({
   checkbox: {
     height: 20,
     width: 20,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -512,7 +565,6 @@ const styles = StyleSheet.create({
   footerButtons: { flexDirection: 'row', gap: spacing.xs },
   // `borderRadius` applied at render time via `useNativeRadii()`.
   footerButton: {
-    borderWidth: 1,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },

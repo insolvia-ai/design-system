@@ -47,7 +47,7 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
     const ctx = useAccordionItemState(value, isOpen);
     return (
       <AccordionItemContext.Provider value={ctx}>
-        <div ref={ref} className={cn('border-b border-line', className)} {...props}>
+        <div ref={ref} className={cn('border-b-hairline border-line', className)} {...props}>
           {children}
         </div>
       </AccordionItemContext.Provider>
@@ -105,7 +105,7 @@ const AccordionTrigger = React.forwardRef<
       }}
       onKeyDown={handleKeyDown}
       className={cn(
-        'flex flex-1 cursor-pointer items-center justify-between gap-md py-md text-left font-body text-base font-medium text-ink',
+        'flex flex-1 cursor-pointer items-center justify-between gap-md rounded-md py-md text-left font-body text-base font-medium text-ink hover:bg-surface-alt active:bg-surface-alt compact:h-9 compact:px-sm compact:py-0 compact:text-[13px]',
         focusRing,
         'touch-manipulation',
         disabledStyles,

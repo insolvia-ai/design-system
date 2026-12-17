@@ -15,7 +15,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DEFAULT_TOAST_DISMISS_LABEL,
@@ -50,6 +50,7 @@ const ToastViewport = ({
   const { toasts, api } = useToastList();
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
 
   const stripeColor: Record<ToastIntent, string> = {
@@ -74,11 +75,17 @@ const ToastViewport = ({
           role={toastRole(toast.intent)}
           style={[
             styles.toast,
-            { borderRadius: r.md },
             {
-              borderColor: c.line,
+              borderRadius: r.lg,
+              // Three sides only: the left edge is the 4dp intent stripe.
+              borderTopWidth: bw.hairline,
+              borderRightWidth: bw.hairline,
+              borderBottomWidth: bw.hairline,
+            },
+            {
+              borderColor: c.popoverLine,
               borderLeftColor: stripeColor[toast.intent],
-              backgroundColor: c.card,
+              backgroundColor: c.popover,
             },
           ]}
         >
@@ -132,13 +139,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
-    borderWidth: 1,
     borderLeftWidth: 4,
     padding: spacing.md,
   },
   body: { flex: 1, flexShrink: 1, gap: spacing.xs },
-  title: { ...textScale.sm, fontWeight: '600' },
-  description: { ...textScale.sm },
+  title: { ...textScale.ui, fontWeight: '600' },
+  description: { ...textScale.ui },
   dismiss: { paddingHorizontal: spacing.xs },
   dismissGlyph: { fontSize: 14, lineHeight: 14 },
 });

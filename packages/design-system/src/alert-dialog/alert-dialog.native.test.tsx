@@ -82,6 +82,6 @@ describe('AlertDialog (native leaf)', () => {
     await user.click(screen.getByRole('button', { name: 'Discard intake' }));
 
     const card = screen.getByRole('alertdialog');
-    expect(rgb(card.style.backgroundColor)).toEqual(rgb(colors.dark.card));
+    expect(rgb(card.style.backgroundColor)).toEqual(rgb(colors.dark.raised));
   });
 });

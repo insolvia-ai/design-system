@@ -37,7 +37,7 @@ const BreadcrumbsRoot = React.forwardRef<HTMLElement, BreadcrumbsRootProps>(
 
     return (
       <nav ref={ref} aria-label={label} className={cn('w-full', className)} {...props}>
-        <ol className="flex flex-wrap items-center gap-xs font-body text-sm">
+        <ol className="flex flex-wrap items-center gap-xs font-body text-sm compact:text-[13px]">
           {items.map((item, index) => (
             <React.Fragment key={item.key ?? index}>
               {index > 0 ? (
@@ -71,7 +71,7 @@ const BreadcrumbsItem = React.forwardRef<HTMLAnchorElement, BreadcrumbsItemProps
         // position instead.
         <span
           aria-current={current ? 'page' : undefined}
-          className={cn('font-medium text-ink', className)}
+          className={cn('font-medium text-ink compact:px-sm', className)}
         >
           {children}
         </span>
@@ -80,7 +80,7 @@ const BreadcrumbsItem = React.forwardRef<HTMLAnchorElement, BreadcrumbsItemProps
           ref={ref}
           href={href}
           className={cn(
-            'rounded-sm text-muted underline-offset-2 hover:underline',
+            'rounded-md text-muted hover:bg-surface-alt active:bg-surface-alt compact:flex compact:h-7 compact:items-center compact:px-sm compact:font-medium',
             focusRing,
             'touch-manipulation',
             className,

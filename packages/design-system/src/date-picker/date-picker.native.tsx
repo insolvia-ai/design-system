@@ -14,7 +14,7 @@ import { StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { Wheel } from '../wheel/wheel.native';
 import {
@@ -64,6 +64,7 @@ export const DatePicker = ({
   const field = React.useContext(FieldContext);
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
   const state = useDatePickerState({
     mode,
@@ -100,7 +101,7 @@ export const DatePicker = ({
       {...webAria}
       style={[
         styles.root,
-        { borderRadius: r.lg },
+        { borderRadius: r.lg, borderWidth: bw.hairline },
         { borderColor: invalid ? c.danger : c.line, backgroundColor: c.card },
         style,
       ]}
@@ -146,7 +147,6 @@ const styles = StyleSheet.create({
     // and misreports its own width — see the note in workbench/leaf-pair.tsx.
     alignSelf: 'flex-start',
     gap: spacing.sm,
-    borderWidth: 1,
     padding: spacing.md,
   },
   summary: { ...textScale.sm, fontWeight: '500', textAlign: 'center' },

@@ -69,7 +69,7 @@ export const Basic: Story = {
   },
 };
 
-/** Rows at 40px instead of the default 48px — everything else unchanged. */
+/** Tighter rows (32px instead of 36px; 40 instead of 48 under comfortable density) — everything else unchanged. */
 export const Dense: Story = {
   args: { dense: true },
 };

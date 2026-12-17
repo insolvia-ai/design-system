@@ -66,7 +66,7 @@ const CollapsibleTrigger = React.forwardRef<
         if (!event.defaultPrevented) toggle();
       }}
       className={cn(
-        'flex cursor-pointer items-center gap-sm py-sm text-left font-body text-sm font-medium text-ink',
+        'flex cursor-pointer items-center gap-sm rounded-md py-sm text-left font-body text-sm font-medium text-ink hover:bg-surface-alt active:bg-surface-alt compact:h-9 compact:px-sm compact:py-0 compact:text-[13px]',
         focusRing,
         'touch-manipulation',
         disabledStyles,

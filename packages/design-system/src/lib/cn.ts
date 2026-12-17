@@ -83,9 +83,15 @@ const SPACING_SCALE = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const;
  * teaching the merge to delete one when it sees the other would break the
  * combination this rule exists to protect.
  */
+/**
+ * WHY `hairline` IS NAMED. tailwind-merge reads an unknown `border-<name>` as a
+ * border COLOUR, so `cn('border-hairline border-line', 'border-danger')` — the
+ * invalid state of every input — dropped the width and the border vanished.
+ * Naming it as a border width puts it back in the width group.
+ */
 const twMerge = extendTailwindMerge({
   extend: {
-    theme: { spacing: [...SPACING_SCALE] },
+    theme: { spacing: [...SPACING_SCALE], borderWidth: ['hairline'], borderRadius: ['pill'] },
     conflictingClassGroups: { 'text-overflow': ['text-wrap'] },
   },
 });

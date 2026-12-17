@@ -18,7 +18,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'r
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   resolveLabels,
@@ -128,6 +134,7 @@ function Column({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   // The column heading is a legend, not a display heading — body family,
   // the same call Table's header cells make.
   const body = useNativeBodyFamily();
@@ -153,7 +160,12 @@ function Column({
       <ScrollView
         style={[
           styles.scroll,
-          { borderRadius: r.md, borderColor: c.line, backgroundColor: c.card },
+          {
+            borderRadius: r.md,
+            borderWidth: bw.hairline,
+            borderColor: c.line,
+            backgroundColor: c.card,
+          },
         ]}
       >
         {options.map((option) => (
@@ -183,8 +195,11 @@ function Row({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
+  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   const rowDisabled = disabled || (option.disabled ?? false);
 
   return (
@@ -203,7 +218,15 @@ function Row({
       onPress={() => onToggle(option.value)}
       onFocus={() => focus.focus()}
       onBlur={() => focus.blur()}
-      style={[styles.row, { opacity: rowDisabled ? 0.5 : 1 }, focus.ringStyle]}
+      {...hoverProps}
+      style={({ pressed }) => [
+        styles.row,
+        compact ? styles.rowCompact : null,
+        { opacity: rowDisabled ? 0.5 : 1 },
+        hovered ? { backgroundColor: c.surfaceAlt } : null,
+        pressed ? { backgroundColor: c.line } : null,
+        focus.ringStyle,
+      ]}
     >
       <View
         // Named so a test can assert the glyph box's own colour — the
@@ -214,7 +237,7 @@ function Row({
         accessible={false}
         style={[
           styles.box,
-          { borderRadius: r.sm },
+          { borderRadius: r.sm, borderWidth: bw.hairline },
           {
             borderColor: checked ? c.primary : c.line,
             backgroundColor: checked ? c.primary : c.card,
@@ -232,7 +255,8 @@ function Row({
         numberOfLines={1}
         style={[
           styles.label,
-          textScale.sm,
+          compact ? textScale.ui : textScale.sm,
+          compact ? { fontWeight: '500' } : null,
           { fontFamily: body },
           { color: rowDisabled ? c.muted : c.ink },
         ]}
@@ -286,7 +310,7 @@ const styles = StyleSheet.create({
   root: { gap: spacing.md },
   column: { flex: 1, minWidth: 0 },
   header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.xs, fontWeight: '500' },
-  scroll: { maxHeight: 256, borderWidth: 1 },
+  scroll: { maxHeight: 256 },
   buttons: { gap: spacing.sm },
   row: {
     flexDirection: 'row',
@@ -295,7 +319,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  box: { height: 20, width: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  rowCompact: { minHeight: 36, paddingVertical: 0 },
+  box: { height: 20, width: 20, alignItems: 'center', justifyContent: 'center' },
   glyph: { fontSize: 16 },
   label: { flexShrink: 1 },
   moveButton: {

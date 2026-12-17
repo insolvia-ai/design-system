@@ -13,7 +13,7 @@ const NavBarRoot = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<
       ref={ref}
       aria-label={ariaLabel}
       className={cn(
-        'flex w-full items-center justify-between gap-lg border-b border-line bg-bg px-lg py-md',
+        'flex w-full items-center justify-between gap-lg border-b-hairline border-line bg-bg px-lg py-md',
         className,
       )}
       {...props}
@@ -59,8 +59,10 @@ const NavBarLink = React.forwardRef<HTMLAnchorElement, NavBarLinkProps>(
         ref={ref}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'rounded-sm font-body text-sm no-underline transition-colors hover:text-ink',
-          active ? 'font-medium text-ink' : 'text-muted',
+          'rounded-md font-body text-sm no-underline transition-colors compact:flex compact:h-7 compact:items-center compact:px-sm compact:text-[13px] compact:font-medium',
+          active
+            ? 'bg-surface-alt font-medium text-ink'
+            : 'text-muted hover:bg-surface-alt hover:text-ink active:bg-surface-alt',
           focusRing,
           'touch-manipulation',
           className,

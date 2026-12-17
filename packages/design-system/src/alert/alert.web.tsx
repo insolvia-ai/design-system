@@ -46,7 +46,7 @@ const AlertRoot = React.forwardRef<HTMLDivElement, AlertRootProps>(
           ref={ref}
           role={alertRole(intent)}
           className={cn(
-            'flex w-full items-start gap-sm rounded-md border border-line border-l-4 bg-card p-md',
+            'flex w-full items-start gap-sm rounded-md border-hairline border-line border-l-4 bg-card p-md',
             stripeStyles[intent],
             className,
           )}
@@ -78,7 +78,11 @@ AlertRoot.displayName = 'Alert.Root';
 
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.ComponentPropsWithoutRef<'p'>>(
   ({ className, children, ...props }, ref) => (
-    <p ref={ref} className={cn('font-body text-sm font-semibold text-ink', className)} {...props}>
+    <p
+      ref={ref}
+      className={cn('font-body text-[13px]/[18px] font-semibold text-ink', className)}
+      {...props}
+    >
       {children}
     </p>
   ),
@@ -89,7 +93,7 @@ const AlertDescription = React.forwardRef<
   HTMLParagraphElement,
   React.ComponentPropsWithoutRef<'p'>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('font-body text-sm text-muted', className)} {...props} />
+  <p ref={ref} className={cn('font-body text-[13px]/[18px] text-muted', className)} {...props} />
 ));
 AlertDescription.displayName = 'Alert.Description';
 

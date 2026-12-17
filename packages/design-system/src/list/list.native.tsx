@@ -22,12 +22,19 @@ import {
 import { spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import {
+  useNativeBorderWidths,
+  useNativeColors,
+  useNativeDensity,
+  useNativeRadii,
+} from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
   DIVIDER_INSET_PX,
   ListRootContext,
   ROW_HEIGHT,
+  ROW_HEIGHT_COMPACT,
   SLOT_SIZE,
   useListRowContext,
   type ListItemOwnProps,
@@ -69,6 +76,9 @@ const ListItem = ({
 }: ListItemProps) => {
   const { dense, inset } = useListRowContext();
   const c = useNativeColors();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
+  const { hovered, hoverProps } = useNativeHover();
   // `focusRing` even though a touch device has no keyboard focus to ring: an
   // RN app can still be driven by a hardware keyboard, a switch control, or
   // (this being react-native-web) an actual browser tab key — the same
@@ -79,7 +89,8 @@ const ListItem = ({
   const rowStyle: StyleProp<ViewStyle> = [
     styles.row,
     {
-      minHeight: dense ? ROW_HEIGHT.dense : ROW_HEIGHT.normal,
+      minHeight: (compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT)[dense ? 'dense' : 'normal'],
+      borderRadius: r.md,
       paddingLeft: inset ? spacing.xl : spacing.md,
       paddingRight: spacing.md,
     },
@@ -136,7 +147,14 @@ const ListItem = ({
                 if (href !== undefined) Linking.openURL(href);
               }
         }
-        style={[rowStyle, focus.ringStyle, style]}
+        {...hoverProps}
+        style={({ pressed }) => [
+          rowStyle,
+          !selected && hovered ? { backgroundColor: c.surfaceAlt } : null,
+          pressed ? { backgroundColor: c.line } : null,
+          focus.ringStyle,
+          style,
+        ]}
       >
         {children}
       </Pressable>
@@ -186,9 +204,16 @@ export interface ListTextProps {
 const ListTextPart = ({ primary, secondary }: ListTextProps) => {
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const compact = useNativeDensity() === 'compact';
   return (
     <View style={styles.textWrap}>
-      <Text numberOfLines={1} style={[textScale.sm, { fontFamily: body, color: c.ink }]}>
+      <Text
+        numberOfLines={1}
+        style={[
+          compact ? textScale.ui : textScale.sm,
+          { fontFamily: body, fontWeight: '500', color: c.ink },
+        ]}
+      >
         {primary}
       </Text>
       {secondary !== undefined ? (
@@ -205,13 +230,25 @@ const ListSubheader = ({ style, children, ...props }: TextProps) => {
   // A section label in small caps, not a display heading — it follows the
   // body family, the way Sidebar's section titles and Table's header cells do.
   const body = useNativeBodyFamily();
+  const r = useNativeRadii();
+  const compact = useNativeDensity() === 'compact';
   return (
     // See `ListItem`'s comment above — every direct child of `Root` needs
     // the same `listitem` wrapper, headings included.
     <View role="listitem">
       <Text
         accessibilityRole="header"
-        style={[styles.subheader, { fontFamily: body, color: c.muted }, style]}
+        style={[
+          styles.subheader,
+          {
+            fontFamily: body,
+            color: c.muted,
+            backgroundColor: c.raised,
+            borderRadius: r.md,
+            ...(compact ? { paddingVertical: 10 } : null), // 16 line + 20 = 36
+          },
+          style,
+        ]}
         {...props}
       >
         {children}
@@ -226,6 +263,7 @@ export interface ListDividerProps extends ViewProps {
 
 const ListDivider = ({ inset = false, style, ...props }: ListDividerProps) => {
   const c = useNativeColors();
+  const bw = useNativeBorderWidths();
   return (
     // Same `listitem` wrapper as `ListItem`/`ListSubheader` above — the rule
     // line itself keeps `role="separator"` (RN's newer `role` prop supports
@@ -234,7 +272,12 @@ const ListDivider = ({ inset = false, style, ...props }: ListDividerProps) => {
     <View role="listitem">
       <View
         role="separator"
-        style={[styles.divider, inset && styles.dividerInset, { backgroundColor: c.line }, style]}
+        style={[
+          styles.divider,
+          inset && styles.dividerInset,
+          { height: bw.hairline, backgroundColor: c.line },
+          style,
+        ]}
         {...props}
       />
     </View>
@@ -272,6 +315,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  divider: { height: 1, marginVertical: spacing.xs },
+  divider: { marginVertical: spacing.xs },
   dividerInset: { marginLeft: DIVIDER_INSET_PX },
 });

@@ -4,10 +4,11 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors, useNativeRadii } from '../lib/native-theme';
+import { useNativeHover } from '../lib/native-hover';
+import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import type { ChipSize } from './chip.props';
 
@@ -53,7 +54,11 @@ export function Chip({
   // Colors resolve per render so the leaf follows the OS scheme; only the
   // scheme-independent layout lives at module level in StyleSheet.create.
   const c = useNativeColors();
-  const r = useNativeRadii();
+  const { hovered, hoverProps } = useNativeHover();
+  const bw = useNativeBorderWidths();
+  // Compact density takes `sm` to 24dp — the WCAG 2.5.8 floor — with hitSlop
+  // still reaching 44. md is untouched.
+  const compact = useNativeDensity() === 'compact' && size === 'sm';
   // This package's ring rather than the browser's default blue one, which is
   // what react-native-web paints on an unringed Pressable — see
   // lib/native-focus.native.ts. A chip ROW is tabbed through end to end, so the
@@ -78,7 +83,7 @@ export function Chip({
       accessibilityRole="button"
       {...toggleProps}
       disabled={disabled ?? undefined}
-      hitSlop={sizeHitSlop[size]}
+      hitSlop={compact ? { top: 10, bottom: 10 } : sizeHitSlop[size]}
       onFocus={(event) => {
         focus.focus();
         onFocus?.(event);
@@ -89,26 +94,41 @@ export function Chip({
       }}
       style={(state) => [
         styles.base,
-        { borderRadius: r.md },
+        { borderRadius: radii.pill, borderWidth: bw.hairline },
         {
-          height: sizeHeight[size],
-          paddingHorizontal: sizePadX[size],
+          height: compact ? 24 : sizeHeight[size],
+          ...(compact
+            ? { paddingLeft: 6, paddingRight: spacing.sm }
+            : { paddingHorizontal: sizePadX[size] }),
           // Both states carry a border and only its colour moves, so the box
           // never changes size as it is pressed — chip.props.ts has the why.
           borderColor: pressed === true ? c.primary : c.line,
-          backgroundColor: pressed === true ? c.primary : 'transparent',
-          opacity: disabled ? 0.5 : state.pressed ? 0.9 : 1,
+          backgroundColor:
+            pressed === true
+              ? state.pressed
+                ? c.primaryActive
+                : hovered
+                  ? c.primaryHover
+                  : c.primary
+              : state.pressed
+                ? c.line
+                : hovered
+                  ? c.surfaceAlt
+                  : c.control,
+          opacity: disabled ? 0.5 : 1,
         },
         focus.ringStyle,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
+      {...hoverProps}
     >
       <Text
         style={[
           styles.label,
+          compact && textScale.xs,
           { fontFamily: body },
-          { color: pressed === true ? c.primaryText : c.muted },
+          { color: pressed === true ? c.primaryText : hovered ? c.ink : c.muted },
         ]}
       >
         {children}
@@ -129,7 +149,6 @@ const styles = StyleSheet.create({
     // the component. Badge and Calendar declare the same thing for the same
     // reason; IconButton gets it from a definite width instead.
     alignSelf: 'flex-start',
-    borderWidth: 1,
   },
   label: { ...textScale.sm, fontWeight: '500' },
 });

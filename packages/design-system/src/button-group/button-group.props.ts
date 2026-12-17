@@ -140,8 +140,8 @@ export function buttonGroupItemClass({
 
   return cn(
     buttonClass({ intent, size }),
-    'border border-line',
-    position === 'only' ? 'rounded-md' : 'rounded-none',
+    'border-hairline border-line',
+    position === 'only' ? 'rounded-pill' : 'rounded-none',
     position === 'first' ? startRadius : null,
     position === 'last' ? endRadius : null,
     position !== 'first' && position !== 'only' ? overlap : null,
