@@ -29,7 +29,8 @@ import { sliderValueForKey, useSliderState, type SliderOwnProps } from './slider
 
 /**
  * The track's fill, as one gradient with hard stops: primary up to the value,
- * the `line` mid step up to the buffered position, then nothing — the
+ * the `field-line` mid step up to the buffered position (`line` is within a
+ * shade of the `surface-alt` track in dark, so the band vanished there), then nothing — the
  * `bg-surface-alt` under it is the empty remainder, so the gradient never has
  * to name the base colour.
  *
@@ -41,7 +42,7 @@ function fillGradient(percent: number, bufferedPercent: number | null): string {
   return [
     'linear-gradient(to right,',
     `var(--color-primary) 0%, var(--color-primary) ${percent}%,`,
-    `var(--color-line) ${percent}%, var(--color-line) ${buffered}%,`,
+    `var(--color-field-line) ${percent}%, var(--color-field-line) ${buffered}%,`,
     `transparent ${buffered}%)`,
   ].join(' ');
 }
@@ -162,7 +163,8 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
         }}
         style={{ ...(fill as React.CSSProperties), ...style }}
         className={cn(
-          'h-6 w-full cursor-pointer appearance-none bg-transparent',
+          // `block`: an inline input sits on a text baseline and grew its parent by the descender.
+          'block h-6 w-full cursor-pointer appearance-none bg-transparent',
           // An <input> draws no ::after, so the overlay is not available here.
           // The box is transparent — track and thumb are pseudo-elements
           // centred in it — so on touch it simply grows to 44: the drawing

@@ -37,7 +37,7 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
@@ -225,6 +225,8 @@ export const Combobox = ({
             compact && { top: COMPACT_H + spacing.xs },
             { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
             { borderColor: c.popoverLine, backgroundColor: c.popover },
+            // The web leaf's `shadow-popover`.
+            { boxShadow: shadows.popover },
           ]}
         >
           <ScrollView keyboardShouldPersistTaps="always">
@@ -275,6 +277,8 @@ export const Combobox = ({
             compact && { top: COMPACT_H + spacing.xs },
             { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
             { borderColor: c.popoverLine, backgroundColor: c.popover },
+            // The web leaf's `shadow-popover`.
+            { boxShadow: shadows.popover },
           ]}
         >
           <Text style={[styles.emptyLabel, { fontFamily: body }, { color: c.muted }]}>
@@ -301,7 +305,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     fontSize: textScale.sm.fontSize,
   },
-  controlCompact: { height: COMPACT_H, ...textScale.ui },
+  // 12dp sides, the web leaf's `compact:px-3`.
+  controlCompact: { height: COMPACT_H, paddingHorizontal: 12, ...textScale.ui },
   list: {
     position: 'absolute',
     top: 44 + spacing.xs,

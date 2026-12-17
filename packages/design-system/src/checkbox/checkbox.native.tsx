@@ -31,6 +31,7 @@ import {
 
 import { Icon } from '../lib/icon/icon.native';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
+import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   INDICATOR_ICON_SIZE,
@@ -58,6 +59,8 @@ const CheckboxRoot = ({
   value,
   style,
   onPress,
+  onFocus,
+  onBlur,
   children,
   ...props
 }: CheckboxRootProps) => {
@@ -73,6 +76,7 @@ const CheckboxRoot = ({
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  const focus = useNativeFocusRing(state.disabled);
 
   const ctx: CheckboxIndicatorContextValue = {
     checked: state.checked,
@@ -117,6 +121,14 @@ const CheckboxRoot = ({
           onPress?.(event);
           state.toggle();
         }}
+        onFocus={(event) => {
+          focus.focus();
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          focus.blur();
+          onBlur?.(event);
+        }}
         style={(pressState) => [
           styles.base,
           compact && styles.baseCompact,
@@ -131,6 +143,7 @@ const CheckboxRoot = ({
                 : c.card,
             opacity: state.disabled ? 0.5 : 1,
           },
+          focus.ringStyle,
           style,
         ]}
         {...hoverProps}

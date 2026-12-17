@@ -212,8 +212,13 @@ function BackdropDemoNative({
   const c = useNativeColors();
   return (
     <>
-      <Pressable accessibilityRole="button" onPress={() => setOpen(true)}>
-        <Text style={{ color: c.ink, fontWeight: '500' }}>{triggerLabel}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setOpen(true)}
+        // Hugs its label as the web `<button>` does; undeclared it stretched.
+        style={{ alignSelf: 'flex-start' }}
+      >
+        <Text style={{ color: c.ink, fontSize: 16, lineHeight: 24 }}>{triggerLabel}</Text>
       </Pressable>
       <BackdropNative
         open={open}

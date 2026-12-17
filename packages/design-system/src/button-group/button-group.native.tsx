@@ -21,9 +21,9 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { radii, spacing } from '@insolvia-ai/tokens';
+import { radii, shadows, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeBorderWidths,
@@ -42,6 +42,7 @@ import {
   type ButtonGroupRootOwnProps,
   type ButtonGroupSize,
 } from './button-group.props';
+import { hugContent } from '../lib/native-hug.native';
 
 export interface ButtonGroupRootProps extends ViewProps, ButtonGroupRootOwnProps {
   children?: React.ReactNode;
@@ -136,25 +137,30 @@ const ButtonGroupItem = ({
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
 
+  // Button's own rows (`intentStyles` in button.props, which the web leaf's
+  // `buttonClass` reads), so a group's secondary Item is the same grey as a
+  // secondary Button. The dark `surfaceAlt` it used to fill with matched the
+  // dark `line`, which is why the border and dividers vanished in dark.
   const intentBg: Record<ButtonGroupIntent, string> = {
     primary: c.primary,
-    secondary: c.surfaceAlt,
+    secondary: c.secondary,
     ghost: 'transparent',
   };
   const intentHover: Record<ButtonGroupIntent, string> = {
     primary: c.primaryHover,
-    secondary: c.line,
+    secondary: c.secondaryHover,
     ghost: c.surfaceAlt,
   };
   const intentPressed: Record<ButtonGroupIntent, string> = {
     primary: c.primaryActive,
-    secondary: c.line,
+    secondary: c.surfaceAlt,
     ghost: c.line,
   };
   const intentText: Record<ButtonGroupIntent, string> = {
     primary: c.primaryText,
     secondary: c.ink,
-    ghost: c.ink,
+    // Muted at rest, ink under a pointer — Button's ghost row.
+    ghost: hovered ? c.ink : c.muted,
   };
 
   const vertical = ctx.orientation === 'vertical';
@@ -231,6 +237,8 @@ const ButtonGroupItem = ({
               : intentBg[ctx.intent],
           opacity: isDisabled ? 0.5 : 1,
         },
+        // The web leaf's `shadow-button`, from Button's primary row.
+        ctx.intent === 'primary' ? styles.lift : null,
         ctx.attached ? { borderWidth: bw.hairline, borderColor: c.line } : null,
         corners,
         overlap,
@@ -238,7 +246,9 @@ const ButtonGroupItem = ({
         // would otherwise paint UNDER the neighbour it overlaps by a
         // negative margin.
         focus.focused ? styles.focusedZ : null,
-        focus.ringStyle,
+        // The web leaf is `outline-none` outside `focus-visible`, so a
+        // pointer-focused Item must not show Chrome's own ring either.
+        focus.ringStyle ?? suppressPlatformFocusRing,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...props}
@@ -261,14 +271,15 @@ ButtonGroupItem.displayName = 'ButtonGroup.Item';
 
 export const ButtonGroup = { Root: ButtonGroupRoot, Item: ButtonGroupItem };
 
+// Shrink-wrap, as the web leaf's `inline-flex` does: a React Native parent
+// defaults to `alignItems: 'stretch'`, so an undeclared root would run the full
+// width of whatever contains it. `width: 'fit-content'` under react-native-web
+// rather than `alignSelf: 'flex-start'`, which also overrode a ROW parent's
+// `alignItems` and top-aligned the group in it; a device has no `fit-content`
+// (hence the cast) and keeps `alignSelf`. See button.native.tsx.
 const styles = StyleSheet.create({
-  root: {
-    // Shrink-wrap, as the web leaf's `inline-flex` does — see button.native.tsx
-    // and toggle-group.native.tsx for the same fix to the same trap: a React
-    // Native parent defaults to `alignItems: 'stretch'`, so an undeclared
-    // root would run the full width of whatever contains it.
-    alignSelf: 'flex-start',
-  },
+  root: hugContent,
+  lift: { boxShadow: shadows.button },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

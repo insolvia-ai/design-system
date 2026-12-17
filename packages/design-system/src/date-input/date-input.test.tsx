@@ -307,4 +307,18 @@ describe('DateInput', () => {
     await user.type(screen.getByRole('textbox'), '2019');
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  // `focus:border-field-line-hover` used to outrank `border-danger`, so the
+  // field went neutral exactly while the user was typing the bad date.
+  it('keeps the danger border while focused on an impossible date', async () => {
+    const user = userEvent.setup();
+    render(<DateInput aria-label="Start" />);
+
+    const input = screen.getByRole('textbox', { name: 'Start' });
+    await user.type(input, '20190230');
+
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveClass('border-danger', 'focus:border-danger', 'hover:border-danger');
+    expect(input).not.toHaveClass('focus:border-field-line-hover');
+  });
 });

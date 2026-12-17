@@ -4,7 +4,7 @@
 // `aria-disabled` are asserted directly (not `accessibilityState`) because
 // that is what actually reaches the DOM through react-native-web — see the
 // header comment in switch.native.tsx for why.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Animated } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,21 @@ import { rgb, setPrefersColorScheme, setPrefersReducedMotion } from '../../vites
 import { Switch } from './switch';
 
 describe('Switch (native leaf)', () => {
+  // Without `useNativeFocusRing` this Pressable fell through to Chrome's blue
+  // `outline: auto` under react-native-web while the web leaf drew the package's ring.
+  it('draws the design system’s own focus ring on focus', () => {
+    setPrefersColorScheme('light');
+    render(<Switch.Root accessibilityLabel="Ring me" />);
+    const control = screen.getByRole('switch', { name: 'Ring me' });
+    expect(getComputedStyle(control).outlineWidth).not.toBe('1px');
+
+    act(() => control.focus());
+
+    const style = getComputedStyle(control);
+    expect(style.outlineWidth).toBe('1px');
+    expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

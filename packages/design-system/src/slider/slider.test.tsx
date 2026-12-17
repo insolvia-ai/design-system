@@ -118,7 +118,7 @@ describe('Slider', () => {
     // The gradient is one string, so this asserts the whole recipe: primary to
     // the value, the mid step to the buffered position, then nothing.
     expect(slider.getAttribute('style')).toContain(
-      'var(--color-primary) 0%, var(--color-primary) 25%, var(--color-line) 25%, var(--color-line) 70%, transparent 70%',
+      'var(--color-primary) 0%, var(--color-primary) 25%, var(--color-field-line) 25%, var(--color-field-line) 70%, transparent 70%',
     );
 
     rerender(<Slider label="Seek" defaultValue={25} />);

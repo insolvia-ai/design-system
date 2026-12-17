@@ -76,7 +76,7 @@ describe('overlay enter motion', () => {
     expect(screen.getByRole('tooltip')).toHaveClass(
       ...ENTERS,
       'starting:scale-[0.97]',
-      'origin-bottom',
+      'origin-bottom-left',
       'duration-fast',
     );
   });

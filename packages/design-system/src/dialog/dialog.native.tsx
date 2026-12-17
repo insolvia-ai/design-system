@@ -10,10 +10,11 @@
 import * as React from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
 import { Button, type ButtonProps } from '../button/button.native';
 import { useModalMotion } from '../lib/native-motion';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
@@ -40,12 +41,15 @@ const DialogTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { open, setOpen } = useDialogRootContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       onPress={() => setOpen(true)}
-      style={styles.trigger}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.trigger, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
@@ -119,16 +123,22 @@ const DialogPopup = ({ children, style, ...props }: DialogPopupProps) => {
             },
           ]}
         />
-        <Pressable
+        {/* A responder View, not a Pressable: react-native-web gives every
+            Pressable a tabindex, so the Modal's focus trap landed initial focus
+            on this scrim and Chrome ringed the whole screen. Without one, focus
+            goes to the card's first control, as on web. */}
+        <View
           accessible={false}
+          testID="dialog-scrim"
           style={StyleSheet.absoluteFill}
-          onPress={() => setOpen(false)}
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={() => setOpen(false)}
         />
         <Animated.View
           style={[
             styles.card,
             { borderRadius: r.xl },
-            { backgroundColor: c.raised },
+            { backgroundColor: c.raised, boxShadow: shadows.dialog },
             density === 'compact' && { padding: spacing.md },
             {
               transform: [
@@ -208,7 +218,8 @@ export const Dialog = {
 
 const styles = StyleSheet.create({
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.base, fontWeight: '500' },
+  // Regular weight: the web trigger is a bare button and sets none.
+  triggerLabel: { ...textScale.base },
   overlay: {
     flex: 1,
     alignItems: 'center',

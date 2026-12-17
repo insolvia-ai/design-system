@@ -21,7 +21,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -148,14 +148,19 @@ const TreeViewItem = ({
               disabled={disabled}
               testID={`tree-item-${value}-chevron`}
               // The 44dp hit area, in this platform's dialect — see
-              // icon-button.native.tsx. The glyph stays a small 24dp box; only
-              // the TOUCH target grows.
-              hitSlop={10}
+              // icon-button.native.tsx. The glyph stays a 16dp box, the web
+              // leaf's `size-4`; only the TOUCH target grows (16 + 2×14 = 44).
+              hitSlop={14}
               onPress={disabled ? undefined : () => root.setExpanded(value, !open)}
               onFocus={chevronFocus.focus}
               onBlur={chevronFocus.blur}
               {...hoverProps}
-              style={[styles.chevron, chevronFocus.ringStyle]}
+              style={[
+                styles.chevron,
+                { borderRadius: r.sm },
+                suppressPlatformFocusRing,
+                chevronFocus.ringStyle,
+              ]}
             >
               <View style={open ? styles.chevronOpen : undefined}>
                 <Icon name="chevron-right" size={14} color={c.muted} />
@@ -204,7 +209,13 @@ const TreeViewItem = ({
             onPressIn={() => setPressed(true)}
             onPressOut={() => setPressed(false)}
             {...hoverProps}
-            style={[styles.row, compact && styles.rowCompact, rowFocus.ringStyle]}
+            style={[
+              styles.row,
+              compact && styles.rowCompact,
+              { borderRadius: r.md },
+              suppressPlatformFocusRing,
+              rowFocus.ringStyle,
+            ]}
           >
             {icon !== undefined ? (
               <View accessible={false} style={styles.icon}>
@@ -233,7 +244,11 @@ const TreeViewItem = ({
             states outright. `accessibilityRole="list"` keeps the nesting
             legal for axe's `list` rule — list > listitem > list > listitem —
             the same shape the Root wrapper starts. */}
-        {isBranch && open ? <View accessibilityRole="list">{children}</View> : null}
+        {isBranch && open ? (
+          <View accessibilityRole="list" style={styles.root}>
+            {children}
+          </View>
+        ) : null}
       </View>
     </TreeViewItemContext.Provider>
   );
@@ -245,7 +260,8 @@ export const TreeView = {
 };
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'column' },
+  // The web leaf's `gap-px` between rows, at every level.
+  root: { flexDirection: 'column', gap: 1 },
   // The shared row shell — chevron and the selectable Pressable both live
   // inside this, indentation and the selected/disabled paint apply here so
   // the whole row (not just one of its two touch targets) reads as one unit.
@@ -272,9 +288,10 @@ const styles = StyleSheet.create({
   rowCompact: { minHeight: 28 },
   labelCompact: { ...textScale.ui, fontWeight: '500' },
   disabled: { opacity: 0.5 },
+  // `size-4`, as the web leaf: a 24dp slot pushed every label 8dp right.
   chevron: {
-    height: 24,
-    width: 24,
+    height: 16,
+    width: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },

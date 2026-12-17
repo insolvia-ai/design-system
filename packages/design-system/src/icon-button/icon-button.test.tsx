@@ -63,6 +63,9 @@ describe('IconButton', () => {
     // dropped the base `bg-transparent` rather than keeping both.
     expect(button).toHaveClass('bg-line');
     expect(button).not.toHaveClass('bg-transparent');
+    // And the glyph goes from muted to ink, so "on" is more than a faint fill.
+    expect(button).toHaveClass('text-ink');
+    expect(button).not.toHaveClass('text-muted');
   });
 
   it('does not fire onClick when disabled', async () => {

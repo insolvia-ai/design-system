@@ -7,10 +7,10 @@ import { CheckboxGroup as CheckboxGroupWeb } from '@design-system/checkbox-group
 import { CheckboxGroup as CheckboxGroupNative } from '@design-system/checkbox-group/checkbox-group.native.tsx';
 import { Checkbox as CheckboxWeb } from '@design-system/checkbox/checkbox.web.tsx';
 import { Checkbox as CheckboxNative } from '@design-system/checkbox/checkbox.native.tsx';
-import { colors, type ColorSchemeName } from '@tokens/tokens.ts';
+import { colors, typeScale, type ColorSchemeName } from '@tokens/tokens.ts';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
-import { InkText } from './ink-text.tsx';
+import { InkText, MutedText } from './ink-text.tsx';
 
 const CARGO_TYPES = [
   { value: 'spice', label: 'Spice crates' },
@@ -183,7 +183,8 @@ function CargoManifestWeb(props: Partial<React.ComponentProps<typeof CheckboxGro
             <CheckboxWeb.Root aria-label={label} value={value}>
               <CheckboxWeb.Indicator />
             </CheckboxWeb.Root>
-            <span>{label}</span>
+            {/* text-sm, the compact body size, on both panes; dimmed with the group. */}
+            <span className={props.disabled ? 'text-sm text-muted' : 'text-sm'}>{label}</span>
           </div>
         ))}
       </CheckboxGroupWeb.Root>
@@ -203,7 +204,11 @@ function CargoManifestNative(
             <CheckboxNative.Root accessibilityLabel={label} value={value}>
               <CheckboxNative.Indicator />
             </CheckboxNative.Root>
-            <InkText>{label}</InkText>
+            {props.disabled ? (
+              <MutedText style={typeScale.sm}>{label}</MutedText>
+            ) : (
+              <InkText style={typeScale.sm}>{label}</InkText>
+            )}
           </View>
         ))}
       </CheckboxGroupNative.Root>

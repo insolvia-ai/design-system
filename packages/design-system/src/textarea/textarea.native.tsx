@@ -20,7 +20,12 @@ import {
   useNativeRadii,
 } from '../lib/native-theme';
 import { nativeInputFontSize, textScale, useNativeBodyFamily } from '../lib/native-typography';
-import { minHeightForRows, useTextareaState, type TextareaOwnProps } from './textarea.props';
+import {
+  minHeightForRows,
+  textareaLineHeight,
+  useTextareaState,
+  type TextareaOwnProps,
+} from './textarea.props';
 
 export interface TextareaProps
   extends
@@ -93,7 +98,13 @@ export const Textarea = ({
       style={[
         styles.base,
         compact && styles.compactText,
-        { minHeight: minHeightForRows(rows), color: disabled ? c.muted : c.inkStrong },
+        compact && { lineHeight: textareaLineHeight(true) },
+        {
+          // The box is border-box, so the hairline border is added on top of
+          // the content height, as the web leaf's `rows` box is.
+          minHeight: minHeightForRows(rows, compact) + (group ? 0 : 2 * bw.hairline),
+          color: disabled ? c.muted : c.inkStrong,
+        },
         group
           ? styles.bare
           : [
@@ -129,6 +140,7 @@ const styles = StyleSheet.create({
     // Android centres the first line of a multiline input without this.
     textAlignVertical: 'top',
   },
-  compactText: textScale.ui,
+  // 12/6dp, the web leaf's `compact:px-3 compact:py-1.5`.
+  compactText: { ...textScale.ui, paddingHorizontal: 12, paddingVertical: 6 },
   bare: { flex: 1, minWidth: 0, width: 'auto', backgroundColor: 'transparent' },
 });

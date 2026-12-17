@@ -23,7 +23,7 @@ import {
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -148,7 +148,7 @@ const BottomNavItem = ({
       }}
       style={(pressableState) => [
         styles.item,
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
         { opacity: disabled ? 0.5 : 1 },
         !disabled && (hovered || pressableState.pressed) ? { backgroundColor: c.surfaceAlt } : null,
         typeof style === 'function' ? style(pressableState) : style,
@@ -157,7 +157,9 @@ const BottomNavItem = ({
     >
       {/* Decorative — the item's accessible name is `accessibilityLabel`
           above, never the icon. */}
-      <View accessible={false}>{icon}</View>
+      <View accessible={false} style={styles.iconBox}>
+        {icon}
+      </View>
       {showLabel ? (
         <Text
           style={[styles.label, { fontFamily: body, color: selected ? c.primaryInk : c.muted }]}
@@ -193,10 +195,16 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
+    // On the ITEM, as web's `min-h-14`: on the root alone it counted the
+    // inset padding too, so a padded bar came out 14dp short of web's.
+    minHeight: BAR_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
     paddingHorizontal: spacing.xs,
   },
-  label: { ...textScale.xs, fontWeight: '500' },
+  // Regular, as the web leaf's `text-xs` label.
+  // Web's `h-6` icon slot, so every label sits on one line whatever the glyph.
+  iconBox: { height: 24, alignItems: 'center', justifyContent: 'center' },
+  label: { ...textScale.xs },
 });

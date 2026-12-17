@@ -82,4 +82,23 @@ describe('Table (native leaf)', () => {
     expect(getComputedStyle(last).borderBottomWidth).toBe('0px');
     expect(getComputedStyle(firstBodyRow).borderBottomWidth).toBe('0.5px');
   });
+
+  it("sets footer cells in medium weight, as the web leaf's <tfoot>", () => {
+    render(
+      <Table.Root>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>Wayfarer</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+        <Table.Foot>
+          <Table.Row>
+            <Table.Cell>4 ships</Table.Cell>
+          </Table.Row>
+        </Table.Foot>
+      </Table.Root>,
+    );
+    expect(getComputedStyle(screen.getByText('4 ships')).fontWeight).toBe('500');
+    expect(getComputedStyle(screen.getByText('Wayfarer')).fontWeight).not.toBe('500');
+  });
 });

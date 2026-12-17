@@ -68,6 +68,53 @@ throughout; what changes is behaviour.
   trigger, as `Select`'s list is. A `style` that end-aligns the menu
   (`{ left: 'auto', right: 0 }`) keeps that alignment. On a real device
   nothing changes.
+- **The two leaves now look the same in every story.** A side-by-side review
+  of every story in both schemes found these, and this release fixes them:
+  - Native controls draw the theme's focus ring on **keyboard** focus only,
+    as web's `focus-visible:` does, and never the browser's default outline.
+    A clicked button no longer rings; a text field still does.
+  - Native filled buttons and every native overlay (Dropdown and its
+    sub-menus, Popover, SearchPicker, Select, Tooltip, Toast, Dialog,
+    AlertDialog, Drawer, date pickers) carry the same shadows as web.
+  - Native Button, Chip, Toggle, ToggleGroup, Badge, Spinner, ButtonGroup and
+    SplitButton hug their content without overriding a row's
+    `alignItems: 'center'` under react-native-web, so they centre in a
+    centred row. On a device, pass `alignSelf: 'center'` for the same.
+  - Native Button keeps a non-wrapping label on one line. ButtonGroup's
+    secondary fill shows its border and dividers in dark. Ghost IconButton and
+    ButtonGroup items are muted at rest, and a pressed ghost IconButton turns
+    ink. SplitButton primary draws one shadow for the whole pill. Badge's
+    status dot is 6px.
+  - Native fields (Field, Combobox, NumberInput, PasswordInput, DateInput,
+    Textarea) inset their text 12dp under compact, as web does, and Textarea
+    rows are the same height on both leaves. PasswordInput's native toggle is
+    the same SVG eye as web. NumberInput dims a stepper at min/max on web and
+    keeps its dividers in dark; PasswordInput and NumberInput disabled match
+    Input's disabled look.
+  - An invalid Input, Textarea, Select, Field.Control, DateInput,
+    PasswordInput, NumberInput or InputGroup keeps its red border on hover and
+    focus (web).
+  - DataGrid's native columns share the full width, `align: 'end'` lines up
+    rendered cells and puts the sort icon first on both leaves, and both
+    DataGrid and TransferList draw selection boxes like `Checkbox`.
+    TransferList's move buttons, headers and vertical layout agree.
+  - Slider's buffered band is visible in dark. Calendar's native out-of-range
+    days are muted, as on web. Switch's thumb has its shadow.
+  - Table's native header hairline runs straight under the header, footer
+    cells are medium weight, and compact columns truncate. List static rows
+    are rounded on web. TreeView native labels line up with web. Timeline has
+    a 4px marker gap on both leaves. Native Collapsible dims when disabled.
+  - Avatar.Group draws a hairline edge on each avatar, and the +N chip matches
+    their size; a failed web image is hidden.
+  - Web Tooltip aligns to its trigger's start and shifts back inside the
+    viewport at the right edge. The collapsed Sidebar keeps its toggle inside
+    the rail. Stepper descriptions wrap on native, connectors stay visible,
+    and upcoming steps use `lineStrong`. Web Pagination dims disabled items.
+    Native Link hugs its text. Footer's divider shows in dark. Native
+    BottomNav is full height with an inset. Native Dialog and Drawer put first
+    focus on the first control, not the scrim.
+  - `VisuallyHidden focusable` reveals itself when a focusable child, such as
+    a skip link, takes focus.
 - **Fixes**: Space toggles a native `Checkbox` under react-native-web and an
   empty `Checkbox.Indicator` draws its check; a native `Button` that turns
   `disabled` while focused drops its focus ring; icons under react-native-web

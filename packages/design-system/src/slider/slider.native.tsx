@@ -160,7 +160,10 @@ export const Slider = ({
             simply the earlier sibling. */}
         {state.bufferedPercent === null ? null : (
           <View
-            style={[styles.fill, { backgroundColor: c.line, width: `${state.bufferedPercent}%` }]}
+            style={[
+              styles.fill,
+              { backgroundColor: c.fieldLine, width: `${state.bufferedPercent}%` },
+            ]}
           />
         )}
         <View style={[styles.fill, { backgroundColor: c.primary, width: `${state.percent}%` }]} />

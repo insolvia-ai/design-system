@@ -8,6 +8,7 @@ import { radii, spacing } from '@insolvia-ai/tokens';
 import { useNativeColors } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { dotSizePx, hasDot, type BadgeIntent, type BadgeSize } from './badge.props';
+import { hugContent } from '../lib/native-hug.native';
 
 export interface BadgeProps extends ViewProps {
   intent?: BadgeIntent | undefined;
@@ -66,11 +67,16 @@ export const Badge = ({
   );
 };
 
+// Hug the content, as the web leaf's `inline-flex` does, WITHOUT
+// `alignSelf: 'flex-start'` under react-native-web: that beat a row parent's
+// `alignItems: 'center'` and top-aligned this leaf in it. `fit-content` hugs in
+// a column and leaves a row's alignment alone. A device has no `fit-content`
+// (hence the cast) and keeps `alignSelf`. See button.native.tsx.
 const styles = StyleSheet.create({
   root: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
+    ...hugContent,
     gap: spacing.xs,
     borderRadius: radii.pill,
   },

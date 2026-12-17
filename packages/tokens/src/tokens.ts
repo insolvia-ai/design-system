@@ -495,6 +495,49 @@ export const borderWidths = {
 } as const satisfies BorderWidths;
 
 /**
+ * Elevation, as CSS `box-shadow` strings. React Native takes the same string
+ * in its `boxShadow` style (0.76+), and react-native-web forwards it as CSS,
+ * so a native leaf lifts exactly as its web twin does.
+ */
+export interface Shadows {
+  /** Hairline lift — hovered rows, sticky headers. */
+  readonly sm: string;
+
+  /** Standard card elevation. */
+  readonly md: string;
+
+  /** Popovers, menus, and dialogs. */
+  readonly lg: string;
+
+  /** Floating surfaces over content: menus, listboxes, popovers. */
+  readonly popover: string;
+
+  /** A flyout opened FROM another floating surface — a sub-menu: [popover] plus a wide soft layer that separates it from its parent. */
+  readonly popoverNested: string;
+
+  /** Modal panels: Dialog, AlertDialog, Drawer. They carry no border; this is their whole edge. */
+  readonly dialog: string;
+
+  /** The lift under a filled (primary, danger) Button. */
+  readonly button: string;
+}
+
+/** A shadow step. */
+export type ShadowName = keyof Shadows;
+
+export const shadows = {
+  sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+  md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+  lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+  popover: '0 3px 8px rgb(0 0 0 / 0.13), 0 2px 5px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13)',
+  popoverNested:
+    '0 3px 8px rgb(0 0 0 / 0.13), 0 2px 5px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13), 0 4px 40px rgb(0 0 0 / 0.1)',
+  dialog:
+    '0 4px 40px rgb(0 0 0 / 0.1), 0 3px 20px rgb(0 0 0 / 0.13), 0 3px 12px rgb(0 0 0 / 0.13), 0 2px 8px rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.13)',
+  button: '0 0.5px 1px 1px rgb(0 0 0 / 0.3)',
+} as const satisfies Shadows;
+
+/**
  * Type families, as authored: the same CSS family stacks the web surfaces
  * use. React Native resolves a single registered family rather than a
  * stack, so a native leaf must NOT pass `heading` through verbatim — it

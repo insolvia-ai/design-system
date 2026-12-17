@@ -89,7 +89,8 @@ const controlClass = cn(
   'placeholder:text-muted',
   focusRing,
   'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-  'aria-[invalid=true]:border-danger',
+  // Every border state, so hover and focus cannot repaint an invalid edge.
+  'aria-[invalid=true]:border-danger aria-[invalid=true]:hover:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus-within:border-danger',
 );
 
 export interface FieldControlProps extends Omit<

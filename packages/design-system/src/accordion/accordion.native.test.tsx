@@ -154,4 +154,19 @@ describe('Accordion (native leaf)', () => {
     expect(configureNext).not.toHaveBeenCalled();
     configureNext.mockRestore();
   });
+
+  // The theme's ring on keyboard focus, not the browser's: a trigger without
+  // the shared hook fell through to Chrome's blue outline.
+  it('rings its trigger on keyboard focus only', async () => {
+    const user = userEvent.setup();
+    render(<Faq />);
+    const trigger = screen.getByRole('button', { name: 'What does it cost?' });
+    await user.click(trigger);
+    expect(trigger).toHaveFocus();
+    expect(getComputedStyle(trigger).outlineStyle).toBe('none');
+    await user.tab({ shift: true });
+    await user.tab();
+    expect(trigger).toHaveFocus();
+    expect(getComputedStyle(trigger).outlineWidth).toBe('1px');
+  });
 });

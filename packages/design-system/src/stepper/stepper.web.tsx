@@ -102,7 +102,9 @@ function indicatorContent(status: StepStatus, index: number, icon: React.ReactNo
 
 const connectorClass = (filled: boolean, orientation: StepperOrientation) =>
   cn(
-    orientation === 'horizontal' ? 'mt-4 h-px flex-1 shrink-0' : 'ml-4 w-px min-h-8',
+    // `min-w-6`: a floor, so wide labels squeeze themselves rather than the
+    // line to zero.
+    orientation === 'horizontal' ? 'mx-xs mt-4 h-px min-w-6 flex-1 shrink-0' : 'ml-4 w-px min-h-8',
     filled ? 'bg-primary' : 'bg-line',
   );
 

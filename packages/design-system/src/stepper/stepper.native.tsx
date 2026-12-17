@@ -10,7 +10,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { radii, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -130,7 +130,7 @@ const Step = ({
         ? { backgroundColor: 'transparent', borderColor: c.primary }
         : status === 'error'
           ? { backgroundColor: 'transparent', borderColor: c.danger }
-          : { backgroundColor: 'transparent', borderColor: c.line };
+          : { backgroundColor: 'transparent', borderColor: c.lineStrong };
 
   const indicatorGlyphColor =
     status === 'completed'
@@ -162,6 +162,7 @@ const Step = ({
         style={[
           compact ? textScale.ui : textScale.sm,
           { fontFamily: body, color: labelColor, fontWeight: active ? '500' : '400' },
+          horizontal && styles.centred,
         ]}
       >
         {label}
@@ -169,7 +170,11 @@ const Step = ({
         {optional ? <Text style={[textScale.xs, { color: c.muted }]}> (Optional)</Text> : null}
       </Text>
       {description ? (
-        <Text style={[textScale.xs, { fontFamily: body, color: c.muted }]}>{description}</Text>
+        <Text
+          style={[textScale.xs, { fontFamily: body, color: c.muted }, horizontal && styles.centred]}
+        >
+          {description}
+        </Text>
       ) : null}
     </View>
   );
@@ -201,7 +206,7 @@ const Step = ({
         styles.gap,
         { borderRadius: r.md },
         hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
       {indicator}
@@ -259,7 +264,9 @@ const styles = StyleSheet.create({
   rootColumn: { flexDirection: 'column' },
   stepRow: { flex: 1, flexDirection: 'row', alignItems: 'flex-start' },
   stepColumn: { flexDirection: 'column' },
-  contentColumn: { flexDirection: 'column', alignItems: 'center' },
+  // `flexShrink: 1` lets a long description wrap inside its step (RN's
+  // default 0 ran it into the next one), as the web leaf's flex item does.
+  contentColumn: { flexDirection: 'column', alignItems: 'center', flexShrink: 1 },
   contentRow: { flexDirection: 'row', alignItems: 'center' },
   gap: { gap: spacing.xs },
   indicator: {
@@ -270,8 +277,18 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   glyph: { ...textScale.sm, fontWeight: '600' },
-  labelBlockHorizontal: { alignItems: 'center' },
+  labelBlockHorizontal: { alignItems: 'center', flexShrink: 1 },
+  // The web leaf's `text-center`: a wrapped line centres under its circle.
+  centred: { textAlign: 'center' },
   labelBlockVertical: { alignItems: 'flex-start' },
-  connectorHorizontal: { flex: 1, height: 1, marginTop: spacing.md, flexShrink: 0 },
+  // A floor, so wide labels squeeze themselves rather than the line to zero.
+  connectorHorizontal: {
+    flex: 1,
+    height: 1,
+    marginTop: spacing.md,
+    marginHorizontal: spacing.xs,
+    flexShrink: 0,
+    minWidth: spacing.lg,
+  },
   connectorVertical: { width: 1, minHeight: spacing.xl, marginLeft: spacing.md },
 });

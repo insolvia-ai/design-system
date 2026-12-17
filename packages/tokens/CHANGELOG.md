@@ -29,6 +29,10 @@ the PR is why, what was rejected, and how it was verified.
   dark scheme — so native form controls and scrollbars follow it.
 - Typechecks under `noUnusedLocals`.
 
+- **`shadows` is exported from `tokens.ts`**, as the same CSS `box-shadow`
+  strings `theme.css` uses. React Native 0.76+ takes them in its `boxShadow`
+  style, so a native surface lifts exactly as the web one does.
+
 [#41](https://github.com/insolvia-ai/design-system/pull/41)
 
 ## 0.7.0 — minor

@@ -13,9 +13,10 @@
 import * as React from 'react';
 import { Animated, Pressable, StyleSheet, type PressableProps } from 'react-native';
 
-import { motion, radii } from '@insolvia-ai/tokens';
+import { motion, radii, shadows } from '@insolvia-ai/tokens';
 
 import { easingStandard, useReduceMotion } from '../lib/native-motion';
+import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors } from '../lib/native-theme';
 import {
   SwitchContext,
@@ -35,11 +36,14 @@ const SwitchRoot = ({
   onCheckedChange,
   disabled = false,
   style,
+  onFocus,
+  onBlur,
   children,
   ...props
 }: SwitchRootProps) => {
   const state = useSwitchState(checked, defaultChecked, onCheckedChange, disabled);
   const c = useNativeColors();
+  const focus = useNativeFocusRing(state.disabled);
 
   return (
     <SwitchContext.Provider value={{ checked: state.checked, disabled: state.disabled }}>
@@ -51,6 +55,14 @@ const SwitchRoot = ({
         aria-checked={state.checked}
         disabled={state.disabled}
         onPress={state.toggle}
+        onFocus={(event) => {
+          focus.focus();
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          focus.blur();
+          onBlur?.(event);
+        }}
         style={(pressState) => [
           styles.track,
           {
@@ -58,6 +70,7 @@ const SwitchRoot = ({
             backgroundColor: state.checked ? c.primary : c.fieldLine,
             opacity: state.disabled ? 0.5 : pressState.pressed ? 0.9 : 1,
           },
+          focus.ringStyle,
           typeof style === 'function' ? style(pressState) : style,
         ]}
         {...props}
@@ -99,7 +112,11 @@ const SwitchThumb = () => {
 
   return (
     <Animated.View
-      style={[styles.thumb, { backgroundColor: c.card, transform: [{ translateX: offset }] }]}
+      style={[
+        styles.thumb,
+        // `shadow-sm` on the web thumb.
+        { backgroundColor: c.card, boxShadow: shadows.sm, transform: [{ translateX: offset }] },
+      ]}
     />
   );
 };

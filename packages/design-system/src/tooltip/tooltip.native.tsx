@@ -12,8 +12,9 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeBorderWidths, useNativeColors, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
@@ -53,6 +54,7 @@ const TooltipTrigger = ({ children, 'aria-label': ariaLabel }: TooltipTriggerPro
   // Dialog's native leaves use.
   const webAria = (open ? { 'aria-describedby': tooltipId } : {}) as object;
 
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
@@ -63,7 +65,9 @@ const TooltipTrigger = ({ children, 'aria-label': ariaLabel }: TooltipTriggerPro
       onPressOut={() => setOpen(false)}
       onHoverIn={() => setOpen(true)}
       onHoverOut={() => setOpen(false)}
-      style={styles.trigger}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.trigger, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
@@ -103,7 +107,7 @@ const TooltipContent = ({ children, style, ...props }: TooltipContentProps) => {
         style={[
           styles.bubble,
           { borderRadius: r.md, borderWidth: bw.hairline },
-          { backgroundColor: c.tooltip, borderColor: c.popoverLine },
+          { backgroundColor: c.tooltip, borderColor: c.popoverLine, boxShadow: shadows.popover },
           style,
         ]}
         {...props}
@@ -128,7 +132,8 @@ const styles = StyleSheet.create({
   // same rule Select's root follows, for the reason field.props.ts records.
   rootOpen: { zIndex: 20 },
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.sm, fontWeight: '500' },
+  // Regular weight and base size: the web trigger is a bare button and inherits both.
+  triggerLabel: { ...textScale.base },
   // The positioning layer — `max-w-[16rem]` as a real width, because a cap
   // alone cannot size an absolutely positioned box. `alignItems: 'flex-start'`
   // is the `w-max` half: the bubble hugs its label inside this.

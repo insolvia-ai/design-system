@@ -1,15 +1,16 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { EmptyState as EmptyStateWeb } from '@design-system/empty-state/empty-state.web.tsx';
 import { EmptyState as EmptyStateNative } from '@design-system/empty-state/empty-state.native.tsx';
 import type { EmptyStateSize } from '@design-system/empty-state/empty-state.props.ts';
-import { buttonClass } from '@design-system/button/button.props.ts';
+import { Button as ButtonWeb } from '@design-system/button/button.web.tsx';
+import { Button as ButtonNative } from '@design-system/button/button.native.tsx';
 import { useNativeColors } from '@design-system/lib/native-theme';
 
 import { LeafPair } from './leaf-pair.tsx';
-import { MutedText } from './ink-text.tsx';
 
 const SIZES = ['sm', 'md'] as const satisfies readonly EmptyStateSize[];
 
@@ -36,40 +37,17 @@ function NoDataGlyph() {
 }
 
 /**
- * A `<button>` styled with `buttonClass` — the same Tailwind string
- * `Button.web` composes off, so the action reads as a real Button without this
- * story importing the component (leaves may not import another leaf).
+ * The same glyph for the native pane, through react-native-svg — the shared
+ * icon set has no circle-slash, and a text '⊘' drew a different shape at a
+ * different weight. Coloured by hand: RN has no `currentColor` to inherit.
  */
-function WebAction({ children }: { children: string }) {
-  return (
-    <button type="button" className={buttonClass({ size: 'sm' })}>
-      {children}
-    </button>
-  );
-}
-
-/**
- * The native counterpart, hand-built the same way `visually-hidden.stories.tsx`
- * builds its icon button: a `Pressable` filled with `c.primary`, labelled with
- * `c.primaryText` — the two tokens `Button.native` itself paints its primary
- * intent with.
- */
-function NativeAction({ children }: { children: string }) {
+function NoDataGlyphNative() {
   const c = useNativeColors();
   return (
-    <Pressable
-      accessibilityRole="button"
-      style={{
-        height: 32,
-        paddingHorizontal: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 6,
-        backgroundColor: c.primary,
-      }}
-    >
-      <Text style={{ color: c.primaryText, fontSize: 14, fontWeight: '500' }}>{children}</Text>
-    </Pressable>
+    <Svg viewBox="0 0 24 24" width={28} height={28} fill="none" stroke={c.muted} strokeWidth={1.5}>
+      <Circle cx="12" cy="12" r="9" />
+      <Path d="M6 6 L18 18" strokeLinecap="round" />
+    </Svg>
   );
 }
 
@@ -117,19 +95,19 @@ const meta = {
           <EmptyStateWeb.Title>{args.title}</EmptyStateWeb.Title>
           <EmptyStateWeb.Description>{args.description}</EmptyStateWeb.Description>
           <EmptyStateWeb.Actions>
-            <WebAction>{args.action}</WebAction>
+            <ButtonWeb size="sm">{args.action}</ButtonWeb>
           </EmptyStateWeb.Actions>
         </EmptyStateWeb.Root>
       }
       native={
         <EmptyStateNative.Root size={args.size}>
           <EmptyStateNative.Icon>
-            <MutedText style={{ fontSize: 28 }}>{'⊘'}</MutedText>
+            <NoDataGlyphNative />
           </EmptyStateNative.Icon>
           <EmptyStateNative.Title>{args.title}</EmptyStateNative.Title>
           <EmptyStateNative.Description>{args.description}</EmptyStateNative.Description>
           <EmptyStateNative.Actions>
-            <NativeAction>{args.action}</NativeAction>
+            <ButtonNative size="sm">{args.action}</ButtonNative>
           </EmptyStateNative.Actions>
         </EmptyStateNative.Root>
       }
@@ -176,7 +154,7 @@ export const Sizes: Story = {
             >
               <EmptyStateNative.Root size={size}>
                 <EmptyStateNative.Icon>
-                  <MutedText style={{ fontSize: 28 }}>{'⊘'}</MutedText>
+                  <NoDataGlyphNative />
                 </EmptyStateNative.Icon>
                 <EmptyStateNative.Title>
                   {size === 'sm' ? 'Small' : 'Medium'}
@@ -238,7 +216,7 @@ export const InsideACard: Story = {
             <EmptyStateWeb.Title>{args.title}</EmptyStateWeb.Title>
             <EmptyStateWeb.Description>{args.description}</EmptyStateWeb.Description>
             <EmptyStateWeb.Actions>
-              <WebAction>{args.action}</WebAction>
+              <ButtonWeb size="sm">{args.action}</ButtonWeb>
             </EmptyStateWeb.Actions>
           </EmptyStateWeb.Root>
         </div>
@@ -254,12 +232,12 @@ export const InsideACard: Story = {
         >
           <EmptyStateNative.Root size={args.size}>
             <EmptyStateNative.Icon>
-              <MutedText style={{ fontSize: 28 }}>{'⊘'}</MutedText>
+              <NoDataGlyphNative />
             </EmptyStateNative.Icon>
             <EmptyStateNative.Title>{args.title}</EmptyStateNative.Title>
             <EmptyStateNative.Description>{args.description}</EmptyStateNative.Description>
             <EmptyStateNative.Actions>
-              <NativeAction>{args.action}</NativeAction>
+              <ButtonNative size="sm">{args.action}</ButtonNative>
             </EmptyStateNative.Actions>
           </EmptyStateNative.Root>
         </View>

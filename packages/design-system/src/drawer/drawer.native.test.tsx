@@ -86,6 +86,18 @@ describe('Drawer (native leaf)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('closes from the scrim, which is not a tab stop', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+
+    const scrim = screen.getByTestId('drawer-scrim');
+    expect(scrim).not.toHaveAttribute('tabindex');
+    await user.click(scrim);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('closes from the × in its corner', async () => {
     const user = userEvent.setup();
     render(<Example />);

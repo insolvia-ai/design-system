@@ -13,12 +13,20 @@ import {
   DEFAULT_MENU_LABEL,
   SplitButtonContext,
   type SplitButtonActionOwnProps,
+  type SplitButtonIntent,
   type SplitButtonMenuOwnProps,
   type SplitButtonRootOwnProps,
 } from './split-button.props';
 
 const segment =
   'inline-flex h-11 cursor-pointer touch-manipulation items-center justify-center whitespace-nowrap font-body text-sm font-medium transition-colors duration-fast ease-standard compact:h-7 compact:text-xs disabled:pointer-events-none disabled:opacity-50';
+
+// Button's fill row minus its `shadow-button`: the pill's lift is drawn once, on
+// the group, because a shadow per segment overlapped at the seam and drew a
+// dark outline down the divider. Removed rather than overridden — `cn()`'s
+// twMerge does not know the custom `shadow-button` and would keep both.
+const segmentFill = (intent: SplitButtonIntent) =>
+  intentStyles[intent].replace(/\s*\bshadow-button\b/, '');
 
 export interface SplitButtonRootProps
   extends SplitButtonRootOwnProps, Omit<DropdownRootProps, 'children'> {
@@ -30,7 +38,11 @@ const SplitButtonRoot = ({ intent = 'secondary', children, ...menu }: SplitButto
     <Dropdown.Root {...menu}>
       {/* The menu's panel is absolutely positioned against the Dropdown root,
           so it opens beneath the whole pill, left-aligned. */}
-      <div role="group" className="inline-flex">
+      {/* The pill's `shadow-button` lift, drawn once — see `segmentFill`. */}
+      <div
+        role="group"
+        className={cn('inline-flex', intent === 'primary' && 'rounded-pill shadow-button')}
+      >
         {children}
       </div>
     </Dropdown.Root>
@@ -52,7 +64,7 @@ const SplitButtonAction = React.forwardRef<HTMLButtonElement, SplitButtonActionP
           'gap-1.5 rounded-l-pill px-4 compact:pr-2.5',
           icon === undefined ? 'compact:pl-3' : 'compact:pl-2',
           focusRing,
-          intentStyles[intent],
+          segmentFill(intent),
           className,
         )}
         {...props}
@@ -83,7 +95,7 @@ const SplitButtonMenu = ({ label = DEFAULT_MENU_LABEL, children }: SplitButtonMe
         className={cn(
           segment,
           'w-11 rounded-r-pill border-l-hairline border-line compact:w-7',
-          intentStyles[intent],
+          segmentFill(intent),
         )}
       >
         <svg

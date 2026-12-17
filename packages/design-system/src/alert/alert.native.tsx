@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors, useNativeRadii, useNativeBorderWidths } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import {
@@ -49,6 +50,8 @@ const AlertRoot = ({
   );
   const accent = c[alertAccent[intent]];
   const body = useNativeBodyFamily();
+  // The theme's keyboard ring instead of the browser's blue default.
+  const dismissRing = useNativeFocusRing();
   // Close is a block-level button; everything else is ONE inline Text block.
   const kids = React.Children.toArray(children);
   const isClose = (k: React.ReactNode) => React.isValidElement(k) && k.type === AlertClose;
@@ -105,7 +108,15 @@ const AlertRoot = ({
             // A 22×24 box: 15 a side takes it past a 44dp target.
             hitSlop={15}
             onPress={onDismiss}
-            style={styles.dismiss}
+            onFocus={dismissRing.focus}
+            onBlur={dismissRing.blur}
+            // `rounded-sm` on the web leaf, so the ring follows a corner.
+            style={[
+              styles.dismiss,
+              { borderRadius: r.sm },
+              suppressPlatformFocusRing,
+              dismissRing.ringStyle,
+            ]}
           >
             <Icon name="close" size={14} color={c.muted} />
           </Pressable>
@@ -130,6 +141,7 @@ const AlertClose = ({ children }: { children?: React.ReactNode }) => {
   const { onDismiss } = useAlertContext('Close');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   if (!onDismiss) return null;
   return (
     <Pressable
@@ -137,7 +149,9 @@ const AlertClose = ({ children }: { children?: React.ReactNode }) => {
       // 28dp tall (4 + 20 + 4): 8 above and below makes 44.
       hitSlop={{ top: 8, bottom: 8 }}
       onPress={onDismiss}
-      style={styles.close}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.close, suppressPlatformFocusRing, ring.ringStyle]}
     >
       <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>

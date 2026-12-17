@@ -234,7 +234,7 @@ export function sortAccessibilityLabel(
   return `Sort by ${header}, currently ${state}`;
 }
 
-/** Column width on native, absent an explicit `column.width` — see the native leaf's header comment. */
+/** Minimum column width on native, absent an explicit `column.width`: such columns share the spare width equally, never narrower than this. */
 export const NATIVE_COLUMN_WIDTH = 140;
 
 export interface DataGridOwnProps<Row> {

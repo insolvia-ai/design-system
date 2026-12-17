@@ -35,7 +35,7 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useNativeFocusRing } from '../lib/native-focus';
@@ -226,7 +226,8 @@ export const Select = ({
               compact && { top: (chip ? CHIP_H : COMPACT_H) + spacing.xs },
               chip && { right: undefined, minWidth: CHIP_LIST_MIN_W },
             ],
-        { backgroundColor: c.popover, borderColor: c.popoverLine },
+        // `shadow-popover` on the web list.
+        { backgroundColor: c.popover, borderColor: c.popoverLine, boxShadow: shadows.popover },
       ]}
     >
       <ScrollView keyboardShouldPersistTaps="always">
@@ -440,7 +441,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 0,
   },
-  triggerCompact: { height: COMPACT_H },
+  // `compact:px-3` on the web trigger.
+  triggerCompact: { height: COMPACT_H, paddingHorizontal: 12 },
   // Chip: a pill that hugs its content; the hairline stays (transparent) so the
   // box never moves between variants. 44dp comfortable, 28dp compact.
   triggerChip: { justifyContent: 'flex-start', gap: 4, paddingLeft: 10, paddingRight: 8 },

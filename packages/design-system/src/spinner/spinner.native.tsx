@@ -14,6 +14,7 @@ import { ActivityIndicator, StyleSheet, type ColorValue, type ViewProps } from '
 
 import { useNativeColors } from '../lib/native-theme';
 import { DEFAULT_SPINNER_LABEL, sizePx, type SpinnerSize } from './spinner.props';
+import { hugContent } from '../lib/native-hug.native';
 
 export interface SpinnerProps extends ViewProps {
   size?: SpinnerSize | undefined;
@@ -52,6 +53,11 @@ export const Spinner = ({
   );
 };
 
+// Hug the content, as the web leaf's `inline-flex` does, WITHOUT
+// `alignSelf: 'flex-start'` under react-native-web: that beat a row parent's
+// `alignItems: 'center'` and top-aligned this leaf in it. `fit-content` hugs in
+// a column and leaves a row's alignment alone. A device has no `fit-content`
+// (hence the cast) and keeps `alignSelf`. See button.native.tsx.
 const styles = StyleSheet.create({
   // Shrink-wrap, as the web leaf's `inline-flex` does. `size` sets the diameter
   // on the ring INSIDE ActivityIndicator, never on the box around it, so that
@@ -60,5 +66,5 @@ const styles = StyleSheet.create({
   // centred in a full-width hole, wherever the layout happens to put it, while
   // the web leaf's sits where it was placed. See chip.native.tsx for the long
   // version. Caller `style` still comes after, so a width can be imposed.
-  root: { alignSelf: 'flex-start' },
+  root: hugContent,
 });

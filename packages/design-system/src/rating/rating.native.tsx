@@ -25,7 +25,7 @@ import * as React from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 
 import { useNativeFocusRing } from '../lib/native-focus';
-import { useNativeColors } from '../lib/native-theme';
+import { useNativeColors, useNativeRadii } from '../lib/native-theme';
 import {
   defaultFormatItemLabel,
   formatValueLabel,
@@ -151,6 +151,7 @@ function RatingItem({
   onHoverOut: () => void;
 }) {
   const c = useNativeColors();
+  const r = useNativeRadii();
   // This package's ring rather than the browser's default blue one under
   // react-native-web — see lib/native-focus.native.ts. A star reached by
   // keyboard focus (Tab, on the web build) needs the same ring every other
@@ -182,6 +183,8 @@ function RatingItem({
           height: box,
           alignItems: 'center',
           justifyContent: 'center',
+          // The web star's `rounded-xs`, so the focus ring follows the same corner.
+          borderRadius: r.xs,
           opacity: disabled ? 0.5 : pressState.pressed ? 0.7 : 1,
         },
         focus.ringStyle,

@@ -221,7 +221,9 @@ TimelineOpposite.displayName = TIMELINE_PART_NAMES.opposite;
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'column' },
-  row: { flexDirection: 'row' },
+  // The web leaf's `gap-x-xs` — without it a 24px custom marker sat flush
+  // against its content.
+  row: { flexDirection: 'row', gap: spacing.xs },
   markerColumn: { width: 24, flexShrink: 0, flexDirection: 'column', alignItems: 'center' },
   sideSlot: { flex: 1 },
   marker: { alignItems: 'center', justifyContent: 'center' },

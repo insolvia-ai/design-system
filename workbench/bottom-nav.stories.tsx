@@ -19,7 +19,7 @@ import type { BottomNavLabels } from '@design-system/bottom-nav/bottom-nav.props
 import { useNativeColors } from '@design-system/lib/native-theme';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
-import { InkText } from './ink-text.tsx';
+import { InkText, MutedText } from './ink-text.tsx';
 
 const SHOW_LABELS = ['always', 'selected'] as const satisfies readonly BottomNavLabels[];
 const DISABLED_ITEM = ['none', 'home', 'search', 'alerts', 'profile'] as const;
@@ -142,19 +142,22 @@ function NativePhone({ children }: { children: React.ReactNode }) {
   );
 }
 
+// The same copy, size (14/20) and muted rows as WebContent.
 function NativeContent() {
   return (
     <View style={{ flex: 1, padding: 16, paddingBottom: 80, gap: 8 }}>
-      <InkText style={{ fontWeight: '500' }}>Destination content</InkText>
+      <InkText style={{ ...TEXT_SM, fontWeight: '500' }}>Destination content</InkText>
+      <MutedText style={TEXT_SM}>
+        Scrolls behind the bar below — the bar stays pinned to the bottom of this frame, not the
+        page.
+      </MutedText>
       {Array.from({ length: 8 }, (_, i) => (
-        <InkText
-          key={i}
-          style={{ opacity: 0.75 }}
-        >{`Row ${i + 1} of placeholder content.`}</InkText>
+        <MutedText key={i} style={TEXT_SM}>{`Row ${i + 1} of placeholder content.`}</MutedText>
       ))}
     </View>
   );
 }
+const TEXT_SM = { fontSize: 14, lineHeight: 20 };
 
 /**
  * `BottomNav` is a parts object (`Root`/`Item`), so meta carries no
@@ -317,6 +320,9 @@ export const Basic: Story = {
       'page',
     );
     await expect(args.onValueChange).toHaveBeenCalledTimes(2);
+    // The synthetic click leaves the pointer "over" the native item, whose
+    // hover is JS state, so it kept a grey fill no real pointer would leave.
+    await userEvent.unhover(native.getByRole('button', { name: 'Search' }));
   },
 };
 

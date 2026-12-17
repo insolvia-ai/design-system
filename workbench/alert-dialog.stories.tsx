@@ -7,6 +7,9 @@ import { AlertDialog as AlertDialogNative } from '@design-system/alert-dialog/al
 import { Button as ButtonWeb } from '@design-system/button/button.web.tsx';
 import { Button as ButtonNative } from '@design-system/button/button.native.tsx';
 
+import { View } from 'react-native';
+import { spacing } from '@insolvia-ai/tokens';
+
 import { LeafPair, pair } from './leaf-pair.tsx';
 
 /**
@@ -217,11 +220,17 @@ function AbortMissionDialogWeb({
       <AlertDialogWeb.Popup>
         <AlertDialogWeb.Title>{title}</AlertDialogWeb.Title>
         <AlertDialogWeb.Description>{description}</AlertDialogWeb.Description>
-        <AlertDialogWeb.Close>Keep planning</AlertDialogWeb.Close>
-        {/* No `danger` intent exists on Button — the semantic token set has no
-            danger-text pair (see button.props.ts) — so the destructive choice
-            is `primary`, same as any other confirming action. */}
-        <ButtonWeb intent="primary">Abort mission</ButtonWeb>
+        {/* One action row, as Dialog's story has: bare in the column, a web
+            Button stretches (a flex item) and a native one hugs. */}
+        <div className="flex justify-end gap-sm">
+          <AlertDialogWeb.Close>Keep planning</AlertDialogWeb.Close>
+          {/* No `danger` intent exists on Button — the semantic token set has no
+              danger-text pair (see button.props.ts) — so the destructive choice
+              is `primary`, same as any other confirming action. */}
+          <ButtonWeb intent="primary" size="sm">
+            Abort mission
+          </ButtonWeb>
+        </div>
       </AlertDialogWeb.Popup>
     </AlertDialogWeb.Root>
   );
@@ -241,8 +250,12 @@ function AbortMissionDialogNative({
       <AlertDialogNative.Popup>
         <AlertDialogNative.Title>{title}</AlertDialogNative.Title>
         <AlertDialogNative.Description>{description}</AlertDialogNative.Description>
-        <AlertDialogNative.Close>Keep planning</AlertDialogNative.Close>
-        <ButtonNative intent="primary">Abort mission</ButtonNative>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm }}>
+          <AlertDialogNative.Close>Keep planning</AlertDialogNative.Close>
+          <ButtonNative intent="primary" size="sm">
+            Abort mission
+          </ButtonNative>
+        </View>
       </AlertDialogNative.Popup>
     </AlertDialogNative.Root>
   );

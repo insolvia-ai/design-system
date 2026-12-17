@@ -20,7 +20,11 @@ Repo-level rules and the publishing flow: [`../../CLAUDE.md`](../../CLAUDE.md).
   leaf pair — the platforms' models do not unify.
 - **A native leaf must match its web leaf's intrinsic SIZE.** If the web leaf is
   `inline-*` — it hugs its content — the native leaf has to say so, with
-  `alignSelf: 'flex-start'` or a definite `width`. If the web leaf is
+  `hugContent` (`src/lib/native-hug.native.ts`) or a definite `width`.
+  `hugContent` is `width: 'fit-content'` under react-native-web and
+  `alignSelf: 'flex-start'` on a device: plain `alignSelf` also overrides a
+  row parent's `alignItems: 'center'`, which top-aligned every sm Button and
+  Chip beside its siblings in the workbench. If the web leaf is
   block/flex-level, the native leaf stretches and declares nothing, because
   stretching is already React Native's answer.
   That asymmetry is the whole trap: a React Native parent defaults to

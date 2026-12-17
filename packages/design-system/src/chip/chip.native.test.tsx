@@ -17,6 +17,13 @@ import { colors } from '@insolvia-ai/tokens';
 import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
 import { Chip } from './chip';
 
+// Hugs its content WITHOUT `alignSelf`, which would also override a row
+// parent's `alignItems` (react-native-web: `width: fit-content`).
+function expectHugs(element: HTMLElement) {
+  expect(element).toHaveStyle({ width: 'fit-content' });
+  expect(element).not.toHaveStyle({ alignSelf: 'flex-start' });
+}
+
 describe('Chip (native leaf)', () => {
   it('renders its label and fires onPress', async () => {
     const user = userEvent.setup();
@@ -85,7 +92,7 @@ describe('Chip (native leaf)', () => {
     setPrefersColorScheme('light');
     render(<Chip testID="chip">Drafts</Chip>);
 
-    expect(screen.getByTestId('chip')).toHaveStyle({ alignSelf: 'flex-start' });
+    expectHugs(screen.getByTestId('chip'));
   });
 
   // lib/native-focus.native.ts exists because an unringed native control falls

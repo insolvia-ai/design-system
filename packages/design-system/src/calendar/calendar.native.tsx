@@ -266,7 +266,14 @@ export const Calendar = ({
                         compact ? textScale.ui : styles.dayLabel,
                         { fontFamily: body },
                         {
-                          color: selected ? c.primaryText : day.inMonth ? c.ink : c.muted,
+                          // Out of range is `muted` as well as faded, as the web
+                          // leaf's `text-muted opacity-50`: ink at half strength
+                          // still read as a live day.
+                          color: selected
+                            ? c.primaryText
+                            : day.inMonth && !disabled
+                              ? c.ink
+                              : c.muted,
                         },
                         selected && styles.daySelected,
                       ]}

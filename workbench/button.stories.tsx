@@ -252,6 +252,9 @@ export const Loading: Story = {
     await userEvent.click(webButton);
     await userEvent.click(nativeButton);
     await expect(args.onPress).toHaveBeenCalledTimes(0);
+    // A synthetic hover reaches the native leaf's hover fill but never the web
+    // leaf's CSS `:hover`; release it so both panes rest as they would.
+    await userEvent.unhover(nativeButton);
   },
 };
 
@@ -291,12 +294,16 @@ export const Wrapping: Story = {
         </div>
       }
       native={
+        // The web column is a flex container, which STRETCHES an inline-flex
+        // child; a native Button hugs by design, so the stretch is asked for.
         <View style={{ flexDirection: 'column', gap: 12, width: 150 }}>
-          <ButtonNative intent="danger">Confirm — delete 54 files</ButtonNative>
-          <ButtonNative intent="danger" wrap>
+          <ButtonNative intent="danger" style={{ width: '100%' }}>
             Confirm — delete 54 files
           </ButtonNative>
-          <ButtonNative intent="danger" wrap>
+          <ButtonNative intent="danger" wrap style={{ width: '100%' }}>
+            Confirm — delete 54 files
+          </ButtonNative>
+          <ButtonNative intent="danger" wrap style={{ width: '100%' }}>
             Delete
           </ButtonNative>
         </View>

@@ -66,7 +66,9 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
     // Shared by all three renderings — only the interactive ones add hover,
     // focus and touch handling on top.
     const rowBase = cn(
-      'flex w-full items-center gap-md',
+      // Rounded on every rendering, so a selected static row matches a
+      // selected pressable one (and the native leaf, which rounds them all).
+      'flex w-full items-center gap-md rounded-md',
       inset ? rowPaddingStyles.inset : rowPaddingStyles.normal,
       dense ? rowHeightStyles.dense : rowHeightStyles.normal,
       selected && 'bg-surface-alt',
@@ -166,7 +168,13 @@ const ListTrailing = React.forwardRef<HTMLSpanElement, React.ComponentPropsWitho
   ({ className, ...props }, ref) => (
     // NOT decorative by default, unlike Leading: a Switch or a Badge living
     // here is real content, not a doodle beside the label.
-    <span ref={ref} className={cn('ml-auto flex shrink-0 items-center', className)} {...props} />
+    <span
+      ref={ref}
+      // `text-sm`: trailing text (an amount, a count) sits at the row's own
+      // size, as the native leaf's default `Text` does, not the page's 16px.
+      className={cn('ml-auto flex shrink-0 items-center font-body text-sm', className)}
+      {...props}
+    />
   ),
 );
 ListTrailing.displayName = 'List.Trailing';

@@ -78,6 +78,8 @@ describe('Collapsible (native leaf)', () => {
     const trigger = screen.getByRole('button', { name: 'Show case notes' });
     expect(trigger).toBeDisabled();
     expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    // Dimmed as a whole, as the web leaf's `disabled:opacity-50`.
+    expect(trigger).toHaveStyle({ opacity: '0.5' });
 
     // A real disabled <button> does not dispatch click handlers at all (jsdom
     // mirrors browser behavior here); firing the event directly is enough to

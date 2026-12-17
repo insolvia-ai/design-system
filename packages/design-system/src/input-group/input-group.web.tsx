@@ -28,7 +28,9 @@ const InputGroupRoot = React.forwardRef<HTMLDivElement, InputGroupRootProps>(
             'focus-within:ring-1 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg',
             // The same 40px every plain text control draws; see input.props.ts.
             'h-10 compact:h-8',
-            invalid && 'border-danger',
+            // Every border state, so hover and focus cannot repaint an invalid edge.
+            invalid &&
+              'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
             disabled && 'bg-surface-alt opacity-50',
             className,
           )}

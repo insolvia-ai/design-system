@@ -18,7 +18,7 @@ import {
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
@@ -177,7 +177,7 @@ function PageButton({ page, active, size, disabled, onPress }: PageButtonProps) 
               : 'transparent',
         },
         { opacity: disabled ? 0.5 : 1 },
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
       <Text
@@ -229,7 +229,7 @@ function NavButton({ icon, label, size, disabled, onPress }: NavButtonProps) {
           ? { backgroundColor: pressState.pressed ? c.line : c.surfaceAlt }
           : null,
         { opacity: disabled ? 0.5 : 1 },
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
       <Icon name={icon} color={c.ink} />

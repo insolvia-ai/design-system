@@ -47,6 +47,9 @@ export const ICON_PATHS = {
   'arrow-up-down': ['M8 20V4', 'M4 8l4-4 4 4', 'M16 4v16', 'M12 16l4 4 4-4'],
   'arrow-up-right': ['M7 17L17 7', 'M8 7h9v9'],
   star: [STAR],
+  // The almond outline plus a pupil (a 3-radius circle as two arcs) — PasswordInput's reveal toggle.
+  eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z', 'M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z'],
+  'eye-off': ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z', 'M3 3l18 18'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

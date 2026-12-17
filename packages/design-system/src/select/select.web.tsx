@@ -205,7 +205,9 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             // never fight when both apply.
             open && 'ring-1 ring-accent ring-offset-2 ring-offset-bg',
             'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-            invalid && 'border-danger',
+            // Every border state, so hover and focus cannot repaint an invalid edge.
+            invalid &&
+              'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
             className,
           )}
           {...props}

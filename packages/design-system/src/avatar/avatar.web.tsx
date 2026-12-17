@@ -52,11 +52,15 @@ export interface AvatarImageProps extends React.ComponentPropsWithoutRef<'img'> 
 
 const AvatarImage = React.forwardRef<HTMLImageElement, AvatarImageProps>(
   ({ className, onLoad, onError, ...props }, ref) => {
-    const { setImageStatus } = useAvatarRootContext('Image');
+    const { imageStatus, setImageStatus } = useAvatarRootContext('Image');
 
     return (
       <img
         ref={ref}
+        // A failed image is removed from paint, not just covered: its broken
+        // glyph and alt text showed through the fallback's anti-aliased edge.
+        // Still loads while hidden, so a later good `src` reports `loaded`.
+        hidden={imageStatus === 'error' || undefined}
         className={cn('absolute inset-0 h-full w-full object-cover', className)}
         onLoad={(event) => {
           onLoad?.(event);
@@ -131,20 +135,34 @@ const AvatarGroup = React.forwardRef<HTMLSpanElement, AvatarGroupProps>(
               // costs the web pane 4px it did not spend before and buys the
               // two panes agreeing, which is the trade this package exists to
               // make.
-              className="inline-flex rounded-pill border-2 border-bg"
+              //
+              // The band alone vanished wherever the fill is close to the page
+              // (every initials fallback, in both schemes), so a hairline in
+              // `line-strong` edges the avatar itself, drawn over it.
+              className="relative inline-flex rounded-pill border-2 border-bg"
               style={index === 0 ? undefined : { marginLeft: -AVATAR_GROUP_OVERLAP_PX }}
             >
               {child}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-pill border-hairline border-line-strong"
+              />
             </span>
           ))}
           {overflow > 0 ? (
             <span
               // The counter is a normal, announced part of the group — it is
               // information ("and 3 more"), not decoration.
-              className="inline-flex items-center justify-center rounded-pill border-2 border-bg bg-surface-alt font-body text-xs font-medium text-muted"
-              style={{ width: px, height: px, marginLeft: -AVATAR_GROUP_OVERLAP_PX }}
+              // `px + 4`: the box includes the 2px band, so the disc inside is
+              // the same size as the avatars' — it was 4px smaller.
+              className="relative inline-flex items-center justify-center rounded-pill border-2 border-bg bg-surface-alt font-body text-xs font-medium text-muted"
+              style={{ width: px + 4, height: px + 4, marginLeft: -AVATAR_GROUP_OVERLAP_PX }}
             >
               +{overflow}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-pill border-hairline border-line-strong"
+              />
             </span>
           ) : null}
         </AvatarGroupContext.Provider>

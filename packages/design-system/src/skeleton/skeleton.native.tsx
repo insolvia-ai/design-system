@@ -153,9 +153,9 @@ export const Skeleton = ({
       aria-hidden={true}
       style={[
         // Sizing seam: `text`/`rect` declare nothing and stretch to the
-        // parent's width, matching the web leaf's block-level root; `circle`
-        // hugs its own box, the one variant that does not stretch.
-        variant === 'circle' ? styles.circle : null,
+        // parent's width, matching the web leaf's block-level root. `circle`
+        // hugs through its definite width alone — an `alignSelf` on top also
+        // beat a row parent's `alignItems` and top-aligned the avatar circle.
         {
           width: toDimension(w),
           height: toDimension(h),
@@ -172,5 +172,4 @@ export const Skeleton = ({
 
 const styles = StyleSheet.create({
   column: { gap: spacing.xs },
-  circle: { alignSelf: 'flex-start' },
 });

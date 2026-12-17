@@ -54,9 +54,17 @@ const SidebarRoot = React.forwardRef<HTMLDivElement, SidebarRootProps>(
 SidebarRoot.displayName = 'Sidebar.Root';
 
 const SidebarHead = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex items-center gap-sm px-md', className)} {...props} />
-  ),
+  ({ className, ...props }, ref) => {
+    const { collapsed } = useSidebarContext('Head');
+    // Logo + gap + Toggle is 72px of a 64px rail: stacked, the Toggle stays inside it.
+    return (
+      <div
+        ref={ref}
+        className={cn('flex items-center gap-sm', collapsed ? 'flex-col' : 'px-md', className)}
+        {...props}
+      />
+    );
+  },
 );
 SidebarHead.displayName = 'Sidebar.Head';
 
@@ -109,7 +117,8 @@ const SidebarToggle = React.forwardRef<HTMLButtonElement, React.ComponentPropsWi
           if (!event.defaultPrevented) toggle();
         }}
         className={cn(
-          'ml-auto flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt',
+          collapsed ? 'ml-0' : 'ml-auto',
+          'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-alt',
           coarseTouchTarget,
           focusRing,
           disabledStyles,

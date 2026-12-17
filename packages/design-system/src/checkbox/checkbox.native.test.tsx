@@ -3,7 +3,7 @@
 // react-native-web, the pair a React Native consumer ships on web. These pin the role/state
 // wiring (accessibilityRole="checkbox" + aria-checked incl. "mixed") and the
 // dark-mode color-resolution regression the whole package tests for.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,21 @@ import { CheckboxGroup } from '../checkbox-group/checkbox-group';
 import { Checkbox } from './checkbox';
 
 describe('Checkbox (native leaf)', () => {
+  // Without `useNativeFocusRing` this Pressable fell through to Chrome's blue
+  // `outline: auto` under react-native-web while the web leaf drew the package's ring.
+  it('draws the design system’s own focus ring on focus', () => {
+    setPrefersColorScheme('light');
+    render(<Checkbox.Root accessibilityLabel="Ring me" />);
+    const control = screen.getByRole('checkbox', { name: 'Ring me' });
+    expect(getComputedStyle(control).outlineWidth).not.toBe('1px');
+
+    act(() => control.focus());
+
+    const style = getComputedStyle(control);
+    expect(style.outlineWidth).toBe('1px');
+    expect(rgb(style.outlineColor)).toEqual(rgb(colors.light.accent));
+  });
+
   it('renders with role checkbox and toggles aria-checked on press', async () => {
     const user = userEvent.setup();
     const onCheckedChange = vi.fn();

@@ -102,7 +102,9 @@ export const iconIntentStyles: Record<IconButtonIntent, string> = {
 export const pressedStyles: Record<IconButtonIntent, string> = {
   primary: 'bg-primary-active',
   secondary: 'bg-line',
-  ghost: 'bg-line',
+  // `text-ink` too: a ghost glyph is muted at rest, and a toggled-on one that
+  // stayed muted read as off with a faint smudge behind it.
+  ghost: 'bg-line text-ink',
   danger: 'bg-danger-hover',
   // The same alpha the intent uses when pressed, held rather than flashed —
   // and alpha rather than a solid for the same reason as the row above.

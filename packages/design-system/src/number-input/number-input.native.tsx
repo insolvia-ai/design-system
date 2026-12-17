@@ -132,8 +132,8 @@ export const NumberInput = ({
         { height: controlHeightPx(compact), borderRadius: r.md, borderWidth: bw.hairline },
         {
           borderColor: isInvalid ? c.danger : c.fieldLine,
+          // No fade — Input's disabled look, which the web leaf shares.
           backgroundColor: disabled ? c.surfaceAlt : c.field,
-          opacity: disabled ? 0.5 : 1,
         },
         focus.ringStyle,
         style,
@@ -206,11 +206,11 @@ export const NumberInput = ({
  * presses are the whole surface, and neither is something a caller composes
  * around.
  *
- * Its own `useNativeFocusRing()`, separate from the field's: the two buttons
- * and the text input are three independently-focusable controls in one row
- * (Tab order under react-native-web, or a TV remote), so each draws its own
- * ring rather than sharing the field's — the same one-ring-per-control shape
- * `icon-button.native.tsx` uses.
+ * OUT OF THE TAB ORDER, as the web leaf's `tabIndex={-1}` steppers are: the
+ * field's own arrow keys and accessibility actions already step it, and a
+ * focusable stepper drew its ring inside the row's `overflow: hidden`, clipped
+ * to one vertical line. `suppressPlatformFocusRing` keeps a pointer press from
+ * leaving the browser's ring behind under react-native-web.
  */
 function NumberInputStepper({
   label,
@@ -225,7 +225,6 @@ function NumberInputStepper({
 }) {
   const c = useNativeColors();
   const bw = useNativeBorderWidths();
-  const focus = useNativeFocusRing();
 
   return (
     <Pressable
@@ -233,22 +232,26 @@ function NumberInputStepper({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      // The web leaf's `tabIndex={-1}`. react-native-web's Pressable writes its
+      // own tabIndex, so `focusable` alone is overridden; RN's types lack the prop.
+      {...({ tabIndex: -1 } as object)}
       hitSlop={6}
       onPress={onPress}
-      onFocus={focus.focus}
-      onBlur={focus.blur}
       style={({ pressed }) => [
         styles.stepper,
         {
           borderLeftWidth: bw.hairline,
-          borderLeftColor: c.line,
+          // The box's own edge colour, as the web leaf: `line` vanished on the disabled fill in dark.
+          borderLeftColor: c.fieldLine,
           backgroundColor: pressed && !disabled ? c.surfaceAlt : 'transparent',
         },
-        disabled ? styles.stepperDisabled : null,
-        focus.ringStyle,
+        suppressPlatformFocusRing,
       ]}
     >
-      <Icon name={icon} size={14} color={disabled ? c.muted : c.ink} />
+      {/* Only the glyph dims, so the divider stays drawn. */}
+      <View style={disabled ? styles.stepperDisabled : null}>
+        <Icon name={icon} size={14} color={disabled ? c.muted : c.ink} />
+      </View>
     </Pressable>
   );
 }
@@ -266,7 +269,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     fontSize: textScale.sm.fontSize,
   },
-  inputCompact: textScale.ui,
+  // 12dp sides, the web leaf's `compact:px-3`.
+  inputCompact: { ...textScale.ui, paddingHorizontal: 12 },
   stepper: {
     width: 32,
     alignItems: 'center',

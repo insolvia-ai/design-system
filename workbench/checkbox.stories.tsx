@@ -11,7 +11,9 @@ import { Switch as SwitchWeb } from '@design-system/switch/switch.web.tsx';
 import { Switch as SwitchNative } from '@design-system/switch/switch.native.tsx';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
-import { InkText } from './ink-text.tsx';
+import { typeScale } from '@tokens/tokens.ts';
+
+import { InkText, MutedText } from './ink-text.tsx';
 
 /**
  * `Checkbox` is a parts object (`Root`/`Indicator`), not a single component —
@@ -216,7 +218,8 @@ function LabelledWeb({
         {/* Empty: since 0.24.4 the Indicator draws its own check / bar. */}
         <CheckboxWeb.Indicator />
       </CheckboxWeb.Root>
-      <span>{label}</span>
+      {/* text-sm, the compact body size, on both panes; dimmed with the control. */}
+      <span className={props.disabled ? 'text-sm text-muted' : 'text-sm'}>{label}</span>
     </div>
   );
 }
@@ -230,7 +233,11 @@ function LabelledNative({
       <CheckboxNative.Root accessibilityLabel={label} {...props}>
         <CheckboxNative.Indicator />
       </CheckboxNative.Root>
-      <InkText>{label}</InkText>
+      {props.disabled ? (
+        <MutedText style={typeScale.sm}>{label}</MutedText>
+      ) : (
+        <InkText style={typeScale.sm}>{label}</InkText>
+      )}
     </View>
   );
 }
@@ -268,7 +275,10 @@ function UncheckedWeb() {
             </CheckboxWeb.Root>
             <span>Notify me ({surface.label})</span>
           </div>
-          <RadioGroupWeb.Root aria-label={`Priority (${surface.label})`} className="flex flex-row gap-4">
+          <RadioGroupWeb.Root
+            aria-label={`Priority (${surface.label})`}
+            className="flex flex-row gap-4"
+          >
             {CHOICES.map((choice) => (
               <div key={choice} className="flex items-center gap-2">
                 <RadioGroupWeb.Item aria-label={choice} value={choice}>

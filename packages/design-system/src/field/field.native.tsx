@@ -192,7 +192,7 @@ const FieldControl = ({ render, style }: FieldControlProps) => {
     },
     style: [
       styles.control,
-      compact && { height: 32, ...textScale.ui },
+      compact && { height: 32, paddingHorizontal: 12, ...textScale.ui },
       { borderRadius: r.md, borderWidth: bw.hairline },
       {
         borderColor: invalid ? c.danger : c.fieldLine,

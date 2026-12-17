@@ -28,10 +28,11 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
 import { Icon } from '../lib/icon/icon.native';
 import { useEntrance, useModalMotion } from '../lib/native-motion';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import {
@@ -72,12 +73,15 @@ const DrawerTrigger = ({ children }: { children?: React.ReactNode }) => {
   const { open, setOpen } = useDrawerRootContext('Trigger');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       onPress={() => setOpen(true)}
-      style={styles.trigger}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.trigger, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
@@ -212,16 +216,22 @@ const DrawerPanel = ({
             },
           ]}
         />
-        <Pressable
+        {/* A responder View, not a Pressable: react-native-web gives every
+            Pressable a tabindex, so the Modal's focus trap landed initial focus
+            on this scrim and Chrome ringed the whole screen. Without one, focus
+            goes to the card's first control, as on web. */}
+        <View
           accessible={false}
+          testID="drawer-scrim"
           style={StyleSheet.absoluteFill}
-          onPress={() => setOpen(false)}
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={() => setOpen(false)}
         />
         <Animated.View
           style={[
             styles.panel,
             edgeStyles[side],
-            { backgroundColor: c.raised },
+            { backgroundColor: c.raised, boxShadow: shadows.dialog },
             edgeRadius(side, r.xl),
             compact && { padding: spacing.md },
             handle ? styles.panelWithHandle : null,
@@ -312,8 +322,15 @@ const DrawerClose = ({ children }: { children?: React.ReactNode }) => {
   const { setOpen } = useDrawerRootContext('Close');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   return (
-    <Pressable accessibilityRole="button" onPress={() => setOpen(false)} style={styles.close}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => setOpen(false)}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.close, ring.ringStyle ?? suppressPlatformFocusRing]}
+    >
       <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
   );
@@ -372,7 +389,8 @@ const edgeRadius = (side: DrawerSide, radius: number) =>
 
 const styles = StyleSheet.create({
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.base, fontWeight: '500' },
+  // Regular weight: the web trigger is a bare button and sets none.
+  triggerLabel: { ...textScale.base },
   overlay: { flex: 1 },
   panel: {
     gap: spacing.md,

@@ -7,7 +7,9 @@ import { RadioGroup as RadioGroupWeb } from '@design-system/radio-group/radio-gr
 import { RadioGroup as RadioGroupNative } from '@design-system/radio-group/radio-group.native.tsx';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
-import { InkText } from './ink-text.tsx';
+import { typeScale } from '@tokens/tokens.ts';
+
+import { InkText, MutedText } from './ink-text.tsx';
 
 const STARSHIPS = [
   { value: 'xwing', label: 'X-wing — starfighter' },
@@ -143,7 +145,8 @@ function StarshipWeb(props: Partial<React.ComponentProps<typeof RadioGroupWeb.Ro
           <RadioGroupWeb.Item aria-label={label} value={value}>
             <RadioGroupWeb.Indicator />
           </RadioGroupWeb.Item>
-          <span>{label}</span>
+          {/* text-sm, the compact body size, on both panes; dimmed with the group. */}
+          <span className={props.disabled ? 'text-sm text-muted' : 'text-sm'}>{label}</span>
         </div>
       ))}
     </RadioGroupWeb.Root>
@@ -158,7 +161,11 @@ function StarshipNative(props: Partial<React.ComponentProps<typeof RadioGroupNat
           <RadioGroupNative.Item accessibilityLabel={label} value={value}>
             <RadioGroupNative.Indicator />
           </RadioGroupNative.Item>
-          <InkText>{label}</InkText>
+          {props.disabled ? (
+            <MutedText style={typeScale.sm}>{label}</MutedText>
+          ) : (
+            <InkText style={typeScale.sm}>{label}</InkText>
+          )}
         </View>
       ))}
     </RadioGroupNative.Root>

@@ -193,8 +193,20 @@ export const Toggled: Story = {
       await userEvent.click(button);
       await expect(button).toHaveAttribute('aria-pressed', 'false');
     });
+    // Ends PRESSED, so the story (and every capture of it) shows the state it
+    // is named for rather than a plain ghost button.
+    await step('a second press presses it again', async () => {
+      await userEvent.click(button);
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await userEvent.unhover(button);
+      button.blur();
+    });
   },
 };
+
+// A photograph stands in as one literal colour — not a token, because media
+// follows no scheme — and both panes paint the same one.
+const MEDIA = '#22282e';
 
 /**
  * `overlay`, on the only background it makes sense against.
@@ -208,18 +220,16 @@ export const Toggled: Story = {
  * other story flips and this one does not, which is the whole claim.
  *
  * The scrim is the caller's job, not the theme's: how much darkening a control
- * needs is a property of that control. Here it is a flat `overlay-scrim`
- * standing in for a frame.
+ * needs is a property of that control. Here one flat literal colour stands in
+ * for a frame (`MEDIA`), the same in both panes and both schemes — the panel
+ * only LOOKS lighter on the dark canvas.
  */
 export const OverMedia: Story = {
   render: () => (
     <LeafPair
       note="`overlay` is the one role set that does not follow the colour scheme — flip the Scheme toolbar and this story should not change."
       web={
-        <div
-          className="flex gap-md rounded-md bg-overlay-scrim p-md"
-          style={{ backgroundImage: 'linear-gradient(120deg, #3a2f2a, #12181f)' }}
-        >
+        <div className="flex gap-md rounded-md p-md" style={{ backgroundColor: MEDIA }}>
           <IconButtonWeb label="Play" intent={OVERLAY}>
             ▶
           </IconButtonWeb>
@@ -238,7 +248,7 @@ export const OverMedia: Story = {
             gap: 16,
             padding: 16,
             borderRadius: 10,
-            backgroundColor: '#22282e',
+            backgroundColor: MEDIA,
           }}
         >
           <IconButtonNative label="Play" intent={OVERLAY}>

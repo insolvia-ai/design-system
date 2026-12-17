@@ -41,7 +41,10 @@ function WebBox({ children }: { children: React.ReactNode }) {
         border: '1px solid rgba(128,128,128,0.5)',
         borderRadius: 6,
         padding: '8px 12px',
+        // An explicit line height on both: web inherited the pane's 24px, native
+        // took RN's ~16, so the web boxes were 8px taller.
         fontSize: 14,
+        lineHeight: '20px',
       }}
     >
       {children}
@@ -60,7 +63,7 @@ function NativeBox({ children }: { children: React.ReactNode }) {
         paddingHorizontal: 12,
       }}
     >
-      <InkText style={{ fontSize: 14 }}>{children}</InkText>
+      <InkText style={{ fontSize: 14, lineHeight: 20 }}>{children}</InkText>
     </View>
   );
 }

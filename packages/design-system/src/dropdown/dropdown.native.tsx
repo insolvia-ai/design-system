@@ -39,8 +39,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import {
   useNativeBorderWidths,
   useNativeColors,
@@ -210,6 +211,7 @@ const DropdownTrigger = ({ children }: DropdownTriggerProps) => {
     ...(open ? { 'aria-controls': menuId } : {}),
   } as object;
 
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       nativeID={triggerId}
@@ -220,7 +222,9 @@ const DropdownTrigger = ({ children }: DropdownTriggerProps) => {
       aria-expanded={open}
       {...webAria}
       onPress={() => setOpen(!open)}
-      style={styles.trigger}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.trigger, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
@@ -313,7 +317,7 @@ function portaledPlacement(
 }
 
 /** The panel chrome the menu and a flown-out sub-menu share. */
-function usePanelSurface() {
+function usePanelSurface(shadow: string = shadows.popover) {
   const c = useNativeColors();
   const r = useNativeRadii();
   const bw = useNativeBorderWidths();
@@ -322,7 +326,7 @@ function usePanelSurface() {
     styles.panel,
     compact && styles.panelCompact,
     { borderRadius: compact ? r.lg : r.md, borderWidth: bw.hairline },
-    { borderColor: c.popoverLine, backgroundColor: c.popover },
+    { borderColor: c.popoverLine, backgroundColor: c.popover, boxShadow: shadow },
   ];
 }
 
@@ -591,7 +595,7 @@ const DropdownSubContent = ({ style, children, onLayout, ...props }: DropdownSub
   const c = useNativeColors();
   const bw = useNativeBorderWidths();
   const body = useNativeBodyFamily();
-  const surface = usePanelSurface();
+  const surface = usePanelSurface(shadows.popoverNested);
   const backSurface = useItemSurface(false);
   const compact = useNativeDensity() === 'compact';
   const panel = usePanelRect(onLayout);
@@ -702,7 +706,8 @@ const styles = StyleSheet.create({
   root: { position: 'relative', alignSelf: 'flex-start' },
   rootOpen: { zIndex: 20 },
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.base, fontWeight: '500' },
+  // Regular weight: the web trigger is a bare button and sets none.
+  triggerLabel: { ...textScale.base },
   content: { position: 'absolute', top: '100%', left: 0, marginTop: spacing.xs, zIndex: 20 },
   panel: { minWidth: FLYOUT_ROOM, paddingVertical: spacing.xs },
   // Compact: rows are pills inset from the panel edge (itemCompact), so the

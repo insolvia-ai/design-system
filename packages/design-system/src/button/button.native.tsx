@@ -4,14 +4,15 @@
 import * as React from 'react';
 import { StyleSheet, Text, View, type PressableProps } from 'react-native';
 
-import { radii, spacing } from '@insolvia-ai/tokens';
+import { radii, shadows, spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { AnimatedPressable, usePressScale } from '../lib/native-motion';
 import { useNativeBorderWidths, useNativeColors, useNativeDensity } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily } from '../lib/native-typography';
 import { Spinner } from '../spinner/spinner.native';
 import { loadingSpinnerSize, type ButtonIntent, type ButtonSize } from './button.props';
+import { hugContent } from '../lib/native-hug.native';
 
 export interface ButtonProps extends PressableProps {
   intent?: ButtonIntent;
@@ -39,10 +40,11 @@ export interface ButtonProps extends PressableProps {
 
 const sizeHeight: Record<ButtonSize, number> = { sm: 32, md: 44, lg: 48 };
 const sizePadX: Record<ButtonSize, number> = { sm: spacing.md, md: spacing.md, lg: spacing.lg };
-// Only when `wrap` is on. The web leaf's `py-1.5`/`py-2`/`py-2.5` are 6/8/10px;
-// `spacing.sm` is 8, and the two ends round to the nearest step on the 4pt grid
-// rather than inventing three numbers off it.
-const sizePadY: Record<ButtonSize, number> = { sm: spacing.xs, md: spacing.sm, lg: spacing.sm };
+// Only when `wrap` is on: the web leaf's `py-1.5`/`py-2`/`py-2.5`, and
+// `compact:py-1.5` at every size. Off by even 2px a side, a wrapped button
+// stood taller than its web twin.
+const sizePadY: Record<ButtonSize, number> = { sm: 6, md: 8, lg: 10 };
+const COMPACT_PAD_Y = 6;
 // Size AND line height, so the label block matches `text-sm`/`text-base` on
 // the web leaf rather than react-native-web's `line-height: normal`.
 const sizeText = { sm: textScale.sm, md: textScale.sm, lg: textScale.base } satisfies Record<
@@ -192,7 +194,7 @@ export function Button({
           ...(wrap
             ? {
                 minHeight: height,
-                paddingVertical: sizePadY[size],
+                paddingVertical: compactDensity ? COMPACT_PAD_Y : sizePadY[size],
               }
             : { height }),
           paddingHorizontal: compactDensity ? compactPadX : sizePadX[size],
@@ -216,7 +218,11 @@ export function Button({
           // nothing, so it must not look as though it did.
           transform: [{ scale: loading ? 1 : press.scale }],
         },
-        focus.ringStyle,
+        // The web leaf's `shadow-button` lift, on the two filled intents only.
+        intent === 'primary' || intent === 'danger' ? styles.lift : null,
+        // `?? suppress…`: the web leaf is `outline-none` until `focus-visible`,
+        // so a pointer-focused button must not fall back to Chrome's own ring.
+        focus.ringStyle ?? suppressPlatformFocusRing,
         typeof style === 'function' ? style(press.state) : style,
       ]}
       {...props}
@@ -247,7 +253,10 @@ export function Button({
           // native spelling of the horizontal scrollbar this option exists to
           // stop. Applying it unconditionally would let every existing button's
           // label start wrapping inside a fixed height, and clip.
-          wrap ? styles.labelWrapped : null,
+          // Not wrapping, the label is ONE line however narrow the parent, as
+          // the web leaf's `whitespace-nowrap`: without this a long label in a
+          // narrow column wrapped and spilled out of the fixed height.
+          wrap ? styles.labelWrapped : styles.labelNowrap,
           { fontFamily: body },
           { color: intentText[intent] },
           // Transparent rather than removed: the label keeps the width and
@@ -269,7 +278,7 @@ export function Button({
           <Spinner
             size={loadingSpinnerSize[size]}
             color={intentText[intent]}
-            // Spinner shrink-wraps with `alignSelf: 'flex-start'`, which would
+            // Spinner shrink-wraps with `alignSelf: 'flex-start'` on a device, which would
             // beat this View's `alignItems` and pin it to the left edge.
             style={styles.busySpinner}
           />
@@ -280,17 +289,12 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+  lift: { boxShadow: shadows.button },
   base: {
+    ...hugContent,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    // Shrink-wrap, as the web leaf's `inline-flex` already does. A React Native
-    // parent defaults to `alignItems: 'stretch'`, so without this a Button in an
-    // ordinary column View runs the full width while the same markup on web hugs
-    // its label — and a size the two leaves disagree about is the one thing this
-    // package claims never happens. Badge, Chip and Calendar declare the same
-    // thing; IconButton reaches it through a definite width instead.
-    alignSelf: 'flex-start',
     // The web leaf's `gap-1.5`; only an `icon` gives the row a second child.
     gap: 6,
   },
@@ -300,6 +304,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   labelBusy: { opacity: 0 },
+  labelNowrap: { flexShrink: 0 },
   busy: {
     position: 'absolute',
     top: 0,

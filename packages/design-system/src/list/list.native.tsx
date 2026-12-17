@@ -21,7 +21,7 @@ import {
 
 import { spacing } from '@insolvia-ai/tokens';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import {
   useNativeBorderWidths,
@@ -159,6 +159,8 @@ const ListItem = ({
           rowStyle,
           !selected && hovered ? { backgroundColor: c.surfaceAlt } : null,
           pressed ? { backgroundColor: c.line } : null,
+          // The web leaf's `outline-none`: no browser ring when the theme ring is off.
+          suppressPlatformFocusRing,
           focus.ringStyle,
           style,
         ]}

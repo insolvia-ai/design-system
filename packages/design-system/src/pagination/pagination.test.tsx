@@ -71,6 +71,15 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 
+  // Disabled used to be functional only: every item still LOOKED live.
+  it('draws a disabled item dimmed, as the native leaf does', () => {
+    render(<Pagination count={5} defaultPage={1} />);
+
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveClass(
+      'disabled:opacity-50',
+    );
+  });
+
   it('names the landmark "Pagination" by default, and honours a custom label', () => {
     const { rerender } = render(<Pagination count={3} />);
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();

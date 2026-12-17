@@ -5,8 +5,9 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
-import { useNativeColors, useNativeBorderWidths } from '../lib/native-theme';
+import { useNativeBorderWidths, useNativeColors, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
 import type { FooterGroupOwnProps } from './footer.props';
 
@@ -50,8 +51,18 @@ const FooterLink = ({
   const c = useNativeColors();
   const body = useNativeBodyFamily();
   const { hovered, hoverProps } = useNativeHover();
+  const ring = useNativeFocusRing();
+  const r = useNativeRadii();
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} {...hoverProps}>
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      {...hoverProps}
+      // Hugs its label, as the web leaf's inline `<a>` does, so the ring does too.
+      style={[styles.linkBox, { borderRadius: r.sm }, ring.ringStyle ?? suppressPlatformFocusRing]}
+    >
       {({ pressed }) => (
         <Text
           style={[
@@ -76,7 +87,8 @@ const FooterNote = ({ children }: { children?: React.ReactNode }) => {
       style={[
         styles.note,
         { fontFamily: body },
-        { borderTopWidth: bw.hairline, borderTopColor: c.line, color: c.muted },
+        // `popoverLine`, not `line`: on `surfaceAlt`, dark `line` is invisible.
+        { borderTopWidth: bw.hairline, borderTopColor: c.popoverLine, color: c.muted },
       ]}
     >
       {children}
@@ -101,6 +113,7 @@ const styles = StyleSheet.create({
   group: { flexDirection: 'column', gap: spacing.sm },
   groupTitle: { ...textScale.sm, fontWeight: '600' },
   groupLinks: { flexDirection: 'column', gap: spacing.xs },
+  linkBox: { alignSelf: 'flex-start' },
   link: { ...textScale.sm },
   note: {
     paddingTop: spacing.md,

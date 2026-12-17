@@ -23,8 +23,9 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { shadows, spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeBorderWidths, useNativeColors, useNativeRadii } from '../lib/native-theme';
 import { textScale, useNativeBodyFamily, useNativeHeadingFamily } from '../lib/native-typography';
@@ -81,6 +82,7 @@ const PopoverTrigger = ({ children }: PopoverTriggerProps) => {
 
   const { hovered, hoverProps } = useNativeHover();
   const r = useNativeRadii();
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
@@ -95,11 +97,16 @@ const PopoverTrigger = ({ children }: PopoverTriggerProps) => {
         hoverProps.onHoverIn();
         if (openOnHover) setOpen(true);
       }}
-      onFocus={openOnHover ? () => setOpen(true) : undefined}
+      onFocus={() => {
+        ring.focus();
+        if (openOnHover) setOpen(true);
+      }}
+      onBlur={ring.blur}
       style={({ pressed }) => [
         styles.trigger,
         { borderRadius: r.md },
         (hovered || pressed) && { backgroundColor: pressed ? c.line : c.surfaceAlt },
+        ring.ringStyle ?? suppressPlatformFocusRing,
       ]}
     >
       <Text style={[styles.triggerLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
@@ -186,13 +193,16 @@ const PopoverClose = ({ children }: { children?: React.ReactNode }) => {
   const { setOpen } = usePopoverContext('Close');
   const c = useNativeColors();
   const body = useNativeBodyFamily();
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
       // 28dp tall (4 + 20 + 4): 8 above and below makes 44.
       hitSlop={{ top: 8, bottom: 8 }}
       onPress={() => setOpen(false)}
-      style={styles.close}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
+      style={[styles.close, ring.ringStyle ?? suppressPlatformFocusRing]}
     >
       <Text style={[styles.closeLabel, { fontFamily: body }, { color: c.ink }]}>{children}</Text>
     </Pressable>
@@ -211,7 +221,8 @@ const styles = StyleSheet.create({
   root: { position: 'relative', alignSelf: 'flex-start' },
   rootOpen: { zIndex: 20 },
   trigger: { alignSelf: 'flex-start' },
-  triggerLabel: { ...textScale.base, fontWeight: '500' },
+  // Regular weight: the web trigger inherits it, it sets no `font-medium`.
+  triggerLabel: { ...textScale.base },
   // THE POSITIONING LAYER — `max-w-[20rem]` half of the web leaf's rule,
   // stated as a real `width` because that is the only way an absolutely
   // positioned box gets one. `alignItems: 'flex-start'` is the `w-max` half:
@@ -230,16 +241,8 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     gap: spacing.sm,
     padding: spacing.md,
-    // The web leaf's `shadow-lg`, in the shape React Native takes — the same
-    // numbers card.native.tsx already uses for its `raised` elevation, so the
-    // two floating surfaces in this package lift the same way. Without it the
-    // panel read as a bordered block rather than something above the page,
-    // which was the other half of the side-by-side mismatch.
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    // The web leaf's `shadow-popover`, as the CSS string RN 0.86 takes.
+    boxShadow: shadows.popover,
   },
   title: { ...textScale.sm, fontWeight: '600' },
   close: { alignSelf: 'flex-start', paddingVertical: spacing.xs },

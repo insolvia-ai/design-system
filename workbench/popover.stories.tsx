@@ -56,7 +56,7 @@ const meta = {
           <PopoverWeb.Trigger>{args.trigger}</PopoverWeb.Trigger>
           <PopoverWeb.Content>
             <PopoverWeb.Title>{args.title}</PopoverWeb.Title>
-            <p style={{ fontSize: 14, margin: 0 }}>{args.body}</p>
+            <p style={{ fontSize: 14, lineHeight: '20px', margin: 0 }}>{args.body}</p>
             <PopoverWeb.Close>{args.closeLabel}</PopoverWeb.Close>
           </PopoverWeb.Content>
         </PopoverWeb.Root>
@@ -66,7 +66,7 @@ const meta = {
           <PopoverNative.Trigger>{args.trigger}</PopoverNative.Trigger>
           <PopoverNative.Content>
             <PopoverNative.Title>{args.title}</PopoverNative.Title>
-            <InkText style={{ fontSize: 14 }}>{args.body}</InkText>
+            <InkText style={{ fontSize: 14, lineHeight: 20 }}>{args.body}</InkText>
             <PopoverNative.Close>{args.closeLabel}</PopoverNative.Close>
           </PopoverNative.Content>
         </PopoverNative.Root>
@@ -145,7 +145,7 @@ export const OpenOnHover: Story = {
           <PopoverWeb.Trigger>{args.trigger}</PopoverWeb.Trigger>
           <PopoverWeb.Content>
             <PopoverWeb.Title>{args.title}</PopoverWeb.Title>
-            <p style={{ fontSize: 14, margin: 0 }}>{args.body}</p>
+            <p style={{ fontSize: 14, lineHeight: '20px', margin: 0 }}>{args.body}</p>
             <PopoverWeb.Close>{args.closeLabel}</PopoverWeb.Close>
           </PopoverWeb.Content>
         </PopoverWeb.Root>
@@ -155,7 +155,7 @@ export const OpenOnHover: Story = {
           <PopoverNative.Trigger>{args.trigger}</PopoverNative.Trigger>
           <PopoverNative.Content>
             <PopoverNative.Title>{args.title}</PopoverNative.Title>
-            <InkText style={{ fontSize: 14 }}>{args.body}</InkText>
+            <InkText style={{ fontSize: 14, lineHeight: 20 }}>{args.body}</InkText>
             <PopoverNative.Close>{args.closeLabel}</PopoverNative.Close>
           </PopoverNative.Content>
         </PopoverNative.Root>

@@ -23,6 +23,7 @@ import {
   type DataGridSortDirection,
 } from './data-grid.props';
 import { Icon } from '../lib/icon/icon.web';
+import { INDICATOR_ICON_SIZE, INDICATOR_ICON_STROKE } from '../checkbox/checkbox.props';
 
 export interface DataGridProps<Row>
   extends
@@ -37,6 +38,47 @@ function SortGlyph({ direction }: { direction: DataGridSortDirection | null }) {
     </span>
   );
 }
+
+/**
+ * A real `<input type="checkbox">` drawn as `Checkbox` draws its box (same size,
+ * corner, outline and fill), with the package's check/minus mark laid over it.
+ * Copied classes rather than an import: a leaf may not import another
+ * component's leaf. The label is the 44px target — an `<input>` cannot draw the
+ * overlay itself, and a tap on a label toggles its input.
+ */
+const GridCheckbox = React.forwardRef<
+  HTMLInputElement,
+  Omit<React.ComponentPropsWithoutRef<'input'>, 'type'> & { indeterminate?: boolean }
+>(({ indeterminate = false, checked, className, ...props }, ref) => (
+  <label className={cn('inline-flex align-middle', coarseTouchTarget)}>
+    <input
+      ref={ref}
+      type="checkbox"
+      checked={checked}
+      className={cn(
+        'm-0 size-5 shrink-0 cursor-pointer appearance-none rounded-xs border border-field-line bg-card compact:size-4 touch-manipulation',
+        'hover:bg-surface-alt checked:border-primary checked:bg-primary checked:hover:bg-primary-hover',
+        'indeterminate:border-primary indeterminate:bg-primary',
+        focusRing,
+        className,
+      )}
+      {...props}
+    />
+    {checked || indeterminate ? (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center text-primary-text"
+      >
+        <Icon
+          name={indeterminate ? 'minus' : 'check'}
+          size={INDICATOR_ICON_SIZE}
+          strokeWidth={INDICATOR_ICON_STROKE}
+        />
+      </span>
+    ) : null}
+  </label>
+));
+GridCheckbox.displayName = 'DataGrid.Checkbox';
 
 export function DataGrid<Row>({
   className,
@@ -101,19 +143,18 @@ export function DataGrid<Row>({
           <thead className="border-b-hairline border-line">
             <tr>
               {selectable ? (
-                <th scope="col" className={cn('w-10 rounded-l-md bg-header px-sm', rowHeightClass)}>
-                  {/* The label is the 44px target: an <input> cannot draw the
-                      overlay itself, and a tap on a label toggles its input. */}
-                  <label className={cn('inline-flex align-middle', coarseTouchTarget)}>
-                    <input
-                      ref={headerCheckboxRef}
-                      type="checkbox"
-                      aria-label="Select all rows"
-                      checked={state.headerSelectState === 'all'}
-                      onChange={(event) => state.toggleAllSelected(event.target.checked)}
-                      className={cn('size-4 touch-manipulation', focusRing)}
-                    />
-                  </label>
+                <th
+                  scope="col"
+                  // `text-left`: a `<th>` centres by default, which put this box ~4px right of the row boxes.
+                  className={cn('w-10 rounded-l-md bg-header px-sm text-left', rowHeightClass)}
+                >
+                  <GridCheckbox
+                    ref={headerCheckboxRef}
+                    aria-label="Select all rows"
+                    checked={state.headerSelectState === 'all'}
+                    indeterminate={state.headerSelectState === 'some'}
+                    onChange={(event) => state.toggleAllSelected(event.target.checked)}
+                  />
                 </th>
               ) : null}
               {columns.map((column) => {
@@ -191,15 +232,11 @@ export function DataGrid<Row>({
                   >
                     {selectable ? (
                       <td className="px-sm align-middle">
-                        <label className={cn('inline-flex align-middle', coarseTouchTarget)}>
-                          <input
-                            type="checkbox"
-                            aria-label={`Select row ${id}`}
-                            checked={isSelected}
-                            onChange={(event) => state.toggleRowSelected(id, event.target.checked)}
-                            className={cn('size-4 touch-manipulation', focusRing)}
-                          />
-                        </label>
+                        <GridCheckbox
+                          aria-label={`Select row ${id}`}
+                          checked={isSelected}
+                          onChange={(event) => state.toggleRowSelected(id, event.target.checked)}
+                        />
                       </td>
                     ) : null}
                     {columns.map((column) => (

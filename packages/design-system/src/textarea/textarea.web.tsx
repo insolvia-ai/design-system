@@ -62,7 +62,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
                 'rounded-md border-hairline border-field-line bg-field hover:border-field-line-hover focus:border-field-line-hover focus-within:border-field-line-hover',
                 focusRing,
                 'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-                isInvalid && 'border-danger',
+                // Every border state, so hover and focus cannot repaint an invalid edge.
+                isInvalid &&
+                  'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
               ),
           className,
         )}

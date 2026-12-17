@@ -14,7 +14,7 @@
 // from a component, never from inside a callback passed to `.map`.
 import { Pressable, ScrollView, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
-import { spacing } from '@insolvia-ai/tokens';
+import { radii, spacing } from '@insolvia-ai/tokens';
 
 import { useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
@@ -33,6 +33,7 @@ import {
 } from './transfer-list.props';
 import { Icon } from '../lib/icon/icon.native';
 import type { IconName } from '../lib/icon/icon-paths';
+import { INDICATOR_ICON_SIZE, INDICATOR_ICON_STROKE } from '../checkbox/checkbox.props';
 
 export interface TransferListProps extends Omit<ViewProps, 'children'>, TransferListOwnProps {
   /** Names the whole widget for a screen reader. Defaults to "Transfer list". */
@@ -196,7 +197,6 @@ function Row({
 }) {
   const c = useNativeColors();
   const r = useNativeRadii();
-  const bw = useNativeBorderWidths();
   const focus = useNativeFocusRing();
   const body = useNativeBodyFamily();
   const compact = useNativeDensity() === 'compact';
@@ -239,17 +239,26 @@ function Row({
         testID={`transfer-list-box-${option.value}`}
         accessible={false}
         style={[
+          // Checkbox's own box: 20dp (16 compact), `xs` corner, 1dp fieldLine outline.
           styles.box,
-          { borderRadius: r.sm, borderWidth: bw.hairline },
+          compact ? styles.boxCompact : null,
+          { borderRadius: r.xs, borderWidth: 1 },
           {
-            borderColor: checked ? c.primary : c.lineStrong,
+            borderColor: checked ? c.primary : c.fieldLine,
             backgroundColor: checked ? c.primary : c.card,
           },
         ]}
       >
         {/* See checkbox.native.tsx's Indicator comment: colour does not
             inherit through a View, so the tick is handed it directly. */}
-        {checked ? <Icon name="check" size={14} strokeWidth={3} color={c.primaryText} /> : null}
+        {checked ? (
+          <Icon
+            name="check"
+            size={INDICATOR_ICON_SIZE}
+            strokeWidth={INDICATOR_ICON_STROKE}
+            color={c.primaryText}
+          />
+        ) : null}
       </View>
       <Text
         accessible={false}
@@ -259,7 +268,8 @@ function Row({
           compact ? textScale.ui : textScale.sm,
           compact ? { fontWeight: '500' } : null,
           { fontFamily: body },
-          { color: rowDisabled ? c.muted : c.ink },
+          // Ink, as on web: the row's 0.5 opacity is the disabled cue, and muted on top read twice as faint.
+          { color: c.ink },
         ]}
       >
         {option.label}
@@ -280,8 +290,10 @@ function MoveButton({
   onPress: () => void;
 }) {
   const c = useNativeColors();
-  const r = useNativeRadii();
-  const focus = useNativeFocusRing();
+  const bw = useNativeBorderWidths();
+  const compact = useNativeDensity() === 'compact';
+  const focus = useNativeFocusRing(disabled);
+  const { hovered, hoverProps } = useNativeHover();
 
   return (
     <Pressable
@@ -294,9 +306,22 @@ function MoveButton({
       onPress={onPress}
       onFocus={() => focus.focus()}
       onBlur={() => focus.blur()}
-      style={[
+      {...hoverProps}
+      // The web leaf's `buttonClass({ intent: 'secondary', size: 'sm' })`: a
+      // 32 (28 compact) pill on `secondary`, hairline transparent border.
+      style={({ pressed }) => [
         styles.moveButton,
-        { borderRadius: r.md, backgroundColor: c.surfaceAlt, opacity: disabled ? 0.5 : 1 },
+        compact ? styles.moveButtonCompact : null,
+        {
+          borderWidth: bw.hairline,
+          backgroundColor:
+            pressed && !disabled
+              ? c.surfaceAlt
+              : hovered && !disabled
+                ? c.secondaryHover
+                : c.secondary,
+          opacity: disabled ? 0.5 : 1,
+        },
         focus.ringStyle,
       ]}
     >
@@ -307,11 +332,12 @@ function MoveButton({
 }
 
 const styles = StyleSheet.create({
-  root: { gap: spacing.md },
+  root: { gap: spacing.sm },
   column: { flex: 1, minWidth: 0 },
   header: { paddingHorizontal: spacing.xs, paddingBottom: spacing.xs, fontWeight: '500' },
   scroll: { maxHeight: 256 },
-  buttons: { gap: spacing.sm },
+  // Centred along the row when vertical, as the web leaf's `justify-center`.
+  buttons: { gap: spacing.sm, justifyContent: 'center' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -321,12 +347,15 @@ const styles = StyleSheet.create({
   },
   rowCompact: { minHeight: 36, paddingVertical: 0 },
   box: { height: 20, width: 20, alignItems: 'center', justifyContent: 'center' },
+  boxCompact: { height: 16, width: 16 },
   label: { flexShrink: 1 },
   moveButton: {
     height: 32,
-    minWidth: 32,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: 12,
+    borderRadius: radii.pill,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  moveButtonCompact: { height: 28, paddingHorizontal: 10 },
 });

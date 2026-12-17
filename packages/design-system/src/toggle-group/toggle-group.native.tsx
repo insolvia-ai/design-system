@@ -30,6 +30,7 @@ import {
   useToggleGroupState,
   type ToggleGroupRootOwnProps,
 } from './toggle-group.props';
+import { hugContent } from '../lib/native-hug.native';
 
 export interface ToggleGroupRootProps extends ViewProps, ToggleGroupRootOwnProps {}
 
@@ -56,11 +57,11 @@ const ToggleGroupRoot = ({
 
 export const ToggleGroup = { Root: ToggleGroupRoot };
 
+// Hug the content, as the web leaf's `inline-flex` does, WITHOUT
+// `alignSelf: 'flex-start'` under react-native-web: that beat a row parent's
+// `alignItems: 'center'` and top-aligned this leaf in it. `fit-content` hugs in
+// a column and leaves a row's alignment alone. A device has no `fit-content`
+// (hence the cast) and keeps `alignSelf`. See button.native.tsx.
 const styles = StyleSheet.create({
-  // `alignSelf` shrink-wraps the group, as the web leaf's `inline-flex` does. A
-  // React Native parent defaults to `alignItems: 'stretch'`, so without it the
-  // group's box runs the full width of whatever contains it while the web one
-  // ends at the last toggle — the two panes then draw a different component.
-  // See chip.native.tsx for the long version.
-  root: { flexDirection: 'row', alignSelf: 'flex-start', gap: spacing.xs },
+  root: { flexDirection: 'row', ...hugContent, gap: spacing.xs },
 });

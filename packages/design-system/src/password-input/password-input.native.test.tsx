@@ -58,12 +58,39 @@ describe('PasswordInput (native leaf)', () => {
     );
   });
 
-  it('resolves the toggle label colour from the ACTIVE scheme, not module load', () => {
+  it('draws the toggle as the eye icon, in the ACTIVE scheme, not module load', async () => {
     setPrefersColorScheme('dark');
-
+    const user = userEvent.setup();
     render(<PasswordInput aria-label="Password" />);
 
-    expect(rgb(getComputedStyle(screen.getByText('Show')).color)).toEqual(rgb(colors.dark.muted));
+    // The web leaf's SVG eye, not the words it used to read.
+    expect(screen.queryByText('Show')).toBeNull();
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    const stroke = () => toggle.querySelector('path')?.getAttribute('stroke') ?? '';
+    expect(rgb(stroke())).toEqual(rgb(colors.dark.muted));
+    const pathsHidden = toggle.querySelectorAll('path').length;
+
+    // Revealed swaps the pupil for the slash — still two paths, a different second one.
+    const pupil = toggle.querySelectorAll('path')[1]?.getAttribute('d');
+    await user.click(toggle);
+    const revealed = screen.getByRole('button', { name: 'Hide password' });
+    expect(revealed.querySelectorAll('path')).toHaveLength(pathsHidden);
+    expect(revealed.querySelectorAll('path')[1]?.getAttribute('d')).not.toBe(pupil);
+  });
+
+  // Input's disabled look on both leaves: the box swaps its fill and never
+  // fades (faded muted text fails contrast under react-native-web), while the
+  // glyph — not text — dims, as the web leaf's `disabled:opacity-50` does.
+  it('dims only the toggle glyph when disabled, never the box', () => {
+    setPrefersColorScheme('light');
+    render(<PasswordInput aria-label="Password" disabled />);
+
+    const box = screen.getByLabelText('Password').closest('div') as HTMLElement;
+    expect(getComputedStyle(box).opacity).not.toBe('0.5');
+    expect(rgb(getComputedStyle(box).backgroundColor)).toEqual(rgb(colors.light.surfaceAlt));
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Show password' })).opacity).toBe(
+      '0.5',
+    );
   });
 
   // lib/native-focus.native.ts exists because an unringed native control falls

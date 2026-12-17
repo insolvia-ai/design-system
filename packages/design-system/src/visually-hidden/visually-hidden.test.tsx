@@ -15,7 +15,7 @@ describe('VisuallyHidden', () => {
   it('stays clipped by default, even while focused', () => {
     render(<VisuallyHidden>Close menu</VisuallyHidden>);
 
-    expect(screen.getByText('Close menu')).not.toHaveClass('focus:not-sr-only');
+    expect(screen.getByText('Close menu')).not.toHaveClass('focus-within:not-sr-only');
   });
 
   it('adds the visible-on-focus classes when focusable', () => {
@@ -24,7 +24,7 @@ describe('VisuallyHidden', () => {
 
     const node = screen.getByText('Skip to content');
     expect(node).toHaveClass('sr-only');
-    expect(node).toHaveClass('focus:not-sr-only');
+    expect(node).toHaveClass('focus-within:not-sr-only');
   });
 
   it('lets a caller-supplied className win over the base classes', () => {

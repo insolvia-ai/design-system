@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeHover } from '../lib/native-hover';
 import { useAnimateNextLayout } from '../lib/native-motion';
 import {
@@ -82,6 +83,8 @@ const AccordionTrigger = ({ children }: { children?: React.ReactNode }) => {
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  // The theme's keyboard ring instead of the browser's blue default.
+  const ring = useNativeFocusRing();
   return (
     <Pressable
       accessibilityRole="button"
@@ -100,11 +103,16 @@ const AccordionTrigger = ({ children }: { children?: React.ReactNode }) => {
         toggle(value);
       }}
       {...hoverProps}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
       style={({ pressed }) => [
         styles.trigger,
         compact && styles.triggerCompact,
         { borderRadius: r.md },
         hovered || pressed ? { backgroundColor: c.surfaceAlt } : null,
+        // The web leaf's `outline-none`: no browser ring when the theme ring is off.
+        suppressPlatformFocusRing,
+        ring.ringStyle,
       ]}
     >
       <Text

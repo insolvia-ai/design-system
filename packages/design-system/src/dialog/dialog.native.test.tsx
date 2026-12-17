@@ -58,6 +58,20 @@ describe('Dialog (native leaf)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  // The scrim used to be a Pressable: react-native-web gave it tabindex 0, the
+  // Modal's focus trap landed initial focus on it and Chrome ringed the screen.
+  it('closes from the scrim, which is not a tab stop', async () => {
+    const user = userEvent.setup();
+    render(<DeleteDraft />);
+    await user.click(screen.getByRole('button', { name: 'Delete draft' }));
+
+    const scrim = screen.getByTestId('dialog-scrim');
+    expect(scrim).not.toHaveAttribute('tabindex');
+    await user.click(scrim);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   // Same height as an `sm` Button, so a Cancel beside one shares its row.
   it('renders Close at the sm Button height', async () => {
     const user = userEvent.setup();

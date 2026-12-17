@@ -94,6 +94,42 @@ export interface NativeFocusRing {
  * follows the scheme like every other native colour — the 0.2.1 rule applies
  * here as much as anywhere.
  */
+// The last input modality, as the browser's `:focus-visible` heuristic keeps
+// it: a pointer press makes the focus it causes invisible until the next key.
+// Tracked here rather than read from `:focus-visible` because jsdom does not
+// implement the heuristic. Document listeners only exist under react-native-web.
+let pointerModality = false;
+const doc = (
+  globalThis as {
+    document?: {
+      activeElement?: { tagName?: string; type?: string } | null;
+      addEventListener(type: string, listener: () => void, capture: boolean): void;
+    };
+  }
+).document;
+doc?.addEventListener('pointerdown', () => (pointerModality = true), true);
+doc?.addEventListener('mousedown', () => (pointerModality = true), true);
+doc?.addEventListener('keydown', () => (pointerModality = false), true);
+
+const NO_TEXT = new Set([
+  'button',
+  'checkbox',
+  'radio',
+  'range',
+  'submit',
+  'reset',
+  'color',
+  'file',
+]);
+
+function focusIsVisible(): boolean {
+  const active = doc?.activeElement;
+  const tag = active?.tagName;
+  // A field you type into rings however it was focused, as on web.
+  if (tag === 'TEXTAREA' || (tag === 'INPUT' && !NO_TEXT.has(active?.type ?? 'text'))) return true;
+  return !pointerModality;
+}
+
 export function useNativeFocusRing(disabled = false): NativeFocusRing {
   const [focused, setFocused] = React.useState(false);
   const c = useNativeColors();
@@ -103,7 +139,13 @@ export function useNativeFocusRing(disabled = false): NativeFocusRing {
   // filled in and it re-enabled. Disabled forgets focus; it cannot be focused.
   if (disabled && focused) setFocused(false);
 
-  const focus = React.useCallback(() => setFocused(true), []);
+  // Keyboard focus only, as the web leaves' `focus-visible:` ring. A pointer
+  // press focuses a react-native-web Pressable too, and ringing every clicked
+  // button (the web leaf showing nothing) was the most visible disagreement
+  // between the two panes. The browser's own `:focus-visible` heuristic
+  // decides, so a text field still rings on click, as it does on web. On a
+  // device there is no document and every focus is a deliberate one.
+  const focus = React.useCallback(() => setFocused(focusIsVisible()), []);
   const blur = React.useCallback(() => setFocused(false), []);
 
   return React.useMemo(

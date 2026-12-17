@@ -7,12 +7,13 @@
 // `alignItems: 'stretch'` and would otherwise stretch it — but that default
 // only stretches flex children, and a bare `Text` never becomes one on its
 // own. Nested inside another `Text` (the InParagraph story) it is exactly
-// what running prose already is; rendered on its own it shrink-wraps its
-// label without any style declaring so. So this leaf declares nothing for
-// size, deliberately, matching the web leaf's plain inline `<a>`.
+// what running prose already is. Rendered on its own, though, react-native-web
+// makes it a flex item like any View and the parent's `stretch` ran it (and
+// its press area and focus ring) the full width — so it says
+// `alignSelf: 'flex-start'`, which a nested Text ignores.
 import { Linking, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useNativeColors } from '../lib/native-theme';
 import { useNativeBodyFamily } from '../lib/native-typography';
 import type { LinkTone, LinkUnderline } from './link.props';
@@ -110,13 +111,14 @@ export const Link = ({
         // `underline === 'none'` is the only value with an on-device
         // difference; `'hover'` has nothing to defer to without a pointer, so
         // it draws the same as `'always'`.
+        styles.hug,
         underline === 'none' ? styles.noUnderline : styles.underline,
         // Before the caller's `style`, so a link nested in a paragraph can
         // still be handed that paragraph's family explicitly.
         { fontFamily: body },
         { color: toneColor[tone] },
         disabled ? styles.disabled : null,
-        focus.ringStyle,
+        focus.ringStyle ?? suppressPlatformFocusRing,
         style,
       ]}
       {...props}
@@ -128,6 +130,7 @@ export const Link = ({
 Link.displayName = 'Link';
 
 const styles = StyleSheet.create({
+  hug: { alignSelf: 'flex-start' },
   underline: { textDecorationLine: 'underline' },
   noUnderline: { textDecorationLine: 'none' },
   disabled: { opacity: 0.5 },

@@ -14,15 +14,9 @@
 // the toggle took focus. Same one-ring-per-control shape as the private
 // stepper in `number-input.native.tsx`.
 //
-// PLATFORM SEAM, RECORDED ON PURPOSE. The web leaf draws its toggle as an
-// inline SVG eye/eye-off glyph, because SVG is free on the DOM. React Native
-// has no SVG primitive without a native dependency this package cannot
-// declare (the same rule that keeps `Input` from shipping a `file` type — see
-// input.props.ts). Rather than ship an icon font or a fake glyph drawn from
-// `View`s, the native toggle is small `Text` reading "Show"/"Hide" — honest
-// about what it is, and legible at every size. The two leaves therefore look
-// different at the toggle; they still expose the identical contract
-// (`accessibilityState.selected`, a label that flips with it).
+// THE TOGGLE IS THE WEB LEAF'S EYE. It was the text "Show"/"Hide" while
+// React Native had no SVG here; the internal icon set (`lib/icon`) draws the
+// same `eye`/`eye-off` paths on both leaves now, so the panes agree.
 //
 // `accessibilityRole`: neither `"togglebutton"` (Android-only) nor `"switch"`
 // (which reads as an on/off setting, not a momentary reveal) is portable
@@ -37,7 +31,6 @@ import * as React from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type PressableProps,
@@ -48,6 +41,7 @@ import { spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { controlHeightPx, useInputState } from '../input/input.props';
+import { Icon } from '../lib/icon/icon.native';
 import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import {
   useNativeColors,
@@ -140,6 +134,7 @@ export const PasswordInput = ({
     <View
       style={[
         styles.root,
+        compact && styles.rootCompact,
         { height: controlHeightPx(compact), borderRadius: r.md, borderWidth: bw.hairline },
         {
           // No `opacity` dimming here — mirrors `input.native.tsx`, which
@@ -208,19 +203,23 @@ export const PasswordInput = ({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={isRevealed ? hideLabel : showLabel}
-        // Inset 4dp inside a 40dp field, so ~32 tall; 6 a side makes 44.
-        hitSlop={6}
+        // A 16dp eye; 14 a side makes the 44dp target without moving the box.
+        hitSlop={14}
         {...toggleProps}
         disabled={disabled}
         onPress={() => setRevealed(!isRevealed)}
         onFocus={toggleFocus.focus}
         onBlur={toggleFocus.blur}
-        style={[styles.toggle, toggleFocus.ringStyle]}
+        style={[
+          styles.toggle,
+          // The ring follows a corner, as the web leaf's `rounded-sm` does.
+          { borderRadius: r.sm },
+          disabled && styles.toggleDisabled,
+          suppressPlatformFocusRing,
+          toggleFocus.ringStyle,
+        ]}
       >
-        {/* A word, not a glyph — "Show"/"Hide" is body copy and follows the family. */}
-        <Text style={[styles.toggleLabel, { fontFamily: body, color: c.muted }]}>
-          {isRevealed ? 'Hide' : 'Show'}
-        </Text>
+        <Icon name={isRevealed ? 'eye-off' : 'eye'} strokeWidth={1.5} color={c.muted} />
       </Pressable>
     </View>
   );
@@ -240,16 +239,17 @@ const styles = StyleSheet.create({
     fontSize: textScale.sm.fontSize,
   },
   inputCompact: textScale.ui,
+  // 12dp sides, the web leaf's `compact:px-3`.
+  rootCompact: { paddingHorizontal: 12 },
+  // The web leaf's 16px button: the icon's own box, centred in the row.
   toggle: {
     flexShrink: 0,
+    alignSelf: 'center',
+    width: 16,
+    height: 16,
+    alignItems: 'center',
     justifyContent: 'center',
-    // The ring reaches 4px past the toggle (`outlineOffset` 2 + `outlineWidth`
-    // 2), and this row has no vertical padding to absorb it — the toggle
-    // stretches the full inner height of the box. Without this inset the ring
-    // would straddle the box's own border. 4 is exactly that reach, so the
-    // ring lands flush inside the border, and the label stays centred because
-    // the inset is symmetric.
-    marginVertical: spacing.xs,
   },
-  toggleLabel: { ...textScale.sm },
+  // The web leaf's `disabled:opacity-50` on the glyph — not text, so no contrast floor.
+  toggleDisabled: { opacity: 0.5 },
 });

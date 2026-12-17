@@ -3,7 +3,9 @@
 // (always) and the toggle state (only when asked for).
 import { StyleSheet, Text, View, type PressableProps } from 'react-native';
 
-import { useNativeFocusRing } from '../lib/native-focus';
+import { shadows } from '@insolvia-ai/tokens';
+
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { AnimatedPressable, usePressScale } from '../lib/native-motion';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
 import { Spinner } from '../spinner/spinner.native';
@@ -85,16 +87,20 @@ export function IconButton({
   const compact = useNativeDensity() === 'compact';
   const intentBg: Record<IconButtonIntent, string> = {
     primary: c.primary,
-    secondary: c.surfaceAlt,
+    // Button's `secondary` fill, which the web leaf takes from `intentStyles`.
+    secondary: c.secondary,
     ghost: 'transparent',
     danger: c.danger,
     // Nothing at rest — the glyph and the media, and no box between them.
     overlay: 'transparent',
   };
+  // A ghost glyph is muted at rest and ink once hovered, pressed or toggled on —
+  // Button's ghost row (`intentStyles`), which the web leaf reads verbatim.
+  const ghostActive = pressed === true || press.pressed || press.state.hovered;
   const intentFg: Record<IconButtonIntent, string> = {
     primary: c.primaryText,
     secondary: c.ink,
-    ghost: c.ink,
+    ghost: ghostActive ? c.ink : c.muted,
     // `dangerText` rather than `primaryText`. The two hold identical values, so
     // no pixel moves; what changes is that a brand overriding its primary
     // foreground no longer silently moves the glyph on its danger fill.
@@ -103,7 +109,7 @@ export function IconButton({
   };
   const hoverBg: Record<IconButtonIntent, string> = {
     primary: c.primaryHover,
-    secondary: c.line,
+    secondary: c.secondaryHover,
     ghost: c.surfaceAlt,
     danger: c.dangerHover,
     overlay: c.overlayHover,
@@ -195,7 +201,11 @@ export function IconButton({
           // A busy button does not give under the finger — see button.native.tsx.
           transform: [{ scale: loading ? 1 : press.scale }],
         },
-        focus.ringStyle,
+        // The web leaf's `shadow-button`, which Button's filled rows carry.
+        intent === 'primary' || intent === 'danger' ? styles.lift : null,
+        // The web leaf is `outline-none` outside `focus-visible`; without this a
+        // pointer-focused control showed Chrome's own ring.
+        focus.ringStyle ?? suppressPlatformFocusRing,
         typeof style === 'function' ? style(press.state) : style,
       ]}
       {...props}
@@ -232,6 +242,7 @@ export function IconButton({
 }
 
 const styles = StyleSheet.create({
+  lift: { boxShadow: shadows.button },
   base: {
     flexDirection: 'row',
     alignItems: 'center',

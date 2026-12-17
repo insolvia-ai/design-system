@@ -14,6 +14,13 @@ import { rgb, setPrefersColorScheme, setPrefersReducedMotion } from '../../vites
 import { ThemeProvider } from '../lib/theme';
 import { Button } from './button';
 
+// Hugs its content WITHOUT `alignSelf`, which would also override a row
+// parent's `alignItems` (react-native-web: `width: fit-content`).
+function expectHugs(element: HTMLElement) {
+  expect(element).toHaveStyle({ width: 'fit-content' });
+  expect(element).not.toHaveStyle({ alignSelf: 'flex-start' });
+}
+
 describe('Button (native leaf)', () => {
   it('renders as a button and fires onPress', async () => {
     const user = userEvent.setup();
@@ -76,6 +83,20 @@ describe('Button (native leaf)', () => {
   // through to Chrome's blue outline under react-native-web. The migration that
   // introduced it reached the text inputs only, so every Pressable — this one
   // included — kept the browser's ring while its web leaf drew the package's.
+  // Keyboard focus only, as the web leaf's `focus-visible:` ring.
+  it('draws no ring when a pointer press focused it', async () => {
+    const user = userEvent.setup();
+    render(<Button>Join the waitlist</Button>);
+    const button = screen.getByRole('button', { name: 'Join the waitlist' });
+    await user.click(button);
+    expect(button).toHaveFocus();
+    expect(getComputedStyle(button).outlineWidth).not.toBe('1px');
+    await user.keyboard('{Shift}');
+    act(() => button.blur());
+    act(() => button.focus());
+    expect(getComputedStyle(button).outlineWidth).toBe('1px');
+  });
+
   it('draws the design system’s OWN focus ring, not the browser default', () => {
     setPrefersColorScheme('light');
     render(<Button>Join the waitlist</Button>);
@@ -115,9 +136,7 @@ describe('Button (native leaf)', () => {
   it('shrink-wraps rather than filling its parent', () => {
     render(<Button>Join the waitlist</Button>);
 
-    expect(screen.getByRole('button', { name: 'Join the waitlist' })).toHaveStyle({
-      alignSelf: 'flex-start',
-    });
+    expectHugs(screen.getByRole('button', { name: 'Join the waitlist' }));
   });
 
   // The RENDERED proof for the body-family seam, on the control a consumer
@@ -290,5 +309,32 @@ describe('Button (native leaf)', () => {
     await waitFor(() => expect(seen.at(-1)?.focused).toBe(true));
     expect(handlers.onFocus).toHaveBeenCalled();
     expect(handlers.onHoverIn).toHaveBeenCalled();
+  });
+
+  // The web leaf's `whitespace-nowrap`: in a column narrower than the label,
+  // this leaf's label wrapped onto a second line inside the fixed height.
+  it('keeps a non-wrapping label on one line and lets a `wrap` one shrink', () => {
+    render(
+      <>
+        <Button>Confirm — delete 54 files</Button>
+        <Button wrap>Delete 54 files</Button>
+      </>,
+    );
+
+    expect(screen.getByText('Confirm — delete 54 files')).toHaveStyle({ flexShrink: '0' });
+    expect(screen.getByText('Delete 54 files')).toHaveStyle({ flexShrink: '1' });
+  });
+
+  // The web leaf's `shadow-button`, on the two filled intents only.
+  it('lifts the filled intents with the button shadow', () => {
+    render(
+      <>
+        <Button intent="primary">Save</Button>
+        <Button intent="secondary">Cancel</Button>
+      </>,
+    );
+
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Save' })).boxShadow).not.toBe('');
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Cancel' })).boxShadow).toBe('');
   });
 });

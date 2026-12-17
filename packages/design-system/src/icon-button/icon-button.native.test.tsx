@@ -218,4 +218,28 @@ describe('IconButton (native leaf)', () => {
     expect(handlers.onFocus).toHaveBeenCalled();
     expect(handlers.onHoverIn).toHaveBeenCalled();
   });
+
+  // The web leaf reads Button's ghost row: muted at rest, ink once toggled on.
+  // This leaf drew every ghost glyph in full ink, so a resting toolbar read
+  // louder than the web one and a pressed one showed no change of glyph.
+  it('draws a ghost glyph muted at rest and ink when pressed', () => {
+    setPrefersColorScheme('light');
+    const { rerender } = render(
+      <IconButton label="Like" pressed={false}>
+        ♥
+      </IconButton>,
+    );
+    const glyph = () => screen.getByText('♥');
+    expect(rgb(getComputedStyle(glyph()).color)).toEqual(rgb(colors.light.muted));
+
+    rerender(
+      <IconButton label="Like" pressed>
+        ♥
+      </IconButton>,
+    );
+    expect(rgb(getComputedStyle(glyph()).color)).toEqual(rgb(colors.light.ink));
+    expect(rgb(screen.getByRole('button', { name: 'Like' }).style.backgroundColor)).toEqual(
+      rgb(colors.light.line),
+    );
+  });
 });

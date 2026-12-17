@@ -139,13 +139,32 @@ TooltipTrigger.displayName = 'Tooltip.Trigger';
 export type TooltipContentProps = React.ComponentPropsWithoutRef<'div'>;
 
 const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
-  ({ className, children, ...props }, ref) => {
+  ({ className, children, style, ...props }, ref) => {
     const { open, tooltipId } = useTooltipContext('Content');
     const { instant } = React.useContext(TooltipInstantContext);
+    const own = React.useRef<HTMLDivElement | null>(null);
+    const setRef = (node: HTMLDivElement | null) => {
+      own.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    };
+    // Start-aligned, so only the RIGHT edge can clip it: shift it back inside
+    // the viewport by its overflow (plus an 8px margin), measured before paint.
+    const [shift, setShift] = React.useState(0);
+    const shiftRef = React.useRef(0);
+    React.useLayoutEffect(() => {
+      if (!open || !own.current) return;
+      const rect = own.current.getBoundingClientRect();
+      const over = rect.right - shiftRef.current - (document.documentElement.clientWidth - 8);
+      const next = Math.max(0, Math.min(over, rect.left - shiftRef.current - 8));
+      shiftRef.current = next;
+      setShift(next);
+    }, [open]);
     if (!open) return null;
     return (
       <div
-        ref={ref}
+        ref={setRef}
+        style={shift ? { translate: `${-shift}px 0`, ...style } : style}
         id={tooltipId}
         data-instant={instant ? '' : undefined}
         role="tooltip"
@@ -153,11 +172,14 @@ const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
           // `tooltip`/`tooltip-text` follow `popover`/`ink`: a tooltip is a
           // small floating surface, bordered like a menu so it still reads as
           // raised where it lands on a surface of its own colour.
-          'absolute bottom-full left-1/2 z-20 mb-xs w-max max-w-[16rem] -translate-x-1/2',
+          // Start-aligned with the trigger, as the native leaf is: centred, it ran
+          // off the left edge under a trigger near it and got cut off.
+          // A trigger near the RIGHT edge shifts it back in (see `shift`).
+          'absolute bottom-full left-0 z-20 mb-xs w-max max-w-[16rem]',
           'rounded-md border-hairline border-popover-line bg-tooltip px-sm py-xs font-body text-xs text-tooltip-text shadow-popover',
           // Grows up out of the trigger beneath it. The fast duration, not the
           // base one: a tooltip is small and is read in a glance.
-          'origin-bottom transition-[opacity,scale] duration-fast ease-standard',
+          'origin-bottom-left transition-[opacity,scale] duration-fast ease-standard',
           'starting:opacity-0 starting:scale-[0.97] motion-reduce:transition-opacity',
           // Skipped the delay → skips the grow: it appears already in place.
           'data-instant:transition-none',

@@ -13,6 +13,7 @@ import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native'
 
 import { spacing } from '@insolvia-ai/tokens';
 
+import { suppressPlatformFocusRing, useNativeFocusRing } from '../lib/native-focus';
 import { useAnimateNextLayout } from '../lib/native-motion';
 import { useNativeHover } from '../lib/native-hover';
 import { useNativeColors, useNativeDensity, useNativeRadii } from '../lib/native-theme';
@@ -53,6 +54,8 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
   const r = useNativeRadii();
   const compact = useNativeDensity() === 'compact';
   const { hovered, hoverProps } = useNativeHover();
+  // The theme's keyboard ring instead of the browser's blue default.
+  const ring = useNativeFocusRing(disabled);
   return (
     <Pressable
       accessibilityRole="button"
@@ -71,11 +74,18 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
         toggle();
       }}
       {...hoverProps}
+      onFocus={ring.focus}
+      onBlur={ring.blur}
       style={({ pressed }) => [
         styles.trigger,
         compact && styles.triggerCompact,
         { borderRadius: r.md },
         !disabled && (hovered || pressed) ? { backgroundColor: c.surfaceAlt } : null,
+        // The web leaf's `disabledStyles`: the whole trigger at half opacity.
+        disabled ? styles.disabled : null,
+        // The web leaf's `outline-none`: no browser ring when the theme ring is off.
+        suppressPlatformFocusRing,
+        ring.ringStyle,
       ]}
     >
       <Text
@@ -83,7 +93,7 @@ const CollapsibleTrigger = ({ children }: { children?: React.ReactNode }) => {
           styles.triggerLabel,
           compact && textScale.ui,
           { fontFamily: body },
-          { color: disabled ? c.muted : c.ink },
+          { color: c.ink },
         ]}
       >
         {children}
@@ -117,6 +127,7 @@ const styles = StyleSheet.create({
   },
   triggerCompact: { height: 36, paddingVertical: 0, paddingHorizontal: spacing.sm },
   triggerLabel: { ...textScale.sm, fontWeight: '500' },
+  disabled: { opacity: 0.5 },
   // Spacing only — the panel no longer styles its content's text.
   panel: { paddingBottom: spacing.sm },
 });

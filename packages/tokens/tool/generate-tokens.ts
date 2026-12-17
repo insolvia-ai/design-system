@@ -874,6 +874,22 @@ function renderTypeScript(tokens: JsonObject): string {
   out.writeln();
 
   renderTsRecord(out, tokens, {
+    group: 'shadows',
+    interfaceName: 'Shadows',
+    keyType: 'ShadowName',
+    constName: 'shadows',
+    valueType: 'string',
+    interfaceDoc: [
+      'Elevation, as CSS `box-shadow` strings. React Native takes the same string',
+      'in its `boxShadow` style (0.76+), and react-native-web forwards it as CSS,',
+      'so a native leaf lifts exactly as its web twin does.',
+    ],
+    keyDoc: 'A shadow step.',
+    value: (body, where) => jsString(asString(body['value'], where)),
+  });
+  out.writeln();
+
+  renderTsRecord(out, tokens, {
     group: 'fonts',
     interfaceName: 'Typography',
     keyType: 'FontRole',
@@ -1011,7 +1027,14 @@ function renderTsRecord(
 
   out.writeln(`export const ${spec.constName} = {`);
   for (const [name, body] of entries) {
-    out.writeln(`  ${tsKey(name)}: ${spec.value(body, `${spec.group}.${name}.value`)},`);
+    const key = tsKey(name);
+    const value = spec.value(body, `${spec.group}.${name}.value`);
+    const line = `  ${key}: ${value},`;
+    // Prettier's printWidth (100): a longer entry breaks after the key, as
+    // Prettier would, or `format` reports the generated file. Prettier never
+    // breaks after a key this short (`mono`), so neither does this.
+    if (line.length <= 100 || key.length <= 4) out.writeln(line);
+    else out.writeln(`  ${key}:\n    ${value},`);
   }
   out.writeln(`} as const satisfies ${spec.interfaceName};`);
 }

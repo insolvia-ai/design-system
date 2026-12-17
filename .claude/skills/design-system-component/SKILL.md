@@ -106,7 +106,7 @@ invisible to the tests and obvious in the workbench, one toolbar click apart.
 ## A native leaf must match its web leaf's SIZE
 
 If the web leaf is `inline-*`, it hugs its content, and the native leaf has to
-say so — `alignSelf: 'flex-start'`, or a definite `width`. If the web leaf is
+say so — `hugContent` from `src/lib/native-hug.native.ts`, or a definite `width`. If the web leaf is
 block/flex-level, the native leaf declares nothing and stretches, which is
 already React Native's answer.
 

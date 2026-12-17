@@ -55,11 +55,14 @@ export function rgb(color: string): [number, number, number] {
   return [parts[0] ?? -1, parts[1] ?? -1, parts[2] ?? -1];
 }
 
-// Every test starts light, with motion on — neither setting may leak into the
-// next test.
+// Every test starts light, with motion on, and with no pointer history (a
+// fresh page: lib/native-focus.native.ts rings keyboard focus only, and a
+// click in one test must not hide the ring a later test focuses) — none of
+// these may leak into the next test.
 beforeEach(() => {
   setPrefersColorScheme('light');
   setPrefersReducedMotion(false);
+  document.dispatchEvent(new KeyboardEvent('keydown'));
 });
 
 // Only the surface react-native-web actually touches: `matches`, the legacy

@@ -7,7 +7,7 @@
 import * as React from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { radii, spacing } from '@insolvia-ai/tokens';
+import { radii, shadows, spacing } from '@insolvia-ai/tokens';
 
 import { FieldContext } from '../field/field.props';
 import { useInputGroup } from '../input-group/input-group.props';
@@ -124,7 +124,12 @@ export const Input = ({
                 backgroundColor: disabled ? c.surfaceAlt : c.field,
               },
             ],
-        search && [styles.search, { borderRadius: radii.pill }, compact ? { height: 28 } : null],
+        search && [
+          styles.search,
+          // The web leaf's `shadow-button` lift on the pill.
+          { borderRadius: radii.pill, boxShadow: shadows.button },
+          compact ? { height: 28 } : null,
+        ],
         { fontFamily: body },
         touchFontSize > textScale.sm.fontSize && { fontSize: touchFontSize },
         focus.ringStyle,

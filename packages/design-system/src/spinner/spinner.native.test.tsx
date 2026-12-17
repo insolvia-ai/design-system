@@ -11,6 +11,13 @@ import { describe, expect, it } from 'vitest';
 import { Spinner } from './spinner';
 import { DEFAULT_SPINNER_LABEL } from './spinner.props';
 
+// Hugs its content WITHOUT `alignSelf`, which would also override a row
+// parent's `alignItems` (react-native-web: `width: fit-content`).
+function expectHugs(element: HTMLElement) {
+  expect(element).toHaveStyle({ width: 'fit-content' });
+  expect(element).not.toHaveStyle({ alignSelf: 'flex-start' });
+}
+
 describe('Spinner (native leaf)', () => {
   it('announces as a progressbar under the same default name as the web leaf', () => {
     render(<Spinner />);
@@ -33,8 +40,6 @@ describe('Spinner (native leaf)', () => {
   it('shrink-wraps rather than filling its parent', () => {
     render(<Spinner />);
 
-    expect(screen.getByRole('progressbar', { name: DEFAULT_SPINNER_LABEL })).toHaveStyle({
-      alignSelf: 'flex-start',
-    });
+    expectHugs(screen.getByRole('progressbar', { name: DEFAULT_SPINNER_LABEL }));
   });
 });

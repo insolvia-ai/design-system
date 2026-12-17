@@ -9,7 +9,7 @@ import { View } from 'react-native';
 
 import { Toast as ToastWeb } from '@design-system/toast/toast.web.tsx';
 import { Toast as ToastNative } from '@design-system/toast/toast.native.tsx';
-import { useToast, type ToastIntent } from '@design-system/toast/toast.props.ts';
+import { toastRole, useToast, type ToastIntent } from '@design-system/toast/toast.props.ts';
 import { useNativeColors } from '@design-system/lib/native-theme';
 
 import { LeafPair, pair } from './leaf-pair.tsx';
@@ -187,24 +187,24 @@ type Story = StoryObj<typeof meta>;
  * than an empty viewport. `duration: 0` is what keeps them there — a
  * five-second default would expire mid-audit.
  */
-export const Basic: Story = {
-  play: async ({ canvasElement, args, step }) => {
-    const { web, native } = pair(canvasElement);
+const raiseOneInEachPane: Story['play'] = async ({ canvasElement, args, step }) => {
+  const { web, native } = pair(canvasElement);
 
-    await step('web leaf: the toast lands in the portaled region', async () => {
-      await userEvent.click(web.getByRole('button', { name: 'Raise a toast' }));
-      // Portaled out of the pane, so this is a `screen` query.
-      await expect(await screen.findByText(args.title)).toBeInTheDocument();
-      await expect(screen.getByRole('status')).toHaveTextContent(args.title);
-    });
+  await step('web leaf: the toast lands in the portaled region', async () => {
+    await userEvent.click(web.getByRole('button', { name: 'Raise a toast' }));
+    // Portaled out of the pane, so this is a `screen` query.
+    await expect(await screen.findByText(args.title)).toBeInTheDocument();
+    await expect(screen.getByRole(toastRole(args.intent))).toHaveTextContent(args.title);
+  });
 
-    await step('native leaf: the toast lands INSIDE the pane', async () => {
-      await userEvent.click(native.getByRole('button', { name: 'Raise a toast' }));
-      await expect(native.getByText(args.title)).toBeInTheDocument();
-      await expect(native.getByRole('status')).toHaveTextContent(args.title);
-    });
-  },
+  await step('native leaf: the toast lands INSIDE the pane', async () => {
+    await userEvent.click(native.getByRole('button', { name: 'Raise a toast' }));
+    await expect(native.getByText(args.title)).toBeInTheDocument();
+    await expect(native.getByRole(toastRole(args.intent))).toHaveTextContent(args.title);
+  });
 };
+
+export const Basic: Story = { play: raiseOneInEachPane };
 
 /**
  * A danger toast, which is the intent that interrupts: `alert` rather than the
@@ -216,4 +216,6 @@ export const Danger: Story = {
     description: 'Fuel below reserve — the solution was discarded.',
     intent: 'danger',
   },
+  // Raises one in each pane, as Basic does — without it the story showed none.
+  play: raiseOneInEachPane,
 };

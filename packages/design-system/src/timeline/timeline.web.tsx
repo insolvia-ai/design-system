@@ -82,7 +82,9 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
         ref={ref}
         data-side={side}
         className={cn(
-          'grid gap-x-sm',
+          // `gap-x-xs`, as the native leaf's row: the 24px marker column
+          // already centres a 12px dot with 6px either side.
+          'grid gap-x-xs',
           threeCol ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-[auto_1fr]',
           className,
         )}

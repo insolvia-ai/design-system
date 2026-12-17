@@ -187,7 +187,9 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             'placeholder:text-muted',
             focusRing,
             'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-muted',
-            invalid && 'border-danger',
+            // Every border state, so hover and focus cannot repaint an invalid edge.
+            invalid &&
+              'border-danger hover:border-danger focus:border-danger focus-within:border-danger',
             className,
           )}
           {...props}
@@ -205,7 +207,9 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           disabled={disabled}
           onClick={() => setOpen(!open)}
           className={cn(
-            'absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-md text-muted',
+            // Inset 4px so the focus ring (3px out) stays inside the field's
+            // edge; compact's 24 matches the native leaf's `h - 8`.
+            'absolute inset-y-1 right-1 flex w-9 cursor-pointer items-center justify-center rounded-md text-muted compact:w-6',
             // 44 wide, but only as tall as the 40px field. The overlay alone —
             // this button is `absolute` already, and `relative` would undo it.
             coarseTouchOverlay,

@@ -140,4 +140,17 @@ describe('NumberInput', () => {
     expect(input).toHaveAttribute('name', 'quantity');
     expect(input).toHaveAccessibleDescription('Required');
   });
+
+  // At a bound the stepper is disabled AND looks it — `text-muted` alone read
+  // as a live control beside the native leaf's dimmed glyph.
+  it('dims the stepper glyph at its bound', () => {
+    render(<NumberInput aria-label="Quantity" defaultValue={10} min={0} max={10} />);
+
+    const plus = screen.getByRole('button', { name: 'Increase' });
+    expect(plus).toBeDisabled();
+    expect(plus.querySelector('svg')).toHaveClass('opacity-40');
+    expect(screen.getByRole('button', { name: 'Decrease' }).querySelector('svg')).not.toHaveClass(
+      'opacity-40',
+    );
+  });
 });

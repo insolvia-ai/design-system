@@ -5,6 +5,8 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { DatePicker as DatePickerWeb } from '@design-system/date-picker/date-picker.web.tsx';
 import { DatePicker as DatePickerNative } from '@design-system/date-picker/date-picker.native.tsx';
 import type { DatePickerMode } from '@design-system/date-picker/date-picker.props.ts';
+import { Button as ButtonNative } from '@design-system/button/button.native.tsx';
+import { buttonClass } from '@design-system/button/button.props.ts';
 import { Drawer as DrawerWeb } from '@design-system/drawer/drawer.web.tsx';
 import { Drawer as DrawerNative } from '@design-system/drawer/drawer.native.tsx';
 
@@ -269,6 +271,32 @@ export const Bounded: Story = {
  * by the sheet or painted underneath it. That failure class is the 0.7.1 Select
  * bug, which every test in this repo passed.
  */
+/**
+ * The native pane's sheet, opened from a native `Button`: the native
+ * `Drawer.Trigger` takes no style, so the story holds the open state itself to
+ * give the opener the same Button look as the web pane's.
+ */
+function NativeDrawerDemo({
+  today,
+  defaultValue,
+  onValueChange,
+}: Pick<DatePickerArgs, 'today' | 'defaultValue' | 'onValueChange'>) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <DrawerNative.Root side="bottom" open={open} onOpenChange={setOpen}>
+      <ButtonNative intent="secondary" size="sm" onPress={() => setOpen(true)}>
+        Pick a date
+      </ButtonNative>
+      <DrawerNative.Backdrop />
+      <DrawerNative.Panel>
+        <DrawerNative.Title>When does it start?</DrawerNative.Title>
+        <DatePickerNative today={today} defaultValue={defaultValue} onValueChange={onValueChange} />
+        <DrawerNative.Close>Done</DrawerNative.Close>
+      </DrawerNative.Panel>
+    </DrawerNative.Root>
+  );
+}
+
 export const InsideADrawer: Story = {
   render: (args) => (
     <LeafPair
@@ -276,7 +304,10 @@ export const InsideADrawer: Story = {
       note="Open ONE pane at a time — two modals at once fight over focus. The sheet covers the whole window, not its pane."
       web={
         <DrawerWeb.Root side="bottom">
-          <DrawerWeb.Trigger>Pick a date</DrawerWeb.Trigger>
+          {/* A Button's look, as every other story's opener; Drawer.Trigger alone is unstyled. */}
+          <DrawerWeb.Trigger className={buttonClass({ intent: 'secondary', size: 'sm' })}>
+            Pick a date
+          </DrawerWeb.Trigger>
           <DrawerWeb.Backdrop />
           <DrawerWeb.Panel>
             <DrawerWeb.Title>When does it start?</DrawerWeb.Title>
@@ -290,19 +321,11 @@ export const InsideADrawer: Story = {
         </DrawerWeb.Root>
       }
       native={
-        <DrawerNative.Root side="bottom">
-          <DrawerNative.Trigger>Pick a date</DrawerNative.Trigger>
-          <DrawerNative.Backdrop />
-          <DrawerNative.Panel>
-            <DrawerNative.Title>When does it start?</DrawerNative.Title>
-            <DatePickerNative
-              today={args.today}
-              defaultValue={args.defaultValue}
-              onValueChange={args.onValueChange}
-            />
-            <DrawerNative.Close>Done</DrawerNative.Close>
-          </DrawerNative.Panel>
-        </DrawerNative.Root>
+        <NativeDrawerDemo
+          today={args.today}
+          defaultValue={args.defaultValue}
+          onValueChange={args.onValueChange}
+        />
       }
     />
   ),

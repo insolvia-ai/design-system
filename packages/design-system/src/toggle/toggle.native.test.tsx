@@ -21,6 +21,13 @@ import { colors } from '@insolvia-ai/tokens';
 import { rgb, setPrefersColorScheme } from '../../vitest.native.setup';
 import { Toggle } from './toggle';
 
+// Hugs its content WITHOUT `alignSelf`, which would also override a row
+// parent's `alignItems` (react-native-web: `width: fit-content`).
+function expectHugs(element: HTMLElement) {
+  expect(element).toHaveStyle({ width: 'fit-content' });
+  expect(element).not.toHaveStyle({ alignSelf: 'flex-start' });
+}
+
 describe('Toggle (native leaf)', () => {
   it('renders as a named button and fires onPressedChange on press', async () => {
     const user = userEvent.setup();
@@ -125,8 +132,6 @@ describe('Toggle (native leaf)', () => {
   it('shrink-wraps rather than filling its parent', () => {
     render(<Toggle>Bold</Toggle>);
 
-    expect(screen.getByRole('button', { name: 'Bold' })).toHaveStyle({
-      alignSelf: 'flex-start',
-    });
+    expectHugs(screen.getByRole('button', { name: 'Bold' }));
   });
 });
