@@ -75,6 +75,7 @@ export const Select = ({
   placeholder = 'Select…',
   disabled = false,
   name: _name,
+  variant = 'field',
   style,
   // PULLED OUT OF `props` ON PURPOSE, and the omission is the fix. Everything
   // left in `props` is spread onto the ROOT View below, so leaving the label
@@ -95,6 +96,7 @@ export const Select = ({
   const r = useNativeRadii();
   const bw = useNativeBorderWidths();
   const compact = useNativeDensity() === 'compact';
+  const chip = variant === 'chip';
   const focus = useNativeFocusRing();
   const { hovered, hoverProps } = useNativeHover();
   const body = useNativeBodyFamily();
@@ -216,9 +218,13 @@ export const Select = ({
           ? overlayPortalPosition({
               top: anchor.bottom + spacing.xs,
               left: anchor.left,
-              width: anchor.width,
+              width: chip ? Math.max(anchor.width, CHIP_LIST_MIN_W) : anchor.width,
             })
-          : [styles.listInline, compact && { top: COMPACT_H + spacing.xs }],
+          : [
+              styles.listInline,
+              compact && { top: (chip ? CHIP_H : COMPACT_H) + spacing.xs },
+              chip && { right: undefined, minWidth: CHIP_LIST_MIN_W },
+            ],
         { backgroundColor: c.popover, borderColor: c.popoverLine },
       ]}
     >
@@ -303,7 +309,12 @@ export const Select = ({
     // where the list portals out and the root has nothing to lift.
     <View
       ref={rootRef}
-      style={[styles.root, open && !portalEnabled && styles.rootOpen, style]}
+      style={[
+        styles.root,
+        chip && styles.rootChip,
+        open && !portalEnabled && styles.rootOpen,
+        style,
+      ]}
       {...props}
     >
       <Pressable
@@ -332,14 +343,27 @@ export const Select = ({
           focus.blur();
           setOpen(false);
         }}
-        style={[
+        style={({ pressed }) => [
           styles.trigger,
           compact && styles.triggerCompact,
-          { borderRadius: r.md, borderWidth: bw.hairline },
-          {
-            backgroundColor: disabled ? c.surfaceAlt : c.field,
-            borderColor: invalid ? c.danger : hovered ? c.fieldLineHover : c.fieldLine,
-          },
+          chip && styles.triggerChip,
+          chip && compact && styles.triggerChipCompact,
+          { borderRadius: chip ? r.pill : r.md, borderWidth: bw.hairline },
+          chip
+            ? {
+                backgroundColor: disabled
+                  ? c.surfaceAlt
+                  : pressed
+                    ? c.surfaceAlt
+                    : hovered
+                      ? c.secondaryHover
+                      : c.secondary,
+                borderColor: invalid ? c.danger : 'transparent',
+              }
+            : {
+                backgroundColor: disabled ? c.surfaceAlt : c.field,
+                borderColor: invalid ? c.danger : hovered ? c.fieldLineHover : c.fieldLine,
+              },
           focus.ringStyle,
         ]}
         {...hoverProps}
@@ -350,14 +374,15 @@ export const Select = ({
           style={[
             styles.triggerLabel,
             compact && textScale.ui,
+            chip && [textScale.xs, styles.chipLabel],
             { fontFamily: body },
-            { color: selected && !disabled ? c.inkStrong : c.muted },
+            { color: selected && !disabled ? (chip ? c.ink : c.inkStrong) : c.muted },
           ]}
         >
           {selected?.label ?? placeholder}
         </Text>
         {/* A glyph in a fixed box, not body copy — it keeps the platform face on purpose. */}
-        <Text aria-hidden style={[styles.chevron, { color: c.muted }]}>
+        <Text aria-hidden style={[styles.chevron, chip && styles.chevronChip, { color: c.muted }]}>
           ▾
         </Text>
       </Pressable>
@@ -372,9 +397,14 @@ export const Select = ({
 
 // The compact trigger's height — the web leaf's `compact:h-8`.
 const COMPACT_H = 32;
+// The compact chip's height — the web leaf's `compact:h-7`.
+const CHIP_H = 28;
+// A chip hugs its label, so its list gets a floor wide enough to read.
+const CHIP_LIST_MIN_W = 200;
 
 const styles = StyleSheet.create({
   root: { position: 'relative' },
+  rootChip: { alignSelf: 'flex-start' },
   // Above the form controls that follow it. Not a large number on purpose —
   // it has to beat sibling content, never a Dialog or an AlertDialog, which
   // render through RN's Modal and sit above the whole tree regardless.
@@ -391,6 +421,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   triggerCompact: { height: COMPACT_H },
+  // Chip: a pill that hugs its content; the hairline stays (transparent) so the
+  // box never moves between variants. 44dp comfortable, 28dp compact.
+  triggerChip: { justifyContent: 'flex-start', gap: 4, paddingLeft: 10, paddingRight: 8 },
+  triggerChipCompact: { height: CHIP_H },
+  chipLabel: { fontWeight: '500' },
+  chevronChip: { fontSize: 10 },
   triggerLabel: { flexShrink: 1, ...textScale.sm },
   chevron: { fontSize: 12 },
   // The list's box, shared by both placements; where it sits comes from

@@ -25,6 +25,7 @@
 // a second `menu` labelled by it.
 import * as React from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -32,6 +33,7 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
   type ViewProps,
+  type ViewStyle,
 } from 'react-native';
 
 import { spacing } from '@insolvia-ai/tokens';
@@ -157,7 +159,7 @@ const DropdownContent = ({ style, children, onLayout, ...props }: DropdownConten
       nativeID={menuId}
       role="menu"
       {...webAria}
-      style={[styles.content, surface, style]}
+      style={[styles.content, contentWidth, surface, style]}
       {...props}
       ref={panel.ref}
       onLayout={panel.onLayout}
@@ -232,6 +234,7 @@ const DropdownItem = ({
   onSelect,
   shortcut,
   icon,
+  checked,
   children,
 }: DropdownItemProps) => {
   const { setOpen } = useDropdownContext('Item');
@@ -240,7 +243,15 @@ const DropdownItem = ({
   const surface = useItemSurface(disabled);
   return (
     <Pressable
-      role="menuitem"
+      // A choice: a device reads accessibilityRole + the nested state;
+      // react-native-web reads `role` and the flat `aria-checked`, and axe
+      // allows `aria-checked` only on `menuitemradio`, which RN's `Role` union
+      // lacks — hence the cast.
+      role={checked === undefined ? 'menuitem' : ('menuitemradio' as 'menuitem')}
+      {...(checked === undefined
+        ? null
+        : { accessibilityRole: 'menuitem' as const, accessibilityState: { checked, disabled } })}
+      aria-checked={checked}
       // Matches the web leaf: `aria-disabled` rather than removal, so the item
       // stays discoverable, with the press guard making it inert.
       aria-disabled={disabled}
@@ -268,6 +279,17 @@ const DropdownItem = ({
         <Text aria-hidden style={[styles.shortcut, { fontFamily: body }, { color: c.muted }]}>
           {shortcut}
         </Text>
+      )}
+      {checked !== undefined && (
+        // Reserved whether or not checked, as on web. A glyph in a fixed box.
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          style={[styles.check, shortcut === undefined ? styles.checkAuto : styles.checkAfter]}
+        >
+          {checked && <Text style={[styles.checkGlyph, { color: c.ink }]}>✓</Text>}
+        </View>
       )}
     </Pressable>
   );
@@ -456,6 +478,11 @@ export const Dropdown = {
 // Compact panel padding above the first row and below the last.
 const PANEL_PAD_COMPACT = 7;
 
+// In react-native-web an absolute box's width is capped by its containing
+// block (the Root, often just a small trigger), so long rows wrapped there.
+// Yoga sizes it to its content on a device; the web leaf says `w-max`.
+const contentWidth = (Platform.OS === 'web' ? { width: 'max-content' } : null) as ViewStyle | null;
+
 const styles = StyleSheet.create({
   root: { position: 'relative', alignSelf: 'flex-start' },
   rootOpen: { zIndex: 20 },
@@ -501,6 +528,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: '500',
   },
+  check: { width: 14, height: 14, alignItems: 'center', justifyContent: 'center' },
+  checkAuto: { marginLeft: 'auto', marginRight: 0 },
+  checkAfter: { marginLeft: spacing.sm },
+  checkGlyph: { fontSize: 12, lineHeight: 14, fontWeight: '600' },
   label: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   labelCompact: { paddingHorizontal: 14 },
   labelText: { ...textScale.xs, fontWeight: '600' },

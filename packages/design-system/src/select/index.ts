@@ -1,2 +1,2 @@
 export { Select } from './select';
-export type { SelectOption, SelectValue } from './select.props';
+export type { SelectOption, SelectValue, SelectVariant } from './select.props';

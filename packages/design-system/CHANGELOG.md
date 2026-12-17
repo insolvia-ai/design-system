@@ -18,6 +18,36 @@ the PR is why, what was rejected, and how it was verified.
 > the merge — which is why there is no 0.8.0–0.8.2, no 0.9.x, and no
 > 0.10.0–0.10.1.
 
+## 0.26.0 — minor
+
+**Widen your range to take this:** `^0.25.x` will not resolve it. Additive:
+nothing existing changes unless you pass a new prop.
+
+- **`Comment`** — an activity thread. `Comment.Thread` is the card,
+  `Comment.Item` one comment (author, time, an `edited` mark, the body
+  indented under the name), `Comment.Reply` the reply row at the foot of a
+  thread, `Comment.Composer` the same row as a card of its own, and
+  `Comment.Activity` a one-line event outside the card. The reply field is
+  controlled or uncontrolled, `onSubmit` fires from Send (disabled while
+  empty) and from ⌘/Ctrl+Enter on web, and an attach button renders only
+  when you pass `onAttach`.
+- **`SearchPicker`** — a menu with a search field: type to filter, groups
+  that hide when empty, an `icon` or colour `swatch` per row, single or
+  multiple selection with a check on chosen rows, an optional shortcut key
+  cap, and a `SearchPicker.Create` row that hands you the typed query. The
+  field and list follow the combobox pattern, with the keyboard on both
+  leaves.
+- **`SplitButton`** — a pill of a main action and a chevron that opens a
+  `Dropdown` you fill. Secondary by default, `intent="primary"` for the
+  other.
+- **`Dropdown.Item` `checked`** — a defined `checked` makes the row a choice
+  (`menuitemradio` with `aria-checked`) with a trailing check when true.
+- **`Select` `variant="chip"`** — a 28px borderless pill trigger for view
+  filters in a header, hugging its label. It opens the same list, which is
+  at least wide enough to read.
+
+See [#39](https://github.com/insolvia-ai/design-system/pull/39).
+
 ## 0.25.0 — minor
 
 **Widen your range to take this:** `^0.24.x` will not resolve it.

@@ -269,6 +269,56 @@ export const WithSelection: Story = {
   args: { defaultValue: 'freighter' },
 };
 
+const FILTERS = [
+  { value: 'me', label: 'Assigned to me' },
+  { value: 'all', label: 'Everyone' },
+] satisfies readonly SelectOption[];
+const PRIORITIES = [
+  { value: 'any', label: 'All priorities' },
+  { value: 'high', label: 'High' },
+] satisfies readonly SelectOption[];
+
+/** The quiet chip trigger: view filters in a header. Closed, so the screenshot shows the chips. */
+export const Chip: Story = {
+  render: () => (
+    <LeafPair
+      web={
+        <div style={{ display: 'flex', gap: 8 }}>
+          <SelectWeb variant="chip" aria-label="Owner" options={FILTERS} defaultValue="me" />
+          <SelectWeb
+            variant="chip"
+            aria-label="Priority"
+            options={PRIORITIES}
+            placeholder="All priorities"
+          />
+        </div>
+      }
+      native={
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <SelectNative variant="chip" aria-label="Owner" options={FILTERS} defaultValue="me" />
+          <SelectNative
+            variant="chip"
+            aria-label="Priority"
+            options={PRIORITIES}
+            placeholder="All priorities"
+          />
+        </View>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { web, native } = pair(canvasElement);
+    for (const pane of [web, native]) {
+      await expect(pane.getByRole('combobox', { name: 'Owner' })).toHaveTextContent(
+        'Assigned to me',
+      );
+      await expect(pane.getByRole('combobox', { name: 'Priority' })).toHaveTextContent(
+        'All priorities',
+      );
+    }
+  },
+};
+
 /**
  * A React Native `Text` rather than a `<p>`, because inside the native pane the
  * surrounding tree is react-native-web — dropping raw DOM in the middle of it

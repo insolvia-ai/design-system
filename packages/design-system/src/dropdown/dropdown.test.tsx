@@ -242,4 +242,32 @@ describe('Dropdown sub-menus', () => {
 
     expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
   });
+
+  it('exposes a choice as a menuitemradio with its checked state', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown.Root>
+        <Dropdown.Trigger>Actions</Dropdown.Trigger>
+        <Dropdown.Content>
+          <Dropdown.Item checked>Cloud</Dropdown.Item>
+          <Dropdown.Item checked={false}>Local</Dropdown.Item>
+          <Dropdown.Item>Plain</Dropdown.Item>
+        </Dropdown.Content>
+      </Dropdown.Root>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    expect(screen.getByRole('menuitemradio', { name: 'Cloud' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByRole('menuitemradio', { name: 'Local' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    expect(screen.getByRole('menuitem', { name: 'Plain' })).not.toHaveAttribute('aria-checked');
+    // The roving walk reaches choices too.
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'Local' })).toHaveFocus();
+  });
 });
