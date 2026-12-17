@@ -22,10 +22,14 @@ input="$(cat)"
 # so a missing dependency can never silently disable the guard.
 if command -v jq >/dev/null 2>&1; then
   command_str="$(printf '%s' "$input" | jq -r '.tool_input.command // empty')"
+  cwd="$(printf '%s' "$input" | jq -r '.cwd // empty')"
 else
   command_str="$(printf '%s' "$input" \
     | tr -d '\n' \
     | sed -n 's/.*"command"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p')"
+  cwd="$(printf '%s' "$input" \
+    | tr -d '\n' \
+    | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
 fi
 
 # Nothing to police if there's no command (non-Bash tool, empty input).
@@ -37,9 +41,13 @@ case "$command_str" in
   *) exit 0 ;;
 esac
 
-# What branch are we on? If git can't tell us (detached, not a repo), fail
-# safe by assuming main so the guard errs toward blocking.
-branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
+# What branch is the SESSION on? The hook process runs in the project root,
+# which for a session in a git worktree is the main checkout — asking git
+# there reported `main` and blocked every commit a worktree session made on
+# its own feature branch. The input's `cwd` is where the command will run, so
+# ask git about that directory; with no `cwd`, fall back to our own. If git
+# can't tell us (detached, not a repo), fail safe by assuming main.
+branch="$(git -C "${cwd:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
 
 if [ "$branch" = "main" ]; then
   cat >&2 <<'MSG'
